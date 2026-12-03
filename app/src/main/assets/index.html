@@ -293,19 +293,51 @@ td, th {
 
 <body>
 
+
 <section class="login" id="loginScreen">
-<div class="login-card">
-<div class="logo">⌂</div>
-<h2>Toko Bangunan POS</h2>
-<p>Sistem Kasir dan Manajemen Toko</p>
-<div class="field">
-<label>PIN Login</label>
-<input id="loginPin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
-</div>
-<button class="primary" onclick="login()">Masuk</button>
-<p id="loginError" style="color:#dc3545"></p>
-</div>
+  <div class="login-card">
+
+    <div class="logo">⌂</div>
+
+    <h2>TOKO BANGUNAN POS</h2>
+    <p class="login-subtitle">Sistem Kasir dan Manajemen Toko</p>
+
+    <div class="login-divider"></div>
+
+    <label class="login-label">Masuk sebagai</label>
+
+    <div class="role-options">
+      <button type="button" class="role-option active"
+        id="roleOwner" onclick="selectLoginRole('Owner')">
+        <span class="role-icon">♙</span>
+        <span>Owner</span>
+      </button>
+
+      <button type="button" class="role-option"
+        id="roleCashier" onclick="selectLoginRole('Kasir')">
+        <span class="role-icon">♧</span>
+        <span>Kasir</span>
+      </button>
+    </div>
+
+    <div class="field login-field">
+      <label for="loginPin">PIN Login</label>
+      <input id="loginPin" type="password"
+        inputmode="numeric" placeholder="Masukkan PIN"
+        onkeydown="if(event.key==='Enter')login()">
+    </div>
+
+    <p id="loginError" class="login-error"></p>
+
+    <button class="primary login-button" onclick="login()">
+      MASUK
+    </button>
+
+    <p class="login-footer">Aman • Praktis • Terpercaya</p>
+
+  </div>
 </section>
+
 
 <div class="app" id="app">
 <header class="topbar">
@@ -857,7 +889,19 @@ td, th {
 let OWNER_PIN=localStorage.getItem('tb_owner_pin')||'123456';
 let CASHIER_PIN=localStorage.getItem('tb_cashier_pin')||'111111';
 let currentRole='';
+let selectedLoginRole = 'Owner';
 
+function selectLoginRole(role) {
+    selectedLoginRole = role;
+
+    document.getElementById('roleOwner')
+        .classList.toggle('active', role === 'Owner');
+
+    document.getElementById('roleCashier')
+        .classList.toggle('active', role === 'Kasir');
+
+    document.getElementById('loginError').textContent = '';
+}
 function login(){
  const pin=document.getElementById('loginPin').value;
  if(pin===OWNER_PIN) currentRole='Owner';
