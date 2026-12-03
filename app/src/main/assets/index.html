@@ -116,13 +116,63 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
+
 <section class="page" id="kasir">
-<h2>Kasir</h2>
+<h2>Transaksi Kasir</h2>
+
 <div class="card">
-<p>Modul transaksi kasir akan ditambahkan pada tahap berikutnya.</p>
+<div class="field">
+<label>Cari Barang</label>
+<input id="saleSearch" placeholder="Cari nama atau kode barang..." oninput="renderSaleProducts()">
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Barang</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+</thead>
+<tbody id="saleProductTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Keranjang Belanja</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Barang</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr>
+</thead>
+<tbody id="cartTable"></tbody>
+</table>
+</div>
+
+<h3 style="text-align:right" id="cartTotal">Total: Rp 0</h3>
+
+<div class="field">
+<label>Nama Pelanggan (Opsional)</label>
+<input id="saleCustomer" placeholder="Nama pelanggan">
+</div>
+
+<div class="field">
+<label>Metode Pembayaran</label>
+<select id="salePayment">
+<option value="Tunai">Tunai</option>
+<option value="Transfer">Transfer Bank</option>
+<option value="QRIS">QRIS</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jumlah Dibayar (Rp)</label>
+<input id="salePaid" type="number" min="0" placeholder="Masukkan jumlah pembayaran">
+</div>
+
+<div class="actions">
+<button class="primary" onclick="checkoutSale()">Selesaikan Transaksi</button>
+<button class="secondary" onclick="clearCart()">Kosongkan Keranjang</button>
+</div>
 </div>
 </section>
-
 
 <section class="page" id="produk">
 <h2>Data Produk</h2>
@@ -568,6 +618,194 @@ login = function(){
   refreshDashboard();
  }
 };
+ 
+/* ===== MODUL KASIR ===== */
+
+let saleCart = [];
+
+function renderSaleProducts(){
+ const table=document.getElementById('saleProductTable');
+ if(!table)return;
+
+ const keyword=(document.getElementById('saleSearch').value||'').toLowerCase();
+
+ const products=tbData.products.filter(p=>
+  p.name.toLowerCase().includes(keyword) ||
+  p.code.toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML=products.map(p=>`
+ <tr>
+ <td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.code)}</small></td>
+ <td>${formatRupiah(p.price)}</td>
+ <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
+ <td>
+ <button class="primary" onclick="addToCart('${p.id}')"
+ ${Number(p.stock)<=0?'disabled':''}>Tambah</button>
+ </td>
+ </tr>
+ `).join('') || '<tr><td colspan="4">Produk tidak ditemukan</td></tr>';
+}
+
+function addToCart(id){
+ const product=tbData.products.find(p=>p.id===id);
+ if(!product)return;
+
+ const item=saleCart.find(i=>i.productId===id);
+ const currentQty=item?item.qty:0;
+
+ if(currentQty+1>Number(product.stock)){
+  return alert('Stok barang tidak mencukupi');
+ }
+
+ if(item)item.qty++;
+ else saleCart.push({
+  productId:product.id,
+  name:product.name,
+  code:product.code,
+  unit:product.unit,
+  price:Number(product.price),
+  cost:Number(product.cost),
+  qty:1
+ });
+
+ renderCart();
+}
+
+function changeCartQty(id,change){
+ const item=saleCart.find(i=>i.productId===id);
+ const product=tbData.products.find(p=>p.id===id);
+ if(!item||!product)return;
+
+ const newQty=item.qty+change;
+
+ if(newQty<=0){
+  saleCart=saleCart.filter(i=>i.productId!==id);
+ }else{
+  if(newQty>Number(product.stock)){
+   return alert('Stok tidak mencukupi');
+  }
+  item.qty=newQty;
+ }
+
+ renderCart();
+}
+
+function removeCartItem(id){
+ saleCart=saleCart.filter(i=>i.productId!==id);
+ renderCart();
+}
+
+function getCartTotal(){
+ return saleCart.reduce((sum,item)=>sum+item.price*item.qty,0);
+}
+
+function renderCart(){
+ const table=document.getElementById('cartTable');
+ if(!table)return;
+
+ table.innerHTML=saleCart.map(item=>`
+ <tr>
+ <td>${escapeHTML(item.name)}</td>
+ <td>${formatRupiah(item.price)}</td>
+ <td>
+ <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
+ ${item.qty}
+ <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
+ </td>
+ <td>${formatRupiah(item.price*item.qty)}</td>
+ <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
+ </tr>
+ `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
+
+ document.getElementById('cartTotal').textContent=
+  'Total: '+formatRupiah(getCartTotal());
+}
+
+function clearCart(){
+ if(!saleCart.length)return;
+ if(!confirm('Kosongkan seluruh keranjang?'))return;
+
+ saleCart=[];
+ renderCart();
+}
+
+function checkoutSale(){
+ if(!saleCart.length)return alert('Keranjang masih kosong');
+
+ const total=getCartTotal();
+ const paid=Number(document.getElementById('salePaid').value);
+ const payment=document.getElementById('salePayment').value;
+ const customer=document.getElementById('saleCustomer').value.trim();
+
+ if(!Number.isFinite(paid)||paid<total){
+  return alert('Jumlah pembayaran belum mencukupi');
+ }
+
+ // Periksa kembali stok sebelum transaksi disimpan.
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+
+  if(!product||Number(product.stock)<item.qty){
+   return alert('Stok '+item.name+' tidak mencukupi. Periksa kembali keranjang.');
+  }
+ }
+
+ const transaction={
+  id:'TRX-'+Date.now(),
+  date:new Date().toISOString(),
+  customer:customer||'Umum',
+  payment:payment,
+  items:saleCart.map(item=>({...item})),
+  total:total,
+  paid:paid,
+  change:paid-total
+ };
+
+ // Kurangi stok berdasarkan ID produk.
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  product.stock=Number(product.stock)-item.qty;
+ }
+
+ tbData.transactions.push(transaction);
+ saveTBData();
+
+ saleCart=[];
+ document.getElementById('salePaid').value='';
+ document.getElementById('saleCustomer').value='';
+
+ renderCart();
+ renderSaleProducts();
+ renderProducts();
+ refreshDashboard();
+
+ alert('Transaksi berhasil disimpan!');
+}
+
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ const ownerOnly=['produk','kategori','stok','laporan','pengaturan'];
+ if(ownerOnly.includes(id)&&currentRole!=='Owner'){
+  alert('Menu ini hanya dapat diakses Owner');
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+
+ if(id==='kasir'){
+  renderSaleProducts();
+  renderCart();
+ }
+}
+
 
 </script>
 
