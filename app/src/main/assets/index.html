@@ -1577,59 +1577,79 @@ function getTransactionCost(transaction){
 }
 
 function renderReport(){
- const type=document.getElementById('reportType').value;
- const daily=document.getElementById('dailyFilter');
- const monthly=document.getElementById('monthlyFilter');
 
- daily.classList.toggle('hidden',type!=='daily');
- monthly.classList.toggle('hidden',type!=='monthly');
+    const type = document.getElementById('reportType').value;
 
- const date=document.getElementById('reportDate').value;
- const month=document.getElementById('reportMonth').value;
+    const daily = document.getElementById('dailyFilter');
+    const monthly = document.getElementById('monthlyFilter');
 
- let filtered=tbData.transactions.filter(t=>{
-  if(!t.date)return false;
-  const d=new Date(t.date);
+    daily.classList.toggle('hidden', type !== 'daily');
+    monthly.classList.toggle('hidden', type !== 'monthly');
 
-  if(type==='daily'){
-   return d.toLocaleDateString('en-CA')===date;
-  }
+    const date = document.getElementById('reportDate').value;
+    const month = document.getElementById('reportMonth').value;
 
-  return t.date.startsWith(month);
- });
+    let filtered = tbData.transactions.filter(t => {
 
- let revenue=0;
- let cost=0;
+        if(!t.date) return false;
 
- filtered.forEach(t=>{
-  revenue+=Number(t.total||0);
-  cost+=getTransactionCost(t);
- });
+        const d = new Date(t.date);
 
- const profit=revenue-cost;
+        if(isNaN(d.getTime())) return false;
 
- document.getElementById('reportRevenue').textContent=formatRupiah(revenue);
- document.getElementById('reportCost').textContent=formatRupiah(cost);
- document.getElementById('reportProfit').textContent=formatRupiah(profit);
- document.getElementById('reportCount').textContent=filtered.length;
+        const transactionDate =
+            d.getFullYear() + '-' +
+            String(d.getMonth()+1).padStart(2,'0') + '-' +
+            String(d.getDate()).padStart(2,'0');
 
- document.getElementById('reportTable').innerHTML=
- filtered.map(t=>{
-  const modal=getTransactionCost(t);
-  const laba=Number(t.total||0)-modal;
+        if(type === 'daily'){
+            return transactionDate === date;
+        }
 
-  return `
-  <tr>
-   <td>${escapeHTML(t.id)}</td>
-   <td>${new Date(t.date).toLocaleString('id-ID')}</td>
-   <td>${escapeHTML(t.customer||'Umum')}</td>
-   <td>${formatRupiah(t.total)}</td>
-   <td>${formatRupiah(modal)}</td>
-   <td>${formatRupiah(laba)}</td>
-  </tr>`;
- }).join('')||'<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+        return transactionDate.startsWith(month);
+    });
+
+    let revenue = 0;
+    let cost = 0;
+
+    filtered.forEach(t => {
+        revenue += Number(t.total || 0);
+        cost += getTransactionCost(t);
+    });
+
+    const profit = revenue - cost;
+
+    document.getElementById('reportRevenue').textContent =
+        formatRupiah(revenue);
+
+    document.getElementById('reportCost').textContent =
+        formatRupiah(cost);
+
+    document.getElementById('reportProfit').textContent =
+        formatRupiah(profit);
+
+    document.getElementById('reportCount').textContent =
+        filtered.length;
+
+    document.getElementById('reportTable').innerHTML =
+        filtered.map(t => {
+
+            const modal = getTransactionCost(t);
+            const laba = Number(t.total || 0) - modal;
+
+            return `
+            <tr>
+                <td>${escapeHTML(t.id)}</td>
+                <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+                <td>${escapeHTML(t.customer || 'Umum')}</td>
+                <td>${formatRupiah(t.total)}</td>
+                <td>${formatRupiah(modal)}</td>
+                <td>${formatRupiah(laba)}</td>
+            </tr>`;
+
+        }).join('') ||
+        '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
 }
-
 function printReport(){
  const type=document.getElementById('reportType').value;
  const period=type==='daily'
