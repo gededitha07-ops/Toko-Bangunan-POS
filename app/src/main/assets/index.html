@@ -474,11 +474,55 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
-<section class="page" id="printer">
-<h2>Pengaturan Printer</h2>
-<div class="card">
-<p>Pengaturan printer Bluetooth 58mm dan 80mm akan ditambahkan berikutnya.</p>
-</div>
+<section id="printer" class="page">
+    <div class="page-header">
+        <h2>Pengaturan Printer</h2>
+        <p>Atur ukuran kertas dan printer struk Bluetooth.</p>
+    </div>
+
+    <div class="card">
+        <h3>Ukuran Kertas</h3>
+
+        <label>Ukuran Printer</label>
+        <select id="printerPaper">
+            <option value="58">58 mm</option>
+            <option value="80">80 mm</option>
+        </select>
+
+        <button onclick="savePrinterSettings()">
+            Simpan Pengaturan
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Printer Bluetooth</h3>
+        <p id="printerStatus">
+            Printer belum terhubung
+        </p>
+
+        <button onclick="connectBluetoothPrinter()">
+            Hubungkan Printer
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Preview Struk</h3>
+        <div id="receiptPreview">
+            <p style="text-align:center">
+                <b id="previewStoreName">TOKO BANGUNAN</b>
+            </p>
+            <p style="text-align:center">
+                Preview struk penjualan
+            </p>
+            <hr>
+            <p>Contoh Barang ........ Rp 25.000</p>
+            <hr>
+            <p><b>Total ................. Rp 25.000</b></p>
+            <p style="text-align:center">
+                Terima kasih
+            </p>
+        </div>
+    </div>
 </section>
 
 <section class="page" id="backup">
@@ -1707,7 +1751,38 @@ login=function(){
  const name=tbData.settings?.name||'Toko Bangunan POS';
  document.getElementById('storeTitle').textContent=name;
 })();
+/* PENGATURAN PRINTER */
 
+function savePrinterSettings(){
+    const paper = document.getElementById('printerPaper').value;
+
+    localStorage.setItem('tb_printer_paper', paper);
+
+    alert('Pengaturan printer berhasil disimpan.');
+}
+
+function loadPrinterSettings(){
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+
+    const select = document.getElementById('printerPaper');
+    if(select){
+        select.value = paper;
+    }
+
+    const storeName = tbData.settings.name || 'TOKO BANGUNAN';
+    const preview = document.getElementById('previewStoreName');
+
+    if(preview){
+        preview.textContent = storeName;
+    }
+}
+
+function connectBluetoothPrinter(){
+    alert('Fitur koneksi Bluetooth akan diaktifkan setelah penghubung Android selesai dibuat.');
+}
+
+/* Muat pengaturan printer */
+loadPrinterSettings();
 
 </script>
 
