@@ -55,24 +55,1195 @@ th{background:#f7f9fc;color:#526176}
 .stats{grid-template-columns:1fr 1fr}
 .topbar{padding:0 12px}
 }
+ /* MODERN ELEGANT DESIGN */
+:root {
+  --navy: #14243b;
+  --navy-light: #203653;
+  --orange: #ef8b32;
+  --bg: #f5f7fa;
+  --white: #ffffff;
+  --text: #263449;
+  --muted: #7b8798;
+  --border: #e8edf3;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.topbar {
+  height: 68px;
+  padding: 0 24px;
+  background: var(--navy);
+  box-shadow: 0 3px 15px #14243b20;
+}
+
+.brand {
+  font-size: 19px;
+  letter-spacing: .2px;
+}
+
+.layout {
+  background: var(--bg);
+}
+
+.sidebar {
+  width: 245px;
+  padding: 20px 13px;
+  background: var(--white);
+  border-right: 1px solid var(--border);
+}
+
+.menu {
+  gap: 7px;
+}
+
+.menu button {
+  border-radius: 10px;
+  padding: 13px 14px;
+  font-size: 14px;
+  transition: .2s;
+}
+
+.menu button:hover {
+  background: #f5f7fa;
+  color: var(--navy);
+}
+
+.menu button.active {
+  background: #fff1e5;
+  color: #d97720;
+  font-weight: 700;
+  box-shadow: inset 3px 0 var(--orange);
+}
+
+.content {
+  padding: 28px;
+  max-width: 1450px;
+}
+
+h2 {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+  margin-bottom: 22px;
+}
+
+h3 {
+  color: var(--navy);
+  font-size: 16px;
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 21px;
+  margin-bottom: 18px;
+  background: white;
+  box-shadow: 0 4px 16px #172b4510;
+}
+
+.stats {
+  gap: 16px;
+}
+
+.stat {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat strong {
+  font-size: 25px;
+  font-weight: 750;
+  color: var(--navy);
+}
+
+.field label {
+  font-weight: 600;
+  font-size: 13px;
+  color: #526176;
+}
+
+.field input,
+.field select,
+input,
+select {
+  min-height: 43px;
+  border: 1px solid #dfe5ed;
+  border-radius: 9px;
+  padding: 11px 13px;
+  background: white;
+  color: var(--text);
+}
+
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--orange);
+  box-shadow: 0 0 0 3px #ef8b321c;
+}
+
+button {
+  border-radius: 9px;
+  font-weight: 600;
+  transition: .2s;
+}
+
+button.primary {
+  background: var(--orange);
+  color: white;
+}
+
+button.primary:hover {
+  background: #dc7620;
+}
+
+button.secondary {
+  background: #edf1f6;
+  color: var(--navy);
+}
+
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+th {
+  background: #f5f7fa;
+  color: #526176;
+  font-weight: 650;
+}
+
+td, th {
+  padding: 13px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.login {
+  background:
+    radial-gradient(circle at top right, #314967, transparent 45%),
+    linear-gradient(135deg, #101c30, #203653);
+}
+
+.login-card {
+  max-width: 410px;
+  padding: 34px;
+  border-radius: 20px;
+  box-shadow: 0 25px 65px #0004;
+}
+
+.logo {
+  background: var(--orange);
+  border-radius: 18px;
+  box-shadow: 0 8px 20px #ef8b3240;
+}
+
+@media(max-width:700px) {
+  .topbar {
+    height: 60px;
+    padding: 0 12px;
+  }
+
+  .brand {
+    font-size: 15px;
+  }
+
+  .sidebar {
+    width: 100%;
+    padding: 9px;
+    background: white;
+  }
+
+  .menu {
+    gap: 5px;
+  }
+
+  .menu button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .content {
+    padding: 15px;
+  }
+
+  h2 {
+    font-size: 21px;
+  }
+
+  .card {
+    padding: 16px;
+    border-radius: 12px;
+  }
+
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat strong {
+    font-size: 20px;
+  }
+} 
+ 
+/* MODERN LOGIN SCREEN */
+.login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background:
+        radial-gradient(circle at 15% 15%, #344d6b 0, transparent 35%),
+        linear-gradient(135deg, #101c30, #203653);
+}
+
+.login-card {
+    width: 100%;
+    max-width: 410px;
+    padding: 38px 32px;
+    background: #ffffff;
+    border-radius: 22px;
+    text-align: center;
+    box-shadow: 0 25px 70px #0005;
+}
+
+.login-card .logo {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    color: white;
+    background: linear-gradient(135deg, #f5a34e, #e47b22);
+    border-radius: 20px;
+}
+
+.login-card h2 {
+    margin: 0;
+    color: #14243b;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.login-subtitle {
+    margin: 9px 0 23px;
+    color: #8792a2;
+    font-size: 13px;
+}
+
+.login-divider {
+    height: 1px;
+    background: #edf0f4;
+    margin-bottom: 23px;
+}
+
+.login-label {
+    display: block;
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: #44536a;
+    margin-bottom: 10px;
+}
+
+.role-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 23px;
+}
+
+.role-option {
+    min-height: 82px;
+    border: 1px solid #e3e8ef;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #526176;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 14px;
+}
+
+.role-option.active {
+    border: 2px solid #ef8b32;
+    background: #fff7ef;
+    color: #d97720;
+    font-weight: 700;
+}
+
+.role-icon {
+    font-size: 23px;
+}
+
+.login-field {
+    text-align: left;
+    margin-bottom: 12px;
+}
+
+.login-field input {
+    width: 100%;
+    height: 48px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    text-align: center;
+    font-size: 17px;
+    letter-spacing: 4px;
+}
+
+.login-error {
+    min-height: 18px;
+    margin: 8px 0;
+    font-size: 12px;
+    color: #dc3545;
+}
+
+.login-button {
+    width: 100%;
+    height: 49px;
+    border: none;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #f5a34e, #e47b22);
+    color: white;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    box-shadow: 0 7px 16px #ef8b3240;
+}
+
+.login-footer {
+    margin: 22px 0 0;
+    color: #a0a9b6;
+    font-size: 11px;
+}
+
+@media(max-width:480px) {
+    .login {
+        padding: 18px;
+    }
+
+    .login-card {
+        padding: 32px 23px;
+        border-radius: 19px;
+    }
+}
+
+/* MODERN DASHBOARD */
+.app {
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #14243b;
+    color: white;
+    padding: 0 25px;
+    min-height: 68px;
+    box-shadow: 0 3px 15px #14243b20;
+}
+
+.topbar .brand {
+    color: white;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+
+.topbar small {
+    color: #e3eaf3;
+    margin-right: 12px;
+}
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - 68px);
+}
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    padding: 22px 13px;
+    background: white;
+    border-right: 1px solid #e8edf3;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.menu button {
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #526176;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.menu button:hover {
+    background: #f5f7fa;
+    color: #14243b;
+}
+
+.menu button.active {
+    background: #fff1e5;
+    color: #d97720;
+    box-shadow: inset 3px 0 #ef8b32;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px;
+}
+
+.page h2 {
+    color: #14243b;
+    font-size: 24px;
+    font-weight: 750;
+    margin: 0 0 23px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    position: relative;
+    padding: 22px;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    background: white;
+    color: #7b8798;
+    font-size: 13px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 12px;
+    color: #14243b;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 205px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+}
+
+@media(max-width:700px) {
+    .topbar {
+        min-height: 60px;
+        padding: 0 13px;
+    }
+
+    .topbar .brand {
+        font-size: 15px;
+    }
+
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 8px;
+        border-right: none;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .menu {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+    }
+
+    .menu button {
+        width: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .menu button.active {
+        box-shadow: inset 0 -3px #ef8b32;
+    }
+
+    .content {
+        padding: 16px;
+    }
+
+    .page h2 {
+        font-size: 21px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 15px;
+    }
+
+    .stat strong {
+        font-size: 20px;
+    }
+}
+
+/* MODERN CASHIER */
+#kasir .cashier-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(280px, 1fr);
+    gap: 20px;
+    align-items: start;
+}
+
+#kasir .panel,
+#kasir .product-panel,
+#kasir .cart-panel {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#kasir input,
+#kasir select {
+    width: 100%;
+    min-height: 43px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    padding: 10px 12px;
+    background: #fff;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#kasir input:focus,
+#kasir select:focus {
+    outline: none;
+    border-color: #ef8b32;
+    box-shadow: 0 0 0 3px #ef8b321c;
+}
+
+#kasir button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#kasir table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#kasir th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    text-align: left;
+    padding: 12px 10px;
+}
+
+#kasir td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    color: #34445a;
+    font-size: 13px;
+}
+
+#kasir .total,
+#kasir .grand-total {
+    color: #14243b;
+    font-size: 20px;
+    font-weight: 800;
+}
+
+#kasir .grand-total {
+    color: #d97720;
+    font-size: 25px;
+}
+
+@media(max-width:850px) {
+    #kasir .cashier-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width:480px) {
+    #kasir .panel,
+    #kasir .product-panel,
+    #kasir .cart-panel {
+        padding: 13px;
+    }
+
+    #kasir td,
+    #kasir th {
+        padding: 9px 7px;
+        font-size: 12px;
+    }
+}
+
+/* MODERN PRODUCT AND CATEGORY */
+#produk,
+#kategori {
+    color: #34445a;
+}
+
+#produk form,
+#kategori form,
+#produk .panel,
+#kategori .panel {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#produk label,
+#kategori label {
+    display: block;
+    margin-bottom: 7px;
+    color: #526176;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#produk input,
+#produk select,
+#kategori input,
+#kategori select {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #fff;
+    color: #24364d;
+    font-size: 14px;
+    margin-bottom: 13px;
+}
+
+#produk input:focus,
+#produk select:focus,
+#kategori input:focus,
+#kategori select:focus {
+    outline: none;
+    border-color: #ef8b32;
+    box-shadow: 0 0 0 3px #ef8b321c;
+}
+
+#produk table,
+#kategori table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
+
+#produk th,
+#kategori th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    padding: 13px 10px;
+    text-align: left;
+}
+
+#produk td,
+#kategori td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+#produk button,
+#kategori button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+@media(max-width:600px) {
+    #produk form,
+    #kategori form,
+    #produk .panel,
+    #kategori .panel {
+        padding: 14px;
+    }
+
+    #produk td,
+    #produk th,
+    #kategori td,
+    #kategori th {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+}
+
+/* MODERN STOCK MANAGEMENT */
+#stok {
+    color: #34445a;
+}
+
+#stok .panel,
+#stok form {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#stok label {
+    display: block;
+    margin-bottom: 7px;
+    color: #526176;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#stok input,
+#stok select {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 13px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: white;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#stok input:focus,
+#stok select:focus {
+    outline: none;
+    border-color: #ef8b32;
+    box-shadow: 0 0 0 3px #ef8b321c;
+}
+
+#stok table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#stok th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    text-align: left;
+    padding: 13px 10px;
+}
+
+#stok td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+#stok button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+@media(max-width:600px) {
+    #stok .panel,
+    #stok form {
+        padding: 14px;
+    }
+
+    #stok td,
+    #stok th {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+}
+
+/* MODERN CUSTOMER AND DEBT */
+#pelanggan,
+#bon {
+    color: #34445a;
+}
+
+#pelanggan form,
+#bon form,
+#pelanggan .panel,
+#bon .panel {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#pelanggan label,
+#bon label {
+    display: block;
+    margin-bottom: 7px;
+    color: #526176;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#pelanggan input,
+#pelanggan select,
+#bon input,
+#bon select {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 13px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: white;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#pelanggan input:focus,
+#pelanggan select:focus,
+#bon input:focus,
+#bon select:focus {
+    outline: none;
+    border-color: #ef8b32;
+    box-shadow: 0 0 0 3px #ef8b321c;
+}
+
+#pelanggan table,
+#bon table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#pelanggan th,
+#bon th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    text-align: left;
+    padding: 13px 10px;
+}
+
+#pelanggan td,
+#bon td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 13px;
+}
+
+#pelanggan button,
+#bon button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+@media(max-width:600px) {
+    #pelanggan form,
+    #bon form,
+    #pelanggan .panel,
+    #bon .panel {
+        padding: 14px;
+    }
+
+    #pelanggan td,
+    #pelanggan th,
+    #bon td,
+    #bon th {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+}
+
+/* MODERN TRANSACTION AND REPORT */
+#transaksi,
+#laporan {
+    color: #34445a;
+}
+
+#transaksi .panel,
+#laporan .panel {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#transaksi input,
+#transaksi select,
+#laporan input,
+#laporan select {
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: white;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#transaksi table,
+#laporan table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#transaksi th,
+#laporan th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    text-align: left;
+    padding: 13px 10px;
+}
+
+#transaksi td,
+#laporan td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    color: #34445a;
+    font-size: 13px;
+}
+
+#transaksi button,
+#laporan button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#laporan .report-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#laporan .report-card {
+    padding: 17px;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    background: #f9fafc;
+}
+
+@media(max-width:600px) {
+    #transaksi .panel,
+    #laporan .panel {
+        padding: 14px;
+    }
+
+    #transaksi td,
+    #transaksi th,
+    #laporan td,
+    #laporan th {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+
+    #laporan .report-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* MODERN SETTINGS, PRINTER AND BACKUP */
+#pengaturan,
+#printer,
+#backup {
+    color: #34445a;
+}
+
+#pengaturan .panel,
+#printer .panel,
+#backup .panel,
+#pengaturan form,
+#printer form,
+#backup form {
+    max-width: 760px;
+    padding: 22px;
+    margin-bottom: 20px;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#pengaturan label,
+#printer label,
+#backup label {
+    display: block;
+    margin-bottom: 7px;
+    color: #526176;
+    font-size: 13px;
+    font-weight: 650;
+}
+
+#pengaturan input,
+#pengaturan select,
+#pengaturan textarea,
+#printer input,
+#printer select,
+#backup input,
+#backup select {
+    width: 100%;
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: white;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#pengaturan button,
+#printer button,
+#backup button {
+    min-height: 42px;
+    padding: 10px 17px;
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#printer #receiptPreview {
+    background: white;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    padding: 16px;
+}
+
+@media(max-width:600px) {
+    #pengaturan .panel,
+    #printer .panel,
+    #backup .panel,
+    #pengaturan form,
+    #printer form,
+    #backup form {
+        padding: 15px;
+    }
+}
+
+/* PROFESSIONAL MENU ICONS */
+.menu button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.menu-icon {
+    width: 23px;
+    min-width: 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #8390a2;
+}
+
+.menu button.active .menu-icon {
+    color: #e47b22;
+}
+
+.menu button:hover .menu-icon {
+    color: #e47b22;
+}
+
+@media(max-width:700px) {
+    .menu button {
+        gap: 7px;
+    }
+
+    .menu-icon {
+        width: auto;
+        min-width: auto;
+        font-size: 16px;
+    }
+}
+
 </style>
 </head>
 
 <body>
 
+
 <section class="login" id="loginScreen">
-<div class="login-card">
-<div class="logo">⌂</div>
-<h2>Toko Bangunan POS</h2>
-<p>Sistem Kasir dan Manajemen Toko</p>
-<div class="field">
-<label>PIN Login</label>
-<input id="loginPin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
-</div>
-<button class="primary" onclick="login()">Masuk</button>
-<p id="loginError" style="color:#dc3545"></p>
-</div>
+  <div class="login-card">
+
+    <div class="logo">⌂</div>
+
+    <h2>TOKO BANGUNAN POS</h2>
+    <p class="login-subtitle">Sistem Kasir dan Manajemen Toko</p>
+
+    <div class="login-divider"></div>
+
+    <label class="login-label">Masuk sebagai</label>
+
+    <div class="role-options">
+      <button type="button" class="role-option active"
+        id="roleOwner" onclick="selectLoginRole('Owner')">
+        <span class="role-icon">♙</span>
+        <span>Owner</span>
+      </button>
+
+      <button type="button" class="role-option"
+        id="roleCashier" onclick="selectLoginRole('Kasir')">
+        <span class="role-icon">♧</span>
+        <span>Kasir</span>
+      </button>
+    </div>
+
+    <div class="field login-field">
+      <label for="loginPin">PIN Login</label>
+      <input id="loginPin" type="password"
+        inputmode="numeric" placeholder="Masukkan PIN"
+        onkeydown="if(event.key==='Enter')login()">
+    </div>
+
+    <p id="loginError" class="login-error"></p>
+
+    <button class="primary login-button" onclick="login()">
+      MASUK
+    </button>
+
+    <p class="login-footer">Aman • Praktis • Terpercaya</p>
+
+  </div>
 </section>
+
 
 <div class="app" id="app">
 <header class="topbar">
@@ -83,23 +1254,62 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </header>
 
+
 <div class="layout">
 <aside class="sidebar">
 <nav class="menu">
-<button data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
-<button data-page="kasir" onclick="showPage('kasir',this)">Kasir</button>
-<button data-page="produk" data-owner onclick="showPage('produk',this)">Produk</button>
-<button data-page="kategori" data-owner onclick="showPage('kategori',this)">Kategori</button>
-<button data-page="stok" data-owner onclick="showPage('stok',this)">Stok</button>
-<button data-page="pelanggan" onclick="showPage('pelanggan',this)">Pelanggan</button>
-<button data-page="bon" onclick="showPage('bon',this)">Bon</button>
-<button data-page="transaksi" onclick="showPage('transaksi',this)">Transaksi</button>
-<button data-page="laporan" data-owner onclick="showPage('laporan',this)">Laporan</button>
-<button data-page="printer" onclick="showPage('printer',this)">Printer</button>
-<button data-page="backup" onclick="showPage('backup',this)">Backup/Restore</button>
-<button data-page="pengaturan" data-owner onclick="showPage('pengaturan',this)">Pengaturan Toko</button>
+
+<button data-page="dashboard" onclick="showPage('dashboard',this)">
+<span class="menu-icon">⌂</span> Dashboard
+</button>
+
+<button data-page="kasir" onclick="showPage('kasir',this)">
+<span class="menu-icon">🛒</span> Kasir
+</button>
+
+<button data-page="produk" data-owner onclick="showPage('produk',this)">
+<span class="menu-icon">▣</span> Produk
+</button>
+
+<button data-page="kategori" data-owner onclick="showPage('kategori',this)">
+<span class="menu-icon">▤</span> Kategori
+</button>
+
+<button data-page="stok" data-owner onclick="showPage('stok',this)">
+<span class="menu-icon">▥</span> Stok
+</button>
+
+<button data-page="pelanggan" onclick="showPage('pelanggan',this)">
+<span class="menu-icon">♙</span> Pelanggan
+</button>
+
+<button data-page="bon" onclick="showPage('bon',this)">
+<span class="menu-icon">◈</span> Bon
+</button>
+
+<button data-page="transaksi" onclick="showPage('transaksi',this)">
+<span class="menu-icon">▧</span> Transaksi
+</button>
+
+<button data-page="laporan" data-owner onclick="showPage('laporan',this)">
+<span class="menu-icon">▥</span> Laporan
+</button>
+
+<button data-page="printer" onclick="showPage('printer',this)">
+<span class="menu-icon">▤</span> Printer
+</button>
+
+<button data-page="backup" onclick="showPage('backup',this)">
+<span class="menu-icon">▣</span> Backup/Restore
+</button>
+
+<button data-page="pengaturan" data-owner onclick="showPage('pengaturan',this)">
+<span class="menu-icon">⚙</span> Pengaturan Toko
+</button>
+
 </nav>
 </aside>
+</div>
 
 <main class="content">
 
@@ -624,19 +1834,40 @@ th{background:#f7f9fc;color:#526176}
 let OWNER_PIN=localStorage.getItem('tb_owner_pin')||'123456';
 let CASHIER_PIN=localStorage.getItem('tb_cashier_pin')||'111111';
 let currentRole='';
+let selectedLoginRole = 'Owner';
 
+function selectLoginRole(role) {
+    selectedLoginRole = role;
+
+    document.getElementById('roleOwner')
+        .classList.toggle('active', role === 'Owner');
+
+    document.getElementById('roleCashier')
+        .classList.toggle('active', role === 'Kasir');
+
+    document.getElementById('loginError').textContent = '';
+}
 function login(){
  const pin=document.getElementById('loginPin').value;
- if(pin===OWNER_PIN) currentRole='Owner';
- else if(pin===CASHIER_PIN) currentRole='Kasir';
+
+ if(selectedLoginRole==='Owner' && pin===OWNER_PIN){
+  currentRole='Owner';
+ }
+ else if(selectedLoginRole==='Kasir' && pin===CASHIER_PIN){
+  currentRole='Kasir';
+ }
  else{
   document.getElementById('loginError').textContent='PIN tidak sesuai';
   return;
  }
 
+ document.getElementById('loginError').textContent='';
+ document.getElementById('loginPin').value='';
+
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('app').style.display='block';
  document.getElementById('userRole').textContent=currentRole;
+
  applyRoleAccess();
  showPage('dashboard');
  refreshDashboard();
