@@ -904,16 +904,25 @@ function selectLoginRole(role) {
 }
 function login(){
  const pin=document.getElementById('loginPin').value;
- if(pin===OWNER_PIN) currentRole='Owner';
- else if(pin===CASHIER_PIN) currentRole='Kasir';
+
+ if(selectedLoginRole==='Owner' && pin===OWNER_PIN){
+  currentRole='Owner';
+ }
+ else if(selectedLoginRole==='Kasir' && pin===CASHIER_PIN){
+  currentRole='Kasir';
+ }
  else{
   document.getElementById('loginError').textContent='PIN tidak sesuai';
   return;
  }
 
+ document.getElementById('loginError').textContent='';
+ document.getElementById('loginPin').value='';
+
  document.getElementById('loginScreen').style.display='none';
  document.getElementById('app').style.display='block';
  document.getElementById('userRole').textContent=currentRole;
+
  applyRoleAccess();
  showPage('dashboard');
  refreshDashboard();
