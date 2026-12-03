@@ -437,6 +437,187 @@ td, th {
     }
 }
 
+/* MODERN DASHBOARD */
+.app {
+    min-height: 100vh;
+    background: #f5f7fa;
+}
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #14243b;
+    color: white;
+    padding: 0 25px;
+    min-height: 68px;
+    box-shadow: 0 3px 15px #14243b20;
+}
+
+.topbar .brand {
+    color: white;
+    font-size: 19px;
+    font-weight: 750;
+    letter-spacing: .3px;
+}
+
+.topbar small {
+    color: #e3eaf3;
+    margin-right: 12px;
+}
+
+.layout {
+    display: flex;
+    min-height: calc(100vh - 68px);
+}
+
+.sidebar {
+    width: 245px;
+    flex-shrink: 0;
+    padding: 22px 13px;
+    background: white;
+    border-right: 1px solid #e8edf3;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.menu button {
+    width: 100%;
+    text-align: left;
+    padding: 13px 15px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: #526176;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.menu button:hover {
+    background: #f5f7fa;
+    color: #14243b;
+}
+
+.menu button.active {
+    background: #fff1e5;
+    color: #d97720;
+    box-shadow: inset 3px 0 #ef8b32;
+}
+
+.content {
+    flex: 1;
+    min-width: 0;
+    padding: 28px;
+}
+
+.page h2 {
+    color: #14243b;
+    font-size: 24px;
+    font-weight: 750;
+    margin: 0 0 23px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 20px;
+}
+
+.stat {
+    position: relative;
+    padding: 22px;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    background: white;
+    color: #7b8798;
+    font-size: 13px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+.stat strong {
+    display: block;
+    margin-top: 12px;
+    color: #14243b;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+@media(max-width:850px) {
+    .sidebar {
+        width: 205px;
+    }
+
+    .content {
+        padding: 20px;
+    }
+}
+
+@media(max-width:700px) {
+    .topbar {
+        min-height: 60px;
+        padding: 0 13px;
+    }
+
+    .topbar .brand {
+        font-size: 15px;
+    }
+
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+        padding: 8px;
+        border-right: none;
+        border-bottom: 1px solid #e8edf3;
+    }
+
+    .menu {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 6px;
+    }
+
+    .menu button {
+        width: auto;
+        flex-shrink: 0;
+        white-space: nowrap;
+        padding: 10px 12px;
+        font-size: 12px;
+    }
+
+    .menu button.active {
+        box-shadow: inset 0 -3px #ef8b32;
+    }
+
+    .content {
+        padding: 16px;
+    }
+
+    .page h2 {
+        font-size: 21px;
+    }
+
+    .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .stat {
+        padding: 15px;
+    }
+
+    .stat strong {
+        font-size: 20px;
+    }
+}
+
 </style>
 </head>
 
