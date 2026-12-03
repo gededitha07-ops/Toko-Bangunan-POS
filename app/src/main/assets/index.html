@@ -1194,6 +1194,92 @@ td, th {
     }
 }
 
+/* RESPONSIVE LAYOUT FIX */
+
+/* HP PORTRAIT */
+@media (max-width: 700px) and (orientation: portrait) {
+    .layout {
+        display: block !important;
+        width: 100%;
+    }
+
+    .sidebar {
+        width: 100% !important;
+        box-sizing: border-box;
+        padding: 6px 8px !important;
+    }
+
+    .menu {
+        display: flex !important;
+        flex-direction: row !important;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+
+    .menu button {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
+    .content {
+        display: block;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 14px !important;
+        margin: 0 !important;
+    }
+
+    .page {
+        margin-top: 0 !important;
+    }
+}
+
+/* HP LANDSCAPE */
+@media (max-width: 900px) and (orientation: landscape) {
+    .layout {
+        display: flex !important;
+        flex-direction: row !important;
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .sidebar {
+        display: block;
+        flex: 0 0 155px;
+        width: 155px !important;
+        min-width: 155px;
+        box-sizing: border-box;
+        padding: 10px 7px !important;
+    }
+
+    .menu {
+        display: flex !important;
+        flex-direction: column !important;
+        overflow: visible;
+        gap: 5px;
+    }
+
+    .menu button {
+        width: 100%;
+        flex-shrink: 1;
+        white-space: normal;
+        padding: 10px 7px;
+        font-size: 12px;
+    }
+
+    .content {
+        display: block;
+        flex: 1;
+        width: auto;
+        min-width: 0;
+        box-sizing: border-box;
+        padding: 14px !important;
+        margin: 0 !important;
+    }
+}
+
 </style>
 </head>
 
@@ -1309,7 +1395,6 @@ td, th {
 
 </nav>
 </aside>
-</div>
 
 <main class="content">
 
@@ -3392,4 +3477,3 @@ checkoutSale = function(){
 </div>
 </body>
 </html>
-
