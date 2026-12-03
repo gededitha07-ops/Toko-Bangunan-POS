@@ -1601,14 +1601,20 @@ function renderReport(){
             String(d.getMonth()+1).padStart(2,'0') + '-' +
             String(d.getDate()).padStart(2,'0');
 
-        if(type === 'daily'){
+       if(type === 'daily'){
     if(!date) return false;
 
-    const start = new Date(date + 'T00:00:00');
-    const end = new Date(date + 'T23:59:59.999');
+    const parts = date.split('-');
+    const selectedDate =
+        parts[2] + '/' + parts[1] + '/' + parts[0];
 
-    return d >= start && d <= end;
-}
+    const transactionLocalDate =
+        String(d.getDate()).padStart(2,'0') + '/' +
+        String(d.getMonth()+1).padStart(2,'0') + '/' +
+        d.getFullYear();
+
+    return transactionLocalDate === selectedDate;
+} 
 
         return transactionDate.startsWith(month);
     });
