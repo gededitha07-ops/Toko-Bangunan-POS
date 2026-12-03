@@ -2029,12 +2029,10 @@ function showReceipt(transaction){
 function closeReceipt(){
     document.getElementById('receiptModal').style.display = 'none';
 }
-
 function printReceipt(){
 
-    const modal = document.getElementById('receiptModal');
-
-    if(!modal) return;
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+    const paperWidth = paper === '80' ? '80mm' : '58mm';
 
     let style = document.getElementById('receiptPrintStyle');
 
@@ -2046,6 +2044,12 @@ function printReceipt(){
 
     style.textContent = `
         @media print {
+
+            @page {
+                size: ${paperWidth} auto;
+                margin: 0;
+            }
+
             body * {
                 visibility: hidden !important;
             }
@@ -2066,11 +2070,12 @@ function printReceipt(){
             }
 
             #receiptModal > div {
-                width: 58mm !important;
-                max-width: 58mm !important;
+                width: ${paperWidth} !important;
+                max-width: ${paperWidth} !important;
                 margin: 0 !important;
                 padding: 3mm !important;
                 border-radius: 0 !important;
+                box-sizing: border-box !important;
             }
 
             #receiptModal button {
