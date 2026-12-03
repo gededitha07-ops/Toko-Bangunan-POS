@@ -488,20 +488,75 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
+
 <section class="page" id="pengaturan">
 <h2>Pengaturan Toko</h2>
+
 <div class="card">
-<p>Identitas toko dan pengaturan PIN akan ditambahkan berikutnya.</p>
+<h3>Identitas Toko</h3>
+
+<div class="field">
+<label>Nama Toko</label>
+<input id="settingStoreName" placeholder="Nama toko Anda">
+</div>
+
+<div class="field">
+<label>Alamat Toko</label>
+<input id="settingStoreAddress" placeholder="Alamat lengkap toko">
+</div>
+
+<div class="field">
+<label>Nomor Telepon</label>
+<input id="settingStorePhone" type="tel" placeholder="Nomor telepon toko">
+</div>
+
+<div class="field">
+<label>Pesan pada Struk</label>
+<input id="settingStoreFooter" placeholder="Terima kasih telah berbelanja">
+</div>
+
+<button class="primary" onclick="saveStoreSettings()">Simpan Identitas Toko</button>
+</div>
+
+<div class="card">
+<h3>Keamanan Login</h3>
+
+<div class="field">
+<label>PIN Owner Baru</label>
+<input id="newOwnerPin" type="password" inputmode="numeric" maxlength="12" placeholder="Minimal 6 angka">
+</div>
+
+<div class="field">
+<label>Konfirmasi PIN Owner</label>
+<input id="confirmOwnerPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN Owner">
+</div>
+
+<button class="primary" onclick="changeOwnerPin()">Ubah PIN Owner</button>
+
+<hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+
+<div class="field">
+<label>PIN Kasir Baru</label>
+<input id="newCashierPin" type="password" inputmode="numeric" maxlength="12" placeholder="Minimal 6 angka">
+</div>
+
+<div class="field">
+<label>Konfirmasi PIN Kasir</label>
+<input id="confirmCashierPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN Kasir">
+</div>
+
+<button class="primary" onclick="changeCashierPin()">Ubah PIN Kasir</button>
 </div>
 </section>
+
 
 </main>
 </div>
 </div>
 
 <script>
-const OWNER_PIN='123456';
-const CASHIER_PIN='111111';
+let OWNER_PIN=localStorage.getItem('tb_owner_pin')||'123456';
+let CASHIER_PIN=localStorage.getItem('tb_cashier_pin')||'111111';
 let currentRole='';
 
 function login(){
@@ -1538,6 +1593,119 @@ function printReport(){
 
  document.getElementById('reportDate').value=date;
  document.getElementById('reportMonth').value=month;
+})();
+
+/* ===== PENGATURAN TOKO ===== */
+
+function loadStoreSettings(){
+ const s=tbData.settings||{};
+
+ document.getElementById('settingStoreName').value=
+  s.name||'Toko Bangunan POS';
+
+ document.getElementById('settingStoreAddress').value=
+  s.address||'';
+
+ document.getElementById('settingStorePhone').value=
+  s.phone||'';
+
+ document.getElementById('settingStoreFooter').value=
+  s.footer||'Terima kasih telah berbelanja';
+
+ document.getElementById('storeTitle').textContent=
+  s.name||'Toko Bangunan POS';
+}
+
+function saveStoreSettings(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const name=document.getElementById('settingStoreName').value.trim();
+ const address=document.getElementById('settingStoreAddress').value.trim();
+ const phone=document.getElementById('settingStorePhone').value.trim();
+ const footer=document.getElementById('settingStoreFooter').value.trim();
+
+ if(!name)return alert('Nama toko wajib diisi');
+
+ tbData.settings={
+  ...tbData.settings,
+  name,
+  address,
+  phone,
+  footer
+ };
+
+ saveTBData();
+ document.getElementById('storeTitle').textContent=name;
+
+ alert('Identitas toko berhasil disimpan');
+}
+
+function changeOwnerPin(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const pin=document.getElementById('newOwnerPin').value;
+ const confirmPin=document.getElementById('confirmOwnerPin').value;
+
+ if(!/^\d{6,12}$/.test(pin)){
+  return alert('PIN Owner harus 6 sampai 12 angka');
+ }
+
+ if(pin!==confirmPin)return alert('Konfirmasi PIN tidak sama');
+
+ if(pin===CASHIER_PIN)return alert('PIN Owner dan Kasir harus berbeda');
+
+ if(!confirm('Yakin ingin mengganti PIN Owner?'))return;
+
+ OWNER_PIN=pin;
+ localStorage.setItem('tb_owner_pin',pin);
+
+ document.getElementById('newOwnerPin').value='';
+ document.getElementById('confirmOwnerPin').value='';
+
+ alert('PIN Owner berhasil diubah');
+}
+
+function changeCashierPin(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const pin=document.getElementById('newCashierPin').value;
+ const confirmPin=document.getElementById('confirmCashierPin').value;
+
+ if(!/^\d{6,12}$/.test(pin)){
+  return alert('PIN Kasir harus 6 sampai 12 angka');
+ }
+
+ if(pin!==confirmPin)return alert('Konfirmasi PIN tidak sama');
+
+ if(pin===OWNER_PIN)return alert('PIN Owner dan Kasir harus berbeda');
+
+ if(!confirm('Yakin ingin mengganti PIN Kasir?'))return;
+
+ CASHIER_PIN=pin;
+ localStorage.setItem('tb_cashier_pin',pin);
+
+ document.getElementById('newCashierPin').value='';
+ document.getElementById('confirmCashierPin').value='';
+
+ alert('PIN Kasir berhasil diubah');
+}
+
+/* MUAT PENGATURAN SAAT LOGIN */
+
+const previousLoginSettings=login;
+
+login=function(){
+ previousLoginSettings();
+
+ if(currentRole){
+  loadStoreSettings();
+ }
+};
+
+/* MUAT NAMA TOKO SAAT APLIKASI DIBUKA */
+(function(){
+ const name=tbData.settings?.name||'Toko Bangunan POS';
+ document.getElementById('storeTitle').textContent=name;
 })();
 
 
