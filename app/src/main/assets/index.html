@@ -123,17 +123,106 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
+
 <section class="page" id="produk">
-<h2>Produk</h2>
+<h2>Data Produk</h2>
+
 <div class="card">
-<p>Modul pengelolaan produk akan ditambahkan berikutnya.</p>
+<h3 id="productFormTitle">Tambah Produk</h3>
+<input type="hidden" id="productId">
+
+<div class="field">
+<label>Kode Barang</label>
+<input id="productCode" placeholder="Contoh: SMN001">
+</div>
+
+<div class="field">
+<label>Nama Barang</label>
+<input id="productName" placeholder="Nama produk">
+</div>
+
+<div class="field">
+<label>Kategori</label>
+<select id="productCategory"></select>
+</div>
+
+<div class="field">
+<label>Satuan</label>
+<select id="productUnit">
+<option>PCS</option>
+<option>Sak</option>
+<option>Batang</option>
+<option>Meter</option>
+<option>Kg</option>
+<option>Gram</option>
+<option>Liter</option>
+<option>Kaleng</option>
+<option>Kubik</option>
+</select>
+</div>
+
+<div class="field">
+<label>Harga Modal (Rp)</label>
+<input id="productCost" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Harga Jual (Rp)</label>
+<input id="productPrice" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Stok Awal</label>
+<input id="productStock" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Minimum Stok</label>
+<input id="productMinimum" type="number" min="0" value="5">
+</div>
+
+<div class="actions">
+<button class="primary" onclick="saveProduct()">Simpan Produk</button>
+<button class="secondary" onclick="resetProductForm()">Batal</button>
+</div>
+</div>
+
+<div class="card">
+<input id="productSearch" placeholder="Cari nama atau kode barang..." oninput="renderProducts()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Kode</th><th>Nama</th><th>Satuan</th><th>Modal</th><th>Jual</th><th>Stok</th><th>Aksi</th>
+</tr>
+</thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
 </div>
 </section>
 
+
 <section class="page" id="kategori">
 <h2>Kategori Produk</h2>
-<div class="card"><p>Modul kategori akan ditambahkan berikutnya.</p></div>
+<div class="card">
+<div class="field">
+<label>Nama Kategori Baru</label>
+<input id="categoryName" placeholder="Contoh: Semen">
+</div>
+<button class="primary" onclick="addCategory()">Tambah Kategori</button>
+</div>
+<div class="card">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Nama Kategori</th><th>Aksi</th></tr></thead>
+<tbody id="categoryTable"></tbody>
+</table>
+</div>
+</div>
 </section>
+
+
 
 <section class="page" id="stok">
 <h2>Stok Barang</h2>
@@ -244,6 +333,242 @@ function refreshDashboard(){
 document.getElementById('loginPin').addEventListener('keydown',e=>{
  if(e.key==='Enter')login();
 });
+ 
+/* ===== DATA PRODUK DAN KATEGORI ===== */
+
+const TB_STORAGE_KEY = 'tokoBangunanPOS_data';
+
+let tbData = JSON.parse(localStorage.getItem(TB_STORAGE_KEY) || 'null') || {
+ products: [],
+ categories: ['Semen','Cat','Besi','Pipa','Pasir','Batu','Perkakas','Lainnya'],
+ transactions: [],
+ customers: [],
+ debts: [],
+ stockHistory: [],
+ settings: {}
+};
+
+function saveTBData(){
+ localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
+}
+
+function formatRupiah(value){
+ return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+}
+
+function addCategory(){
+ if(currentRole !== 'Owner') return alert('Akses hanya untuk Owner');
+
+ const input = document.getElementById('categoryName');
+ const name = input.value.trim();
+
+ if(!name) return alert('Masukkan nama kategori');
+
+ if(tbData.categories.some(c => c.toLowerCase() === name.toLowerCase())){
+  return alert('Kategori sudah tersedia');
+ }
+
+ tbData.categories.push(name);
+ saveTBData();
+ input.value = '';
+ renderCategories();
+ renderCategoryOptions();
+ alert('Kategori berhasil ditambahkan');
+}
+
+function deleteCategory(index){
+ if(currentRole !== 'Owner') return;
+ const name = tbData.categories[index];
+
+ if(tbData.products.some(p => p.category === name)){
+  return alert('Kategori masih digunakan oleh produk');
+ }
+
+ if(!confirm('Hapus kategori '+name+'?')) return;
+
+ tbData.categories.splice(index,1);
+ saveTBData();
+ renderCategories();
+ renderCategoryOptions();
+}
+
+function renderCategories(){
+ const table = document.getElementById('categoryTable');
+ if(!table) return;
+
+ table.innerHTML = tbData.categories.map((name,index)=>`
+ <tr>
+ <td>${escapeHTML(name)}</td>
+ <td><button class="danger" onclick="deleteCategory(${index})">Hapus</button></td>
+ </tr>
+ `).join('');
+}
+
+function renderCategoryOptions(){
+ const select = document.getElementById('productCategory');
+ if(!select) return;
+
+ const oldValue = select.value;
+ select.innerHTML = '<option value="">Pilih kategori</option>' +
+ tbData.categories.map(name=>
+  `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
+ ).join('');
+
+ if(tbData.categories.includes(oldValue)) select.value = oldValue;
+}
+
+function saveProduct(){
+ if(currentRole !== 'Owner') return alert('Akses hanya untuk Owner');
+
+ const id = document.getElementById('productId').value;
+ const code = document.getElementById('productCode').value.trim();
+ const name = document.getElementById('productName').value.trim();
+ const category = document.getElementById('productCategory').value;
+ const unit = document.getElementById('productUnit').value;
+ const cost = Number(document.getElementById('productCost').value);
+ const price = Number(document.getElementById('productPrice').value);
+ const stock = Number(document.getElementById('productStock').value);
+ const minimum = Number(document.getElementById('productMinimum').value);
+
+ if(!code || !name || !category) return alert('Lengkapi kode, nama, dan kategori');
+ if(!Number.isFinite(cost) || !Number.isFinite(price) || !Number.isFinite(stock) || !Number.isFinite(minimum) || cost<0 || price<0 || stock<0 || minimum<0){
+  return alert('Masukkan angka yang valid');
+ }
+
+ const duplicate = tbData.products.find(p =>
+  p.code.toLowerCase() === code.toLowerCase() && p.id !== id
+ );
+ if(duplicate) return alert('Kode barang sudah digunakan');
+
+ if(id){
+  const product = tbData.products.find(p=>p.id===id);
+  if(!product) return alert('Produk tidak ditemukan');
+
+  Object.assign(product,{code,name,category,unit,cost,price,minimum});
+  // Stok saat edit tidak diubah dari formulir.
+ }else{
+  tbData.products.push({
+   id:'PRD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+   code,name,category,unit,cost,price,stock,minimum
+  });
+ }
+
+ saveTBData();
+ resetProductForm();
+ renderProducts();
+ refreshDashboard();
+ alert('Produk berhasil disimpan');
+}
+
+function renderProducts(){
+ const table = document.getElementById('productTable');
+ if(!table) return;
+
+ const keyword = (document.getElementById('productSearch')?.value || '').toLowerCase();
+
+ const products = tbData.products.filter(p=>
+  p.name.toLowerCase().includes(keyword) ||
+  p.code.toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML = products.map(p=>`
+ <tr>
+ <td>${escapeHTML(p.code)}</td>
+ <td>${escapeHTML(p.name)}</td>
+ <td>${escapeHTML(p.unit)}</td>
+ <td>${formatRupiah(p.cost)}</td>
+ <td>${formatRupiah(p.price)}</td>
+ <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
+ <td>
+ <div class="actions">
+ <button class="secondary" onclick="editProduct('${p.id}')">Edit</button>
+ <button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button>
+ </div>
+ </td>
+ </tr>
+ `).join('') || '<tr><td colspan="7">Belum ada produk</td></tr>';
+}
+
+function editProduct(id){
+ if(currentRole !== 'Owner') return;
+
+ const p = tbData.products.find(item=>item.id===id);
+ if(!p) return;
+
+ document.getElementById('productId').value=p.id;
+ document.getElementById('productCode').value=p.code;
+ document.getElementById('productName').value=p.name;
+ document.getElementById('productCategory').value=p.category;
+ document.getElementById('productUnit').value=p.unit;
+ document.getElementById('productCost').value=p.cost;
+ document.getElementById('productPrice').value=p.price;
+ document.getElementById('productStock').value=p.stock;
+ document.getElementById('productMinimum').value=p.minimum;
+
+ document.getElementById('productFormTitle').textContent='Edit Produk';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function deleteProduct(id){
+ if(currentRole !== 'Owner') return;
+
+ const p = tbData.products.find(item=>item.id===id);
+ if(!p) return;
+
+ if(!confirm('Hapus produk '+p.name+'?')) return;
+
+ tbData.products=tbData.products.filter(item=>item.id!==id);
+ saveTBData();
+ renderProducts();
+ refreshDashboard();
+}
+
+function resetProductForm(){
+ document.getElementById('productId').value='';
+ document.getElementById('productCode').value='';
+ document.getElementById('productName').value='';
+ document.getElementById('productCategory').value='';
+ document.getElementById('productUnit').value='PCS';
+ document.getElementById('productCost').value='';
+ document.getElementById('productPrice').value='';
+ document.getElementById('productStock').value='';
+ document.getElementById('productMinimum').value=5;
+ document.getElementById('productFormTitle').textContent='Tambah Produk';
+}
+
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ })[char]);
+}
+
+/* PERBARUI DASHBOARD */
+function refreshDashboard(){
+ document.getElementById('statProducts').textContent=tbData.products.length;
+ document.getElementById('statTransactions').textContent=tbData.transactions.length;
+
+ const total=tbData.transactions.reduce((sum,t)=>sum+Number(t.total||0),0);
+ document.getElementById('statSales').textContent=formatRupiah(total);
+}
+
+/* TAMPILKAN DATA SAAT LOGIN */
+const originalLogin = login;
+
+login = function(){
+ originalLogin();
+
+ if(currentRole){
+  renderProducts();
+  renderCategories();
+  renderCategoryOptions();
+  refreshDashboard();
+ }
+};
+
 </script>
 
 </body>
