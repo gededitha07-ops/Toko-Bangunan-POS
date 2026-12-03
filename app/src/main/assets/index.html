@@ -988,6 +988,97 @@ td, th {
     }
 }
 
+/* MODERN TRANSACTION AND REPORT */
+#transaksi,
+#laporan {
+    color: #34445a;
+}
+
+#transaksi .panel,
+#laporan .panel {
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 16px #172b4509;
+}
+
+#transaksi input,
+#transaksi select,
+#laporan input,
+#laporan select {
+    min-height: 43px;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: white;
+    color: #24364d;
+    font-size: 14px;
+}
+
+#transaksi table,
+#laporan table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+#transaksi th,
+#laporan th {
+    background: #f5f7fa;
+    color: #65748a;
+    font-size: 12px;
+    text-align: left;
+    padding: 13px 10px;
+}
+
+#transaksi td,
+#laporan td {
+    padding: 12px 10px;
+    border-bottom: 1px solid #edf0f4;
+    color: #34445a;
+    font-size: 13px;
+}
+
+#transaksi button,
+#laporan button {
+    border-radius: 9px;
+    font-weight: 650;
+}
+
+#laporan .report-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#laporan .report-card {
+    padding: 17px;
+    border: 1px solid #e8edf3;
+    border-radius: 12px;
+    background: #f9fafc;
+}
+
+@media(max-width:600px) {
+    #transaksi .panel,
+    #laporan .panel {
+        padding: 14px;
+    }
+
+    #transaksi td,
+    #transaksi th,
+    #laporan td,
+    #laporan th {
+        padding: 9px 7px;
+        font-size: 11px;
+    }
+
+    #laporan .report-summary {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
 </style>
 </head>
 
