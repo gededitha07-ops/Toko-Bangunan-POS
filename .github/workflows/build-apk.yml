@@ -31,11 +31,6 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Extract project
-        run: |
-          unzip -q Toko-Bangunan-POS-Starter.zip -d /tmp/starter
-          cp -R /tmp/starter/Toko-Bangunan-POS/. .
-
       - name: Build APK
         run: gradle assembleDebug
 
