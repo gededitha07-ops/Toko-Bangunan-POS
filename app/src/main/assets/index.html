@@ -525,13 +525,35 @@ th{background:#f7f9fc;color:#526176}
     </div>
 </section>
 
-<section class="page" id="backup">
-<h2>Backup dan Restore</h2>
-<div class="card">
-<p>Fitur pencadangan dan pemulihan data akan ditambahkan berikutnya.</p>
-</div>
-</section>
+<section id="backup" class="page">
+    <div class="page-header">
+        <h2>Backup & Restore</h2>
+        <p>Amankan dan pulihkan seluruh data toko.</p>
+    </div>
 
+    <div class="card">
+        <h3>Backup Data</h3>
+        <p>Simpan seluruh data aplikasi ke file JSON.</p>
+        <button onclick="backupData()">
+            Backup Sekarang
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Restore Data</h3>
+        <p>Pulihkan data dari file backup sebelumnya.</p>
+
+        <input
+            type="file"
+            id="restoreFile"
+            accept=".json,application/json"
+        >
+
+        <button onclick="restoreData()">
+            Pulihkan Data
+        </button>
+    </div>
+</section>
 
 <section class="page" id="pengaturan">
 <h2>Pengaturan Toko</h2>
@@ -1783,7 +1805,98 @@ function connectBluetoothPrinter(){
 
 /* Muat pengaturan printer */
 loadPrinterSettings();
+/* BACKUP DATA */
+function backupData(){
+    if(!currentRole){
+        alert('Silakan login terlebih dahulu.');
+        return;
+    }
 
+    const data = {
+        app: 'Toko Bangunan POS',
+        version: 1,
+        backupDate: new Date().toISOString(),
+        data: tbData
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        {type:'application/json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Backup-Toko-Bangunan-' +
+        new Date().toISOString().slice(0,10) + '.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+/* RESTORE DATA */
+function restoreData(){
+    if(!currentRole){
+        alert('Silakan login terlebih dahulu.');
+        return;
+    }
+
+    const fileInput = document.getElementById('restoreFile');
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert('Pilih file backup terlebih dahulu.');
+        return;
+    }
+
+    if(!confirm('Restore akan mengganti seluruh data toko saat ini. Lanjutkan?')){
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        try{
+            const backup = JSON.parse(event.target.result);
+            const data = backup.data;
+
+            if(
+                backup.app !== 'Toko Bangunan POS' ||
+                !data ||
+                !Array.isArray(data.products) ||
+                !Array.isArray(data.categories) ||
+                !Array.isArray(data.transactions) ||
+                !Array.isArray(data.customers) ||
+                !Array.isArray(data.debts) ||
+                !Array.isArray(data.stockHistory) ||
+                typeof data.settings !== 'object' ||
+                data.settings === null ||
+                Array.isArray(data.settings)
+            ){
+                throw new Error('Format backup tidak valid.');
+            }
+
+            tbData = data;
+            saveTBData();
+
+            alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
+            location.reload();
+
+        }catch(error){
+            alert('File backup tidak valid atau rusak: ' + error.message);
+        }
+    };
+
+    reader.onerror = function(){
+        alert('File backup gagal dibaca.');
+    };
+
+    reader.readAsText(file);
+}
 </script>
 
 </body>
