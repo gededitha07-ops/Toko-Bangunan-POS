@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#14243b">
+<title>Toko Bangunan POS</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#243247}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px}
+.primary{background:#f28c28;color:white}
+.secondary{background:#e8edf4;color:#243247}
+.danger{background:#dc3545;color:white}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#14243b,#263f60)}
+.login-card{background:white;width:100%;max-width:390px;padding:28px;border-radius:18px;box-shadow:0 15px 45px #0003}
+.logo{width:60px;height:60px;border-radius:16px;background:#f28c28;color:white;display:grid;place-items:center;font-size:30px;margin:auto}
+.login h2{text-align:center;color:#14243b;margin-bottom:5px}
+.login p{text-align:center;color:#7b8796;font-size:13px}
+.login input{width:100%;padding:13px;border:1px solid #dce3ec;border-radius:8px;margin:10px 0}
+.login button{width:100%;margin-top:10px}
+.app{display:none;min-height:100vh}
+.topbar{height:65px;background:#14243b;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.brand{font-weight:bold;font-size:18px}
+.topbar small{color:#f5a34e}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:230px;background:#fff;border-right:1px solid #e4e9f0;padding:15px 10px;flex-shrink:0}
+.menu{display:flex;flex-direction:column;gap:5px}
+.menu button{text-align:left;background:transparent;color:#526176;padding:12px}
+.menu button.active{background:#fff0e1;color:#d66c0b;font-weight:bold}
+.content{padding:22px;width:100%;max-width:1200px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{color:#14243b;margin-top:0}
+.card{background:white;border:1px solid #e7ebf0;border-radius:12px;padding:17px;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat strong{display:block;font-size:23px;color:#14243b;margin-top:8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;margin-bottom:6px;color:#526176}
+.field input,.field select{width:100%;padding:11px;border:1px solid #dce3ec;border-radius:8px;background:white}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}
+th{background:#f7f9fc;color:#526176}
+.table-wrap{overflow-x:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+@media(max-width:700px){
+.layout{display:block}
+.sidebar{width:100%;padding:8px;border-right:0;border-bottom:1px solid #ddd}
+.menu{flex-direction:row;overflow-x:auto}
+.menu button{white-space:nowrap;font-size:12px;padding:10px}
+.content{padding:14px}
+.stats{grid-template-columns:1fr 1fr}
+.topbar{padding:0 12px}
+}
+</style>
+</head>
+
+<body>
+
+<section class="login" id="loginScreen">
+<div class="login-card">
+<div class="logo">⌂</div>
+<h2>Toko Bangunan POS</h2>
+<p>Sistem Kasir dan Manajemen Toko</p>
+<div class="field">
+<label>PIN Login</label>
+<input id="loginPin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+</div>
+<button class="primary" onclick="login()">Masuk</button>
+<p id="loginError" style="color:#dc3545"></p>
+</div>
+</section>
+
+<div class="app" id="app">
+<header class="topbar">
+<div class="brand" id="storeTitle">Toko Bangunan POS</div>
+<div>
+<small id="userRole"></small>
+<button class="secondary" onclick="logout()">Keluar</button>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<nav class="menu">
+<button data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
+<button data-page="kasir" onclick="showPage('kasir',this)">Kasir</button>
+<button data-page="produk" data-owner onclick="showPage('produk',this)">Produk</button>
+<button data-page="kategori" data-owner onclick="showPage('kategori',this)">Kategori</button>
+<button data-page="stok" data-owner onclick="showPage('stok',this)">Stok</button>
+<button data-page="pelanggan" onclick="showPage('pelanggan',this)">Pelanggan</button>
+<button data-page="bon" onclick="showPage('bon',this)">Bon</button>
+<button data-page="transaksi" onclick="showPage('transaksi',this)">Transaksi</button>
+<button data-page="laporan" data-owner onclick="showPage('laporan',this)">Laporan</button>
+<button data-page="printer" onclick="showPage('printer',this)">Printer</button>
+<button data-page="backup" onclick="showPage('backup',this)">Backup/Restore</button>
+<button data-page="pengaturan" data-owner onclick="showPage('pengaturan',this)">Pengaturan Toko</button>
+</nav>
+</aside>
+
+<main class="content">
+
+<section class="page active" id="dashboard">
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="card stat">Total Produk<strong id="statProducts">0</strong></div>
+<div class="card stat">Transaksi<strong id="statTransactions">0</strong></div>
+<div class="card stat">Total Penjualan<strong id="statSales">Rp 0</strong></div>
+</div>
+<div class="card">
+<h3>Selamat Datang</h3>
+<p>Sistem kasir Toko Bangunan siap digunakan.</p>
+</div>
+</section>
+
+
+<section class="page" id="kasir">
+<h2>Transaksi Kasir</h2>
+
+<div class="card">
+<div class="field">
+<label>Cari Barang</label>
+<input id="saleSearch" placeholder="Cari nama atau kode barang..." oninput="renderSaleProducts()">
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Barang</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+</thead>
+<tbody id="saleProductTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Keranjang Belanja</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Barang</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th><th>Aksi</th></tr>
+</thead>
+<tbody id="cartTable"></tbody>
+</table>
+</div>
+
+<h3 style="text-align:right" id="cartTotal">Total: Rp 0</h3>
+
+<div class="field">
+<label>Nama Pelanggan (Opsional)</label>
+<input id="saleCustomer" placeholder="Nama pelanggan">
+</div>
+
+<div class="field">
+<label>Metode Pembayaran</label>
+<select id="salePayment">
+<option value="Tunai">Tunai</option>
+<option value="Transfer">Transfer Bank</option>
+<option value="QRIS">QRIS</option>
+<option value="Bon">Bon / Piutang</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jumlah Dibayar (Rp)</label>
+<input id="salePaid" type="number" min="0" placeholder="Masukkan jumlah pembayaran">
+</div>
+
+<div class="actions">
+<button class="primary" onclick="checkoutSale()">Selesaikan Transaksi</button>
+<button class="secondary" onclick="clearCart()">Kosongkan Keranjang</button>
+</div>
+</div>
+</section>
+
+<section class="page" id="produk">
+<h2>Data Produk</h2>
+
+<div class="card">
+<h3 id="productFormTitle">Tambah Produk</h3>
+<input type="hidden" id="productId">
+
+<div class="field">
+<label>Kode Barang</label>
+<input id="productCode" placeholder="Contoh: SMN001">
+</div>
+
+<div class="field">
+<label>Nama Barang</label>
+<input id="productName" placeholder="Nama produk">
+</div>
+
+<div class="field">
+<label>Kategori</label>
+<select id="productCategory"></select>
+</div>
+
+<div class="field">
+<label>Satuan</label>
+<select id="productUnit">
+<option>PCS</option>
+<option>Sak</option>
+<option>Batang</option>
+<option>Meter</option>
+<option>Kg</option>
+<option>Gram</option>
+<option>Liter</option>
+<option>Kaleng</option>
+<option>Kubik</option>
+</select>
+</div>
+
+<div class="field">
+<label>Harga Modal (Rp)</label>
+<input id="productCost" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Harga Jual (Rp)</label>
+<input id="productPrice" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Stok Awal</label>
+<input id="productStock" type="number" min="0" placeholder="0">
+</div>
+
+<div class="field">
+<label>Minimum Stok</label>
+<input id="productMinimum" type="number" min="0" value="5">
+</div>
+
+<div class="actions">
+<button class="primary" onclick="saveProduct()">Simpan Produk</button>
+<button class="secondary" onclick="resetProductForm()">Batal</button>
+</div>
+</div>
+
+<div class="card">
+<input id="productSearch" placeholder="Cari nama atau kode barang..." oninput="renderProducts()" style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px">
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Kode</th><th>Nama</th><th>Satuan</th><th>Modal</th><th>Jual</th><th>Stok</th><th>Aksi</th>
+</tr>
+</thead>
+<tbody id="productTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+
+<section class="page" id="kategori">
+<h2>Kategori Produk</h2>
+<div class="card">
+<div class="field">
+<label>Nama Kategori Baru</label>
+<input id="categoryName" placeholder="Contoh: Semen">
+</div>
+<button class="primary" onclick="addCategory()">Tambah Kategori</button>
+</div>
+<div class="card">
+<div class="table-wrap">
+<table>
+<thead><tr><th>Nama Kategori</th><th>Aksi</th></tr></thead>
+<tbody id="categoryTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page" id="stok">
+<h2>Manajemen Stok</h2>
+
+<div class="card">
+<h3>Penyesuaian Stok</h3>
+
+<div class="field">
+<label>Pilih Barang</label>
+<select id="stockProduct"></select>
+</div>
+
+<div class="field">
+<label>Jenis Perubahan</label>
+<select id="stockType">
+<option value="Masuk">Stok Masuk</option>
+<option value="Keluar">Stok Keluar</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jumlah</label>
+<input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
+</div>
+
+<div class="field">
+<label>Keterangan</label>
+<input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
+</div>
+
+<button class="primary" onclick="saveStock()">Simpan Perubahan Stok</button>
+</div>
+
+<div class="card">
+<h3>Riwayat Perubahan Stok</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr>
+</thead>
+<tbody id="stockHistoryTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page" id="pelanggan">
+<h2>Data Pelanggan</h2>
+
+<div class="card">
+<h3>Tambah Pelanggan</h3>
+<div class="field">
+<label>Nama Pelanggan</label>
+<input id="customerName" placeholder="Nama pelanggan">
+</div>
+<div class="field">
+<label>Nomor Telepon</label>
+<input id="customerPhone" type="tel" placeholder="Nomor telepon">
+</div>
+<div class="field">
+<label>Alamat</label>
+<input id="customerAddress" placeholder="Alamat pelanggan">
+</div>
+<button class="primary" onclick="saveCustomer()">Simpan Pelanggan</button>
+</div>
+
+<div class="card">
+<h3>Daftar Pelanggan</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead>
+<tbody id="customerTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="page" id="bon">
+<h2>Bon / Piutang Pelanggan</h2>
+
+<div class="card">
+<h3>Pembayaran Bon</h3>
+<div class="field">
+<label>Pilih Bon Pelanggan</label>
+<select id="debtSelect"></select>
+</div>
+<div class="field">
+<label>Jumlah Pembayaran (Rp)</label>
+<input id="debtPaymentAmount" type="number" min="1" placeholder="Masukkan pembayaran">
+</div>
+<div class="field">
+<label>Keterangan</label>
+<input id="debtPaymentNote" placeholder="Contoh: Pembayaran tunai">
+</div>
+<button class="primary" onclick="payDebt()">Simpan Pembayaran</button>
+</div>
+
+<div class="card">
+<h3>Daftar Piutang</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tanggal</th><th>Pelanggan</th><th>No. Transaksi</th><th>Total Bon</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr>
+</thead>
+<tbody id="debtTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Riwayat Pembayaran</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Pelanggan</th><th>No. Transaksi</th><th>Jumlah</th><th>Keterangan</th></tr></thead>
+<tbody id="debtPaymentTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+
+<section class="page" id="transaksi">
+<h2>Riwayat Transaksi</h2>
+
+<div class="card">
+<div class="field">
+<label>Cari Transaksi</label>
+<input id="transactionSearch" placeholder="Cari nomor transaksi atau pelanggan..." oninput="renderTransactions()">
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No. Transaksi</th>
+<th>Tanggal</th>
+<th>Pelanggan</th>
+<th>Pembayaran</th>
+<th>Total</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody id="transactionTable"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+
+<section class="page" id="laporan">
+<h2>Laporan Penjualan</h2>
+
+<div class="card">
+<div class="field">
+<label>Jenis Laporan</label>
+<select id="reportType" onchange="renderReport()">
+<option value="daily">Harian</option>
+<option value="monthly">Bulanan</option>
+</select>
+</div>
+
+<div class="field" id="dailyFilter">
+<label>Pilih Tanggal</label>
+<input type="date" id="reportDate" onchange="renderReport()">
+</div>
+
+<div class="field hidden" id="monthlyFilter">
+<label>Pilih Bulan</label>
+<input type="month" id="reportMonth" onchange="renderReport()">
+</div>
+</div>
+
+<div class="stats">
+<div class="card stat">Omzet<strong id="reportRevenue">Rp 0</strong></div>
+<div class="card stat">Modal<strong id="reportCost">Rp 0</strong></div>
+<div class="card stat">Laba Kotor<strong id="reportProfit">Rp 0</strong></div>
+<div class="card stat">Transaksi<strong id="reportCount">0</strong></div>
+</div>
+
+<div class="card">
+<h3>Detail Penjualan</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No. Transaksi</th>
+<th>Tanggal</th>
+<th>Pelanggan</th>
+<th>Omzet</th>
+<th>Modal</th>
+<th>Laba</th>
+</tr>
+</thead>
+<tbody id="reportTable"></tbody>
+</table>
+</div>
+<div style="margin-top:15px">
+<button class="primary" onclick="printReport()">Cetak Laporan</button>
+</div>
+</div>
+</section>
+
+<section id="printer" class="page">
+    <div class="page-header">
+        <h2>Pengaturan Printer</h2>
+        <p>Atur ukuran kertas dan printer struk Bluetooth.</p>
+    </div>
+
+    <div class="card">
+        <h3>Ukuran Kertas</h3>
+
+        <label>Ukuran Printer</label>
+        <select id="printerPaper">
+            <option value="58">58 mm</option>
+            <option value="80">80 mm</option>
+        </select>
+
+        <button onclick="savePrinterSettings()">
+            Simpan Pengaturan
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Printer Bluetooth</h3>
+        <p id="printerStatus">
+            Printer belum terhubung
+        </p>
+
+        <button onclick="connectBluetoothPrinter()">
+            Hubungkan Printer
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Preview Struk</h3>
+        <div id="receiptPreview">
+            <p style="text-align:center">
+                <b id="previewStoreName">TOKO BANGUNAN</b>
+            </p>
+            <p style="text-align:center">
+                Preview struk penjualan
+            </p>
+            <hr>
+            <p>Contoh Barang ........ Rp 25.000</p>
+            <hr>
+            <p><b>Total ................. Rp 25.000</b></p>
+            <p style="text-align:center">
+                Terima kasih
+            </p>
+        </div>
+    </div>
+</section>
+
+<section id="backup" class="page">
+    <div class="page-header">
+        <h2>Backup & Restore</h2>
+        <p>Amankan dan pulihkan seluruh data toko.</p>
+    </div>
+
+    <div class="card">
+        <h3>Backup Data</h3>
+        <p>Simpan seluruh data aplikasi ke file JSON.</p>
+        <button onclick="backupData()">
+            Backup Sekarang
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Restore Data</h3>
+        <p>Pulihkan data dari file backup sebelumnya.</p>
+
+        <input
+            type="file"
+            id="restoreFile"
+            accept=".json,application/json"
+        >
+
+        <button onclick="restoreData()">
+            Pulihkan Data
+        </button>
+    </div>
+</section>
+
+<section class="page" id="pengaturan">
+<h2>Pengaturan Toko</h2>
+
+<div class="card">
+<h3>Identitas Toko</h3>
+
+<div class="field">
+<label>Nama Toko</label>
+<input id="settingStoreName" placeholder="Nama toko Anda">
+</div>
+
+<div class="field">
+<label>Alamat Toko</label>
+<input id="settingStoreAddress" placeholder="Alamat lengkap toko">
+</div>
+
+<div class="field">
+<label>Nomor Telepon</label>
+<input id="settingStorePhone" type="tel" placeholder="Nomor telepon toko">
+</div>
+
+<div class="field">
+<label>Pesan pada Struk</label>
+<input id="settingStoreFooter" placeholder="Terima kasih telah berbelanja">
+</div>
+
+<button class="primary" onclick="saveStoreSettings()">Simpan Identitas Toko</button>
+</div>
+
+<div class="card">
+<h3>Keamanan Login</h3>
+
+<div class="field">
+<label>PIN Owner Baru</label>
+<input id="newOwnerPin" type="password" inputmode="numeric" maxlength="12" placeholder="Minimal 6 angka">
+</div>
+
+<div class="field">
+<label>Konfirmasi PIN Owner</label>
+<input id="confirmOwnerPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN Owner">
+</div>
+
+<button class="primary" onclick="changeOwnerPin()">Ubah PIN Owner</button>
+
+<hr style="border:0;border-top:1px solid #eee;margin:22px 0">
+
+<div class="field">
+<label>PIN Kasir Baru</label>
+<input id="newCashierPin" type="password" inputmode="numeric" maxlength="12" placeholder="Minimal 6 angka">
+</div>
+
+<div class="field">
+<label>Konfirmasi PIN Kasir</label>
+<input id="confirmCashierPin" type="password" inputmode="numeric" maxlength="12" placeholder="Ulangi PIN Kasir">
+</div>
+
+<button class="primary" onclick="changeCashierPin()">Ubah PIN Kasir</button>
+</div>
+</section>
+
+
+</main>
+</div>
+</div>
+
+<script>
+let OWNER_PIN=localStorage.getItem('tb_owner_pin')||'123456';
+let CASHIER_PIN=localStorage.getItem('tb_cashier_pin')||'111111';
+let currentRole='';
+
+function login(){
+ const pin=document.getElementById('loginPin').value;
+ if(pin===OWNER_PIN) currentRole='Owner';
+ else if(pin===CASHIER_PIN) currentRole='Kasir';
+ else{
+  document.getElementById('loginError').textContent='PIN tidak sesuai';
+  return;
+ }
+
+ document.getElementById('loginScreen').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('userRole').textContent=currentRole;
+ applyRoleAccess();
+ showPage('dashboard');
+ refreshDashboard();
+}
+
+function logout(){
+ currentRole='';
+ document.getElementById('app').style.display='none';
+ document.getElementById('loginScreen').style.display='flex';
+ document.getElementById('loginPin').value='';
+ document.getElementById('loginError').textContent='';
+}
+
+function applyRoleAccess(){
+ document.querySelectorAll('[data-owner]').forEach(el=>{
+  el.classList.toggle('hidden',currentRole!=='Owner');
+ });
+}
+
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ if(page.querySelector('[data-owner]') && currentRole!=='Owner')return;
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+}
+
+function refreshDashboard(){
+ document.getElementById('statProducts').textContent='0';
+ document.getElementById('statTransactions').textContent='0';
+ document.getElementById('statSales').textContent='Rp 0';
+}
+
+document.getElementById('loginPin').addEventListener('keydown',e=>{
+ if(e.key==='Enter')login();
+});
+ 
+/* ===== DATA PRODUK DAN KATEGORI ===== */
+
+const TB_STORAGE_KEY = 'tokoBangunanPOS_data';
+
+let tbData = JSON.parse(localStorage.getItem(TB_STORAGE_KEY) || 'null') || {
+ products: [],
+ categories: ['Semen','Cat','Besi','Pipa','Pasir','Batu','Perkakas','Lainnya'],
+ transactions: [],
+ customers: [],
+ debts: [],
+ stockHistory: [],
+ settings: {}
+};
+
+function saveTBData(){
+ localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
+}
+
+function formatRupiah(value){
+ return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+}
+
+function addCategory(){
+ if(currentRole !== 'Owner') return alert('Akses hanya untuk Owner');
+
+ const input = document.getElementById('categoryName');
+ const name = input.value.trim();
+
+ if(!name) return alert('Masukkan nama kategori');
+
+ if(tbData.categories.some(c => c.toLowerCase() === name.toLowerCase())){
+  return alert('Kategori sudah tersedia');
+ }
+
+ tbData.categories.push(name);
+ saveTBData();
+ input.value = '';
+ renderCategories();
+ renderCategoryOptions();
+ alert('Kategori berhasil ditambahkan');
+}
+
+function deleteCategory(index){
+ if(currentRole !== 'Owner') return;
+ const name = tbData.categories[index];
+
+ if(tbData.products.some(p => p.category === name)){
+  return alert('Kategori masih digunakan oleh produk');
+ }
+
+ if(!confirm('Hapus kategori '+name+'?')) return;
+
+ tbData.categories.splice(index,1);
+ saveTBData();
+ renderCategories();
+ renderCategoryOptions();
+}
+
+function renderCategories(){
+ const table = document.getElementById('categoryTable');
+ if(!table) return;
+
+ table.innerHTML = tbData.categories.map((name,index)=>`
+ <tr>
+ <td>${escapeHTML(name)}</td>
+ <td><button class="danger" onclick="deleteCategory(${index})">Hapus</button></td>
+ </tr>
+ `).join('');
+}
+
+function renderCategoryOptions(){
+ const select = document.getElementById('productCategory');
+ if(!select) return;
+
+ const oldValue = select.value;
+ select.innerHTML = '<option value="">Pilih kategori</option>' +
+ tbData.categories.map(name=>
+  `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`
+ ).join('');
+
+ if(tbData.categories.includes(oldValue)) select.value = oldValue;
+}
+
+function saveProduct(){
+ if(currentRole !== 'Owner') return alert('Akses hanya untuk Owner');
+
+ const id = document.getElementById('productId').value;
+ const code = document.getElementById('productCode').value.trim();
+ const name = document.getElementById('productName').value.trim();
+ const category = document.getElementById('productCategory').value;
+ const unit = document.getElementById('productUnit').value;
+ const cost = Number(document.getElementById('productCost').value);
+ const price = Number(document.getElementById('productPrice').value);
+ const stock = Number(document.getElementById('productStock').value);
+ const minimum = Number(document.getElementById('productMinimum').value);
+
+ if(!code || !name || !category) return alert('Lengkapi kode, nama, dan kategori');
+ if(!Number.isFinite(cost) || !Number.isFinite(price) || !Number.isFinite(stock) || !Number.isFinite(minimum) || cost<0 || price<0 || stock<0 || minimum<0){
+  return alert('Masukkan angka yang valid');
+ }
+
+ const duplicate = tbData.products.find(p =>
+  p.code.toLowerCase() === code.toLowerCase() && p.id !== id
+ );
+ if(duplicate) return alert('Kode barang sudah digunakan');
+
+ if(id){
+  const product = tbData.products.find(p=>p.id===id);
+  if(!product) return alert('Produk tidak ditemukan');
+
+  Object.assign(product,{code,name,category,unit,cost,price,minimum});
+  // Stok saat edit tidak diubah dari formulir.
+ }else{
+  tbData.products.push({
+   id:'PRD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),
+   code,name,category,unit,cost,price,stock,minimum
+  });
+ }
+
+ saveTBData();
+ resetProductForm();
+ renderProducts();
+ refreshDashboard();
+ alert('Produk berhasil disimpan');
+}
+
+function renderProducts(){
+ const table = document.getElementById('productTable');
+ if(!table) return;
+
+ const keyword = (document.getElementById('productSearch')?.value || '').toLowerCase();
+
+ const products = tbData.products.filter(p=>
+  p.name.toLowerCase().includes(keyword) ||
+  p.code.toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML = products.map(p=>`
+ <tr>
+ <td>${escapeHTML(p.code)}</td>
+ <td>${escapeHTML(p.name)}</td>
+ <td>${escapeHTML(p.unit)}</td>
+ <td>${formatRupiah(p.cost)}</td>
+ <td>${formatRupiah(p.price)}</td>
+ <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
+ <td>
+ <div class="actions">
+ <button class="secondary" onclick="editProduct('${p.id}')">Edit</button>
+ <button class="danger" onclick="deleteProduct('${p.id}')">Hapus</button>
+ </div>
+ </td>
+ </tr>
+ `).join('') || '<tr><td colspan="7">Belum ada produk</td></tr>';
+}
+
+function editProduct(id){
+ if(currentRole !== 'Owner') return;
+
+ const p = tbData.products.find(item=>item.id===id);
+ if(!p) return;
+
+ document.getElementById('productId').value=p.id;
+ document.getElementById('productCode').value=p.code;
+ document.getElementById('productName').value=p.name;
+ document.getElementById('productCategory').value=p.category;
+ document.getElementById('productUnit').value=p.unit;
+ document.getElementById('productCost').value=p.cost;
+ document.getElementById('productPrice').value=p.price;
+ document.getElementById('productStock').value=p.stock;
+ document.getElementById('productMinimum').value=p.minimum;
+
+ document.getElementById('productFormTitle').textContent='Edit Produk';
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function deleteProduct(id){
+ if(currentRole !== 'Owner') return;
+
+ const p = tbData.products.find(item=>item.id===id);
+ if(!p) return;
+
+ if(!confirm('Hapus produk '+p.name+'?')) return;
+
+ tbData.products=tbData.products.filter(item=>item.id!==id);
+ saveTBData();
+ renderProducts();
+ refreshDashboard();
+}
+
+function resetProductForm(){
+ document.getElementById('productId').value='';
+ document.getElementById('productCode').value='';
+ document.getElementById('productName').value='';
+ document.getElementById('productCategory').value='';
+ document.getElementById('productUnit').value='PCS';
+ document.getElementById('productCost').value='';
+ document.getElementById('productPrice').value='';
+ document.getElementById('productStock').value='';
+ document.getElementById('productMinimum').value=5;
+ document.getElementById('productFormTitle').textContent='Tambah Produk';
+}
+
+function escapeHTML(value){
+ return String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&':'&amp;',
+  '<':'&lt;',
+  '>':'&gt;',
+  '"':'&quot;',
+  "'":'&#39;'
+ })[char]);
+}
+
+/* PERBARUI DASHBOARD */
+function refreshDashboard(){
+ document.getElementById('statProducts').textContent=tbData.products.length;
+ document.getElementById('statTransactions').textContent=tbData.transactions.length;
+
+ const total=tbData.transactions.reduce((sum,t)=>sum+Number(t.total||0),0);
+ document.getElementById('statSales').textContent=formatRupiah(total);
+}
+
+/* TAMPILKAN DATA SAAT LOGIN */
+const originalLogin = login;
+
+login = function(){
+ originalLogin();
+
+ if(currentRole){
+  renderProducts();
+  renderCategories();
+  renderCategoryOptions();
+  refreshDashboard();
+ }
+};
+ 
+/* ===== MODUL KASIR ===== */
+
+let saleCart = [];
+
+function renderSaleProducts(){
+ const table=document.getElementById('saleProductTable');
+ if(!table)return;
+
+ const keyword=(document.getElementById('saleSearch').value||'').toLowerCase();
+
+ const products=tbData.products.filter(p=>
+  p.name.toLowerCase().includes(keyword) ||
+  p.code.toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML=products.map(p=>`
+ <tr>
+ <td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.code)}</small></td>
+ <td>${formatRupiah(p.price)}</td>
+ <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
+ <td>
+ <button class="primary" onclick="addToCart('${p.id}')"
+ ${Number(p.stock)<=0?'disabled':''}>Tambah</button>
+ </td>
+ </tr>
+ `).join('') || '<tr><td colspan="4">Produk tidak ditemukan</td></tr>';
+}
+
+function addToCart(id){
+ const product=tbData.products.find(p=>p.id===id);
+ if(!product)return;
+
+ const item=saleCart.find(i=>i.productId===id);
+ const currentQty=item?item.qty:0;
+
+ if(currentQty+1>Number(product.stock)){
+  return alert('Stok barang tidak mencukupi');
+ }
+
+ if(item)item.qty++;
+ else saleCart.push({
+  productId:product.id,
+  name:product.name,
+  code:product.code,
+  unit:product.unit,
+  price:Number(product.price),
+  cost:Number(product.cost),
+  qty:1
+ });
+
+ renderCart();
+}
+
+function changeCartQty(id,change){
+ const item=saleCart.find(i=>i.productId===id);
+ const product=tbData.products.find(p=>p.id===id);
+ if(!item||!product)return;
+
+ const newQty=item.qty+change;
+
+ if(newQty<=0){
+  saleCart=saleCart.filter(i=>i.productId!==id);
+ }else{
+  if(newQty>Number(product.stock)){
+   return alert('Stok tidak mencukupi');
+  }
+  item.qty=newQty;
+ }
+
+ renderCart();
+}
+
+function removeCartItem(id){
+ saleCart=saleCart.filter(i=>i.productId!==id);
+ renderCart();
+}
+
+function getCartTotal(){
+ return saleCart.reduce((sum,item)=>sum+item.price*item.qty,0);
+}
+
+function renderCart(){
+ const table=document.getElementById('cartTable');
+ if(!table)return;
+
+ table.innerHTML=saleCart.map(item=>`
+ <tr>
+ <td>${escapeHTML(item.name)}</td>
+ <td>${formatRupiah(item.price)}</td>
+ <td>
+ <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
+ ${item.qty}
+ <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
+ </td>
+ <td>${formatRupiah(item.price*item.qty)}</td>
+ <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
+ </tr>
+ `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
+
+ document.getElementById('cartTotal').textContent=
+  'Total: '+formatRupiah(getCartTotal());
+}
+
+function clearCart(){
+ if(!saleCart.length)return;
+ if(!confirm('Kosongkan seluruh keranjang?'))return;
+
+ saleCart=[];
+ renderCart();
+}
+
+function checkoutSale(){
+ if(!saleCart.length)return alert('Keranjang masih kosong');
+
+ const total=getCartTotal();
+ const paid=Number(document.getElementById('salePaid').value);
+ const payment=document.getElementById('salePayment').value;
+ const customer=document.getElementById('saleCustomer').value.trim();
+
+ if(!Number.isFinite(paid)||paid<total){
+  return alert('Jumlah pembayaran belum mencukupi');
+ }
+
+ // Periksa kembali stok sebelum transaksi disimpan.
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+
+  if(!product||Number(product.stock)<item.qty){
+   return alert('Stok '+item.name+' tidak mencukupi. Periksa kembali keranjang.');
+  }
+ }
+
+ const transaction={
+  id:'TRX-'+Date.now(),
+  date:new Date().toISOString(),
+  customer:customer||'Umum',
+  payment:payment,
+  items:saleCart.map(item=>({...item})),
+  total:total,
+  paid:paid,
+  change:paid-total
+ };
+
+ // Kurangi stok berdasarkan ID produk.
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  product.stock=Number(product.stock)-item.qty;
+ }
+
+ tbData.transactions.push(transaction);
+ saveTBData();
+
+ saleCart=[];
+ document.getElementById('salePaid').value='';
+ document.getElementById('saleCustomer').value='';
+
+ renderCart();
+ renderSaleProducts();
+ renderProducts();
+ refreshDashboard();
+
+ alert('Transaksi berhasil disimpan!');
+}
+
+function showPage(id,btn){
+    const page = document.getElementById(id);
+    if(!page) return;
+
+    const ownerOnly = [
+        'produk',
+        'kategori',
+        'stok',
+        'laporan',
+        'pengaturan'
+    ];
+
+    if(ownerOnly.includes(id) && currentRole !== 'Owner'){
+        alert('Menu ini hanya dapat diakses Owner');
+        return;
+    }
+
+    document.querySelectorAll('.page').forEach(p=>{
+        p.classList.remove('active');
+    });
+
+    page.classList.add('active');
+
+    document.querySelectorAll('.menu button').forEach(b=>{
+        b.classList.remove('active');
+    });
+
+    const target = btn || document.querySelector(
+        '[data-page="' + id + '"]'
+    );
+
+    if(target) target.classList.add('active');
+
+    if(id === 'dashboard') refreshDashboard();
+
+    if(id === 'kasir'){
+        renderSaleProducts();
+        renderCart();
+    }
+
+    if(id === 'produk'){
+        renderProducts();
+        renderCategoryOptions();
+    }
+
+    if(id === 'kategori') renderCategories();
+
+    if(id === 'stok'){
+        renderStockProducts();
+        renderStockHistory();
+    }
+
+    if(id === 'pelanggan') renderCustomers();
+
+    if(id === 'bon') renderDebts();
+
+    if(id === 'transaksi') renderTransactions();
+
+    if(id === 'laporan') renderReport();
+
+    if(id === 'printer') loadPrinterSettings();
+
+    if(id === 'pengaturan') loadStoreSettings();
+}
+
+/* ===== MODUL STOK ===== */
+
+function renderStockProducts(){
+ const select=document.getElementById('stockProduct');
+ if(!select)return;
+
+ select.innerHTML='<option value="">Pilih barang</option>'+
+ tbData.products.map(p=>
+ `<option value="${p.id}">${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}</option>`
+ ).join('');
+}
+
+function saveStock(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const id=document.getElementById('stockProduct').value;
+ const type=document.getElementById('stockType').value;
+ const qty=Number(document.getElementById('stockQty').value);
+ const note=document.getElementById('stockNote').value.trim();
+
+ const product=tbData.products.find(p=>p.id===id);
+
+ if(!product)return alert('Pilih barang terlebih dahulu');
+ if(!Number.isInteger(qty)||qty<=0)return alert('Jumlah harus lebih dari nol');
+
+ if(type==='Keluar'&&qty>Number(product.stock)){
+  return alert('Stok tidak mencukupi');
+ }
+
+ if(type==='Masuk')product.stock=Number(product.stock)+qty;
+ else product.stock=Number(product.stock)-qty;
+
+ tbData.stockHistory.push({
+  id:'STK-'+Date.now(),
+  date:new Date().toISOString(),
+  productId:product.id,
+  productName:product.name,
+  type:type,
+  qty:qty,
+  note:note||'-'
+ });
+
+ saveTBData();
+
+ document.getElementById('stockQty').value='';
+ document.getElementById('stockNote').value='';
+
+ renderStockProducts();
+ renderStockHistory();
+ renderProducts();
+ refreshDashboard();
+
+ alert('Perubahan stok berhasil disimpan');
+}
+
+function renderStockHistory(){
+ const table=document.getElementById('stockHistoryTable');
+ if(!table)return;
+
+ table.innerHTML=[...tbData.stockHistory].reverse().map(item=>`
+ <tr>
+ <td>${new Date(item.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(item.productName)}</td>
+ <td>${escapeHTML(item.type)}</td>
+ <td>${Number(item.qty)}</td>
+ <td>${escapeHTML(item.note)}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="5">Belum ada riwayat stok</td></tr>';
+}
+
+/* ===== MODUL RIWAYAT TRANSAKSI ===== */
+
+function renderTransactions(){
+ const table=document.getElementById('transactionTable');
+ if(!table)return;
+
+ const keyword=(document.getElementById('transactionSearch')?.value||'').toLowerCase();
+
+ const transactions=[...tbData.transactions].reverse().filter(t=>
+  String(t.id||'').toLowerCase().includes(keyword)||
+  String(t.customer||'').toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML=transactions.map(t=>`
+ <tr>
+ <td>${escapeHTML(t.id)}</td>
+ <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(t.customer)}</td>
+ <td>${escapeHTML(t.payment)}</td>
+ <td>${formatRupiah(t.total)}</td>
+ <td><button class="secondary" onclick="viewTransaction('${t.id}')">Detail</button></td>
+ </tr>
+ `).join('')||'<tr><td colspan="6">Belum ada transaksi</td></tr>';
+}
+
+function viewTransaction(id){
+ const t=tbData.transactions.find(item=>item.id===id);
+ if(!t)return;
+
+ const items=t.items.map(item=>
+  `${item.name} (${item.qty} ${item.unit}) - ${formatRupiah(item.price*item.qty)}`
+ ).join('\n');
+
+ alert(
+  'Nomor: '+t.id+
+  '\nTanggal: '+new Date(t.date).toLocaleString('id-ID')+
+  '\nPelanggan: '+t.customer+
+  '\nPembayaran: '+t.payment+
+  '\n\n'+items+
+  '\n\nTotal: '+formatRupiah(t.total)+
+  '\nDibayar: '+formatRupiah(t.paid)+
+  '\nKembalian: '+formatRupiah(t.change)
+ );
+}
+
+/* ===== PEMBARUAN NAVIGASI ===== */
+
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ const ownerOnly=['produk','kategori','stok','laporan','pengaturan'];
+
+ if(ownerOnly.includes(id)&&currentRole!=='Owner'){
+  alert('Menu ini hanya dapat diakses Owner');
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+
+ if(id==='kasir'){
+  renderSaleProducts();
+  renderCart();
+ }
+
+ if(id==='stok'){
+  renderStockProducts();
+  renderStockHistory();
+ }
+
+ if(id==='transaksi')renderTransactions();
+}
+
+/* ===== MODUL PELANGGAN DAN BON ===== */
+
+if(!Array.isArray(tbData.customers))tbData.customers=[];
+if(!Array.isArray(tbData.debts))tbData.debts=[];
+
+function saveCustomer(){
+ if(!currentRole)return;
+
+ const name=document.getElementById('customerName').value.trim();
+ const phone=document.getElementById('customerPhone').value.trim();
+ const address=document.getElementById('customerAddress').value.trim();
+
+ if(!name)return alert('Nama pelanggan wajib diisi');
+
+ tbData.customers.push({
+  id:'CUS-'+Date.now(),
+  name,phone,address,
+  createdAt:new Date().toISOString()
+ });
+
+ saveTBData();
+
+ document.getElementById('customerName').value='';
+ document.getElementById('customerPhone').value='';
+ document.getElementById('customerAddress').value='';
+
+ renderCustomers();
+ alert('Pelanggan berhasil disimpan');
+}
+
+function renderCustomers(){
+ const table=document.getElementById('customerTable');
+ if(!table)return;
+
+ table.innerHTML=tbData.customers.map(c=>`
+ <tr>
+ <td>${escapeHTML(c.name)}</td>
+ <td>${escapeHTML(c.phone||'-')}</td>
+ <td>${escapeHTML(c.address||'-')}</td>
+ <td><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></td>
+ </tr>
+ `).join('')||'<tr><td colspan="4">Belum ada pelanggan</td></tr>';
+}
+
+function deleteCustomer(id){
+ const customer=tbData.customers.find(c=>c.id===id);
+ if(!customer)return;
+
+ const hasDebt=tbData.debts.some(d=>
+  d.customerId===id&&Number(d.remaining)>0
+ );
+
+ if(hasDebt)return alert('Pelanggan masih memiliki bon yang belum lunas');
+
+ if(!confirm('Hapus pelanggan '+customer.name+'?'))return;
+
+ tbData.customers=tbData.customers.filter(c=>c.id!==id);
+ saveTBData();
+ renderCustomers();
+}
+
+/* CHECKOUT DENGAN DUKUNGAN BON */
+
+checkoutSale=function(){
+ if(!saleCart.length)return alert('Keranjang masih kosong');
+
+ const total=getCartTotal();
+ const paid=Number(document.getElementById('salePaid').value||0);
+ const payment=document.getElementById('salePayment').value;
+ const customerName=document.getElementById('saleCustomer').value.trim();
+
+ if(!Number.isFinite(paid)||paid<0){
+  return alert('Jumlah pembayaran tidak valid');
+ }
+
+ if(payment==='Bon'){
+  if(!customerName)return alert('Nama pelanggan wajib diisi untuk transaksi bon');
+  if(paid>=total)return alert('Untuk transaksi lunas, gunakan metode pembayaran biasa');
+ }else if(paid<total){
+  return alert('Jumlah pembayaran belum mencukupi');
+ }
+
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  if(!product||Number(product.stock)<item.qty){
+   return alert('Stok '+item.name+' tidak mencukupi');
+  }
+ }
+
+ let customer=tbData.customers.find(c=>
+  c.name.toLowerCase()===customerName.toLowerCase()
+ );
+
+ if(payment==='Bon'&&!customer){
+  customer={
+   id:'CUS-'+Date.now(),
+   name:customerName,
+   phone:'',
+   address:'',
+   createdAt:new Date().toISOString()
+  };
+  tbData.customers.push(customer);
+ }
+
+ const transaction={
+  id:'TRX-'+Date.now(),
+  date:new Date().toISOString(),
+  customer:customerName||'Umum',
+  customerId:customer?.id||null,
+  payment,
+  items:saleCart.map(item=>({...item})),
+  total,
+  paid,
+  change:payment==='Bon'?0:paid-total
+ };
+
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  product.stock=Number(product.stock)-item.qty;
+ }
+
+ tbData.transactions.push(transaction);
+
+ if(payment==='Bon'){
+  tbData.debts.push({
+   id:'BON-'+Date.now(),
+   transactionId:transaction.id,
+   customerId:customer.id,
+   customer:customer.name,
+   date:transaction.date,
+   total:total,
+   paid:paid,
+   remaining:total-paid,
+   payments:paid>0?[{
+    date:transaction.date,
+    amount:paid,
+    note:'Pembayaran awal'
+   }]:[]
+  });
+ }
+
+ saveTBData();
+
+ saleCart=[];
+ document.getElementById('salePaid').value='';
+ document.getElementById('saleCustomer').value='';
+
+ renderCart();
+ renderSaleProducts();
+ renderProducts();
+ refreshDashboard();
+
+ alert(payment==='Bon'?'Transaksi bon berhasil disimpan':'Transaksi berhasil disimpan');
+};
+
+/* DAFTAR BON */
+
+function renderDebts(){
+ const table=document.getElementById('debtTable');
+ const select=document.getElementById('debtSelect');
+ const paymentTable=document.getElementById('debtPaymentTable');
+
+ if(!table||!select||!paymentTable)return;
+
+ const debts=[...tbData.debts].reverse();
+
+ table.innerHTML=debts.map(d=>`
+ <tr>
+ <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+ <td>${escapeHTML(d.customer)}</td>
+ <td>${escapeHTML(d.transactionId)}</td>
+ <td>${formatRupiah(d.total)}</td>
+ <td>${formatRupiah(d.paid)}</td>
+ <td>${formatRupiah(d.remaining)}</td>
+ <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="7">Belum ada bon</td></tr>';
+
+ const openDebts=debts.filter(d=>Number(d.remaining)>0);
+
+ select.innerHTML='<option value="">Pilih bon pelanggan</option>'+
+ openDebts.map(d=>
+ `<option value="${d.id}">${escapeHTML(d.customer)} - Sisa ${formatRupiah(d.remaining)}</option>`
+ ).join('');
+
+ const payments=[];
+ debts.forEach(d=>{
+  (d.payments||[]).forEach(p=>{
+   payments.push({...p,customer:d.customer,transactionId:d.transactionId});
+  });
+ });
+
+ paymentTable.innerHTML=payments.reverse().map(p=>`
+ <tr>
+ <td>${new Date(p.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(p.customer)}</td>
+ <td>${escapeHTML(p.transactionId)}</td>
+ <td>${formatRupiah(p.amount)}</td>
+ <td>${escapeHTML(p.note||'-')}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="5">Belum ada pembayaran</td></tr>';
+}
+
+function payDebt(){
+ const id=document.getElementById('debtSelect').value;
+ const amount=Number(document.getElementById('debtPaymentAmount').value);
+ const note=document.getElementById('debtPaymentNote').value.trim();
+
+ const debt=tbData.debts.find(d=>d.id===id);
+ if(!debt)return alert('Pilih bon terlebih dahulu');
+
+ if(!Number.isFinite(amount)||amount<=0){
+  return alert('Masukkan jumlah pembayaran yang valid');
+ }
+
+ if(amount>Number(debt.remaining)){
+  return alert('Pembayaran melebihi sisa bon');
+ }
+
+ debt.paid=Number(debt.paid)+amount;
+ debt.remaining=Number(debt.total)-debt.paid;
+
+ debt.payments.push({
+  date:new Date().toISOString(),
+  amount:amount,
+  note:note||'Pembayaran bon'
+ });
+
+ saveTBData();
+
+ document.getElementById('debtPaymentAmount').value='';
+ document.getElementById('debtPaymentNote').value='';
+
+ renderDebts();
+ alert(debt.remaining===0?'Bon sudah lunas':'Pembayaran bon berhasil disimpan');
+}
+
+/* PEMBARUAN NAVIGASI */
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ const ownerOnly=['produk','kategori','stok','laporan','pengaturan'];
+
+ if(ownerOnly.includes(id)&&currentRole!=='Owner'){
+  alert('Menu ini hanya dapat diakses Owner');
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>{
+  p.classList.remove('active');
+ });
+
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>{
+  b.classList.remove('active');
+ });
+
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+
+ if(id==='kasir'){
+  renderSaleProducts();
+  renderCart();
+ }
+ if(id==='stok'){
+  renderStockProducts();
+  renderStockHistory();
+ }
+ if(id==='transaksi')renderTransactions();
+ if(id==='pelanggan')renderCustomers();
+ if(id==='bon')renderDebts();
+}
+
+/* ===== LAPORAN PENJUALAN ===== */
+
+function getTransactionCost(transaction){
+ return (transaction.items||[]).reduce((sum,item)=>
+  sum+Number(item.cost||0)*Number(item.qty||0),0
+ );
+}
+
+function renderReport(){
+ const type=document.getElementById('reportType').value;
+ const daily=document.getElementById('dailyFilter');
+ const monthly=document.getElementById('monthlyFilter');
+
+ daily.classList.toggle('hidden',type!=='daily');
+ monthly.classList.toggle('hidden',type!=='monthly');
+
+ const date=document.getElementById('reportDate').value;
+ const month=document.getElementById('reportMonth').value;
+
+ let filtered=tbData.transactions.filter(t=>{
+  if(!t.date)return false;
+  const d=new Date(t.date);
+
+  if(type==='daily'){
+   return d.toLocaleDateString('en-CA')===date;
+  }
+
+  return t.date.startsWith(month);
+ });
+
+ let revenue=0;
+ let cost=0;
+
+ filtered.forEach(t=>{
+  revenue+=Number(t.total||0);
+  cost+=getTransactionCost(t);
+ });
+
+ const profit=revenue-cost;
+
+ document.getElementById('reportRevenue').textContent=formatRupiah(revenue);
+ document.getElementById('reportCost').textContent=formatRupiah(cost);
+ document.getElementById('reportProfit').textContent=formatRupiah(profit);
+ document.getElementById('reportCount').textContent=filtered.length;
+
+ document.getElementById('reportTable').innerHTML=
+ filtered.map(t=>{
+  const modal=getTransactionCost(t);
+  const laba=Number(t.total||0)-modal;
+
+  return `
+  <tr>
+   <td>${escapeHTML(t.id)}</td>
+   <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+   <td>${escapeHTML(t.customer||'Umum')}</td>
+   <td>${formatRupiah(t.total)}</td>
+   <td>${formatRupiah(modal)}</td>
+   <td>${formatRupiah(laba)}</td>
+  </tr>`;
+ }).join('')||'<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+}
+
+function printReport(){
+ const type=document.getElementById('reportType').value;
+ const period=type==='daily'
+  ?document.getElementById('reportDate').value
+  :document.getElementById('reportMonth').value;
+
+ if(!period)return alert('Pilih tanggal atau bulan terlebih dahulu');
+
+ const revenue=document.getElementById('reportRevenue').textContent;
+ const cost=document.getElementById('reportCost').textContent;
+ const profit=document.getElementById('reportProfit').textContent;
+ const count=document.getElementById('reportCount').textContent;
+
+ const rows=[...document.querySelectorAll('#reportTable tr')]
+  .map(row=>'<tr>'+row.innerHTML+'</tr>').join('');
+
+ const win=window.open('','_blank');
+ if(!win)return alert('Izinkan pop-up untuk mencetak laporan');
+
+ win.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <meta charset="UTF-8">
+ <title>Laporan Penjualan</title>
+ <style>
+ body{font-family:Arial;padding:20px;color:#222}
+ h2{text-align:center}
+ .summary{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
+ .summary div{border:1px solid #ddd;padding:12px;flex:1}
+ table{width:100%;border-collapse:collapse}
+ th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
+ th{background:#eee}
+ @media print{button{display:none}}
+ </style>
+ </head>
+ <body>
+ <h2>LAPORAN PENJUALAN</h2>
+ <p>Periode: ${escapeHTML(period)}</p>
+ <div class="summary">
+ <div>Omzet<br><b>${revenue}</b></div>
+ <div>Modal<br><b>${cost}</b></div>
+ <div>Laba Kotor<br><b>${profit}</b></div>
+ <div>Transaksi<br><b>${count}</b></div>
+ </div>
+ <table>
+ <thead><tr>
+ <th>No. Transaksi</th><th>Tanggal</th><th>Pelanggan</th>
+ <th>Omzet</th><th>Modal</th><th>Laba</th>
+ </tr></thead>
+ <tbody>${rows}</tbody>
+ </table>
+ <script>window.onload=function(){window.print()}<\/script>
+ </body>
+ </html>
+ `);
+
+ win.document.close();
+}
+
+/* TANGGAL LAPORAN DEFAULT */
+(function(){
+ const now=new Date();
+ const date=now.getFullYear()+'-'+
+  String(now.getMonth()+1).padStart(2,'0')+'-'+
+  String(now.getDate()).padStart(2,'0');
+
+ const month=date.slice(0,7);
+
+ document.getElementById('reportDate').value=date;
+ document.getElementById('reportMonth').value=month;
+})();
+
+/* ===== PENGATURAN TOKO ===== */
+
+function loadStoreSettings(){
+ const s=tbData.settings||{};
+
+ document.getElementById('settingStoreName').value=
+  s.name||'Toko Bangunan POS';
+
+ document.getElementById('settingStoreAddress').value=
+  s.address||'';
+
+ document.getElementById('settingStorePhone').value=
+  s.phone||'';
+
+ document.getElementById('settingStoreFooter').value=
+  s.footer||'Terima kasih telah berbelanja';
+
+ document.getElementById('storeTitle').textContent=
+  s.name||'Toko Bangunan POS';
+}
+
+function saveStoreSettings(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const name=document.getElementById('settingStoreName').value.trim();
+ const address=document.getElementById('settingStoreAddress').value.trim();
+ const phone=document.getElementById('settingStorePhone').value.trim();
+ const footer=document.getElementById('settingStoreFooter').value.trim();
+
+ if(!name)return alert('Nama toko wajib diisi');
+
+ tbData.settings={
+  ...tbData.settings,
+  name,
+  address,
+  phone,
+  footer
+ };
+
+ saveTBData();
+ document.getElementById('storeTitle').textContent=name;
+
+ alert('Identitas toko berhasil disimpan');
+}
+
+function changeOwnerPin(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const pin=document.getElementById('newOwnerPin').value;
+ const confirmPin=document.getElementById('confirmOwnerPin').value;
+
+ if(!/^\d{6,12}$/.test(pin)){
+  return alert('PIN Owner harus 6 sampai 12 angka');
+ }
+
+ if(pin!==confirmPin)return alert('Konfirmasi PIN tidak sama');
+
+ if(pin===CASHIER_PIN)return alert('PIN Owner dan Kasir harus berbeda');
+
+ if(!confirm('Yakin ingin mengganti PIN Owner?'))return;
+
+ OWNER_PIN=pin;
+ localStorage.setItem('tb_owner_pin',pin);
+
+ document.getElementById('newOwnerPin').value='';
+ document.getElementById('confirmOwnerPin').value='';
+
+ alert('PIN Owner berhasil diubah');
+}
+
+function changeCashierPin(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const pin=document.getElementById('newCashierPin').value;
+ const confirmPin=document.getElementById('confirmCashierPin').value;
+
+ if(!/^\d{6,12}$/.test(pin)){
+  return alert('PIN Kasir harus 6 sampai 12 angka');
+ }
+
+ if(pin!==confirmPin)return alert('Konfirmasi PIN tidak sama');
+
+ if(pin===OWNER_PIN)return alert('PIN Owner dan Kasir harus berbeda');
+
+ if(!confirm('Yakin ingin mengganti PIN Kasir?'))return;
+
+ CASHIER_PIN=pin;
+ localStorage.setItem('tb_cashier_pin',pin);
+
+ document.getElementById('newCashierPin').value='';
+ document.getElementById('confirmCashierPin').value='';
+
+ alert('PIN Kasir berhasil diubah');
+}
+
+/* MUAT PENGATURAN SAAT LOGIN */
+
+const previousLoginSettings=login;
+
+login=function(){
+ previousLoginSettings();
+
+ if(currentRole){
+  loadStoreSettings();
+ }
+};
+
+/* MUAT NAMA TOKO SAAT APLIKASI DIBUKA */
+(function(){
+ const name=tbData.settings?.name||'Toko Bangunan POS';
+ document.getElementById('storeTitle').textContent=name;
+})();
+/* PENGATURAN PRINTER */
+
+function savePrinterSettings(){
+    const paper = document.getElementById('printerPaper').value;
+
+    localStorage.setItem('tb_printer_paper', paper);
+
+    alert('Pengaturan printer berhasil disimpan.');
+}
+
+function loadPrinterSettings(){
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+
+    const select = document.getElementById('printerPaper');
+    if(select){
+        select.value = paper;
+    }
+
+    const storeName = tbData.settings.name || 'TOKO BANGUNAN';
+    const preview = document.getElementById('previewStoreName');
+
+    if(preview){
+        preview.textContent = storeName;
+    }
+}
+
+function connectBluetoothPrinter(){
+    alert('Fitur koneksi Bluetooth akan diaktifkan setelah penghubung Android selesai dibuat.');
+}
+
+/* Muat pengaturan printer */
+loadPrinterSettings();
+/* BACKUP DATA */
+function backupData(){
+    if(!currentRole){
+        alert('Silakan login terlebih dahulu.');
+        return;
+    }
+
+    const data = {
+        app: 'Toko Bangunan POS',
+        version: 1,
+        backupDate: new Date().toISOString(),
+        data: tbData
+    };
+
+    const blob = new Blob(
+        [JSON.stringify(data, null, 2)],
+        {type:'application/json'}
+    );
+
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Backup-Toko-Bangunan-' +
+        new Date().toISOString().slice(0,10) + '.json';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(url);
+}
+
+/* RESTORE DATA */
+function restoreData(){
+    if(!currentRole){
+        alert('Silakan login terlebih dahulu.');
+        return;
+    }
+
+    const fileInput = document.getElementById('restoreFile');
+    const file = fileInput.files[0];
+
+    if(!file){
+        alert('Pilih file backup terlebih dahulu.');
+        return;
+    }
+
+    if(!confirm('Restore akan mengganti seluruh data toko saat ini. Lanjutkan?')){
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        try{
+            const backup = JSON.parse(event.target.result);
+            const data = backup.data;
+
+            if(
+                backup.app !== 'Toko Bangunan POS' ||
+                !data ||
+                !Array.isArray(data.products) ||
+                !Array.isArray(data.categories) ||
+                !Array.isArray(data.transactions) ||
+                !Array.isArray(data.customers) ||
+                !Array.isArray(data.debts) ||
+                !Array.isArray(data.stockHistory) ||
+                typeof data.settings !== 'object' ||
+                data.settings === null ||
+                Array.isArray(data.settings)
+            ){
+                throw new Error('Format backup tidak valid.');
+            }
+
+            tbData = data;
+            saveTBData();
+
+            alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
+            location.reload();
+
+        }catch(error){
+            alert('File backup tidak valid atau rusak: ' + error.message);
+        }
+    };
+
+    reader.onerror = function(){
+        alert('File backup gagal dibaca.');
+    };
+
+    reader.readAsText(file);
+}
+</script>
+
+</body>
+</html>
