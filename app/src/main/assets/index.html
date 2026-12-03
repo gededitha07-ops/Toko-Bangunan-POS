@@ -1080,26 +1080,68 @@ function checkoutSale(){
 }
 
 function showPage(id,btn){
- const page=document.getElementById(id);
- if(!page)return;
+    const page = document.getElementById(id);
+    if(!page) return;
 
- const ownerOnly=['produk','kategori','stok','laporan','pengaturan'];
- if(ownerOnly.includes(id)&&currentRole!=='Owner'){
-  alert('Menu ini hanya dapat diakses Owner');
-  return;
- }
+    const ownerOnly = [
+        'produk',
+        'kategori',
+        'stok',
+        'laporan',
+        'pengaturan'
+    ];
 
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- page.classList.add('active');
+    if(ownerOnly.includes(id) && currentRole !== 'Owner'){
+        alert('Menu ini hanya dapat diakses Owner');
+        return;
+    }
 
- document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
- const target=btn||document.querySelector('[data-page="'+id+'"]');
- if(target)target.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>{
+        p.classList.remove('active');
+    });
 
- if(id==='kasir'){
-  renderSaleProducts();
-  renderCart();
- }
+    page.classList.add('active');
+
+    document.querySelectorAll('.menu button').forEach(b=>{
+        b.classList.remove('active');
+    });
+
+    const target = btn || document.querySelector(
+        '[data-page="' + id + '"]'
+    );
+
+    if(target) target.classList.add('active');
+
+    if(id === 'dashboard') refreshDashboard();
+
+    if(id === 'kasir'){
+        renderSaleProducts();
+        renderCart();
+    }
+
+    if(id === 'produk'){
+        renderProducts();
+        renderCategoryOptions();
+    }
+
+    if(id === 'kategori') renderCategories();
+
+    if(id === 'stok'){
+        renderStockProducts();
+        renderStockHistory();
+    }
+
+    if(id === 'pelanggan') renderCustomers();
+
+    if(id === 'bon') renderDebts();
+
+    if(id === 'transaksi') renderTransactions();
+
+    if(id === 'laporan') renderReport();
+
+    if(id === 'printer') loadPrinterSettings();
+
+    if(id === 'pengaturan') loadStoreSettings();
 }
 
 /* ===== MODUL STOK ===== */
