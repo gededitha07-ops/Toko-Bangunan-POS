@@ -272,12 +272,51 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
-
-
 <section class="page" id="stok">
-<h2>Stok Barang</h2>
-<div class="card"><p>Modul stok masuk dan keluar akan ditambahkan berikutnya.</p></div>
+<h2>Manajemen Stok</h2>
+
+<div class="card">
+<h3>Penyesuaian Stok</h3>
+
+<div class="field">
+<label>Pilih Barang</label>
+<select id="stockProduct"></select>
+</div>
+
+<div class="field">
+<label>Jenis Perubahan</label>
+<select id="stockType">
+<option value="Masuk">Stok Masuk</option>
+<option value="Keluar">Stok Keluar</option>
+</select>
+</div>
+
+<div class="field">
+<label>Jumlah</label>
+<input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
+</div>
+
+<div class="field">
+<label>Keterangan</label>
+<input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
+</div>
+
+<button class="primary" onclick="saveStock()">Simpan Perubahan Stok</button>
+</div>
+
+<div class="card">
+<h3>Riwayat Perubahan Stok</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr>
+</thead>
+<tbody id="stockHistoryTable"></tbody>
+</table>
+</div>
+</div>
 </section>
+
 
 <section class="page" id="pelanggan">
 <h2>Pelanggan</h2>
@@ -291,8 +330,31 @@ th{background:#f7f9fc;color:#526176}
 
 <section class="page" id="transaksi">
 <h2>Riwayat Transaksi</h2>
-<div class="card"><p>Riwayat transaksi akan ditampilkan di sini.</p></div>
+
+<div class="card">
+<div class="field">
+<label>Cari Transaksi</label>
+<input id="transactionSearch" placeholder="Cari nomor transaksi atau pelanggan..." oninput="renderTransactions()">
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No. Transaksi</th>
+<th>Tanggal</th>
+<th>Pelanggan</th>
+<th>Pembayaran</th>
+<th>Total</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody id="transactionTable"></tbody>
+</table>
+</div>
+</div>
 </section>
+
 
 <section class="page" id="laporan">
 <h2>Laporan Penjualan dan Laba</h2>
@@ -804,6 +866,155 @@ function showPage(id,btn){
   renderSaleProducts();
   renderCart();
  }
+}
+
+/* ===== MODUL STOK ===== */
+
+function renderStockProducts(){
+ const select=document.getElementById('stockProduct');
+ if(!select)return;
+
+ select.innerHTML='<option value="">Pilih barang</option>'+
+ tbData.products.map(p=>
+ `<option value="${p.id}">${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}</option>`
+ ).join('');
+}
+
+function saveStock(){
+ if(currentRole!=='Owner')return alert('Akses hanya untuk Owner');
+
+ const id=document.getElementById('stockProduct').value;
+ const type=document.getElementById('stockType').value;
+ const qty=Number(document.getElementById('stockQty').value);
+ const note=document.getElementById('stockNote').value.trim();
+
+ const product=tbData.products.find(p=>p.id===id);
+
+ if(!product)return alert('Pilih barang terlebih dahulu');
+ if(!Number.isInteger(qty)||qty<=0)return alert('Jumlah harus lebih dari nol');
+
+ if(type==='Keluar'&&qty>Number(product.stock)){
+  return alert('Stok tidak mencukupi');
+ }
+
+ if(type==='Masuk')product.stock=Number(product.stock)+qty;
+ else product.stock=Number(product.stock)-qty;
+
+ tbData.stockHistory.push({
+  id:'STK-'+Date.now(),
+  date:new Date().toISOString(),
+  productId:product.id,
+  productName:product.name,
+  type:type,
+  qty:qty,
+  note:note||'-'
+ });
+
+ saveTBData();
+
+ document.getElementById('stockQty').value='';
+ document.getElementById('stockNote').value='';
+
+ renderStockProducts();
+ renderStockHistory();
+ renderProducts();
+ refreshDashboard();
+
+ alert('Perubahan stok berhasil disimpan');
+}
+
+function renderStockHistory(){
+ const table=document.getElementById('stockHistoryTable');
+ if(!table)return;
+
+ table.innerHTML=[...tbData.stockHistory].reverse().map(item=>`
+ <tr>
+ <td>${new Date(item.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(item.productName)}</td>
+ <td>${escapeHTML(item.type)}</td>
+ <td>${Number(item.qty)}</td>
+ <td>${escapeHTML(item.note)}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="5">Belum ada riwayat stok</td></tr>';
+}
+
+/* ===== MODUL RIWAYAT TRANSAKSI ===== */
+
+function renderTransactions(){
+ const table=document.getElementById('transactionTable');
+ if(!table)return;
+
+ const keyword=(document.getElementById('transactionSearch')?.value||'').toLowerCase();
+
+ const transactions=[...tbData.transactions].reverse().filter(t=>
+  String(t.id||'').toLowerCase().includes(keyword)||
+  String(t.customer||'').toLowerCase().includes(keyword)
+ );
+
+ table.innerHTML=transactions.map(t=>`
+ <tr>
+ <td>${escapeHTML(t.id)}</td>
+ <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(t.customer)}</td>
+ <td>${escapeHTML(t.payment)}</td>
+ <td>${formatRupiah(t.total)}</td>
+ <td><button class="secondary" onclick="viewTransaction('${t.id}')">Detail</button></td>
+ </tr>
+ `).join('')||'<tr><td colspan="6">Belum ada transaksi</td></tr>';
+}
+
+function viewTransaction(id){
+ const t=tbData.transactions.find(item=>item.id===id);
+ if(!t)return;
+
+ const items=t.items.map(item=>
+  `${item.name} (${item.qty} ${item.unit}) - ${formatRupiah(item.price*item.qty)}`
+ ).join('\n');
+
+ alert(
+  'Nomor: '+t.id+
+  '\nTanggal: '+new Date(t.date).toLocaleString('id-ID')+
+  '\nPelanggan: '+t.customer+
+  '\nPembayaran: '+t.payment+
+  '\n\n'+items+
+  '\n\nTotal: '+formatRupiah(t.total)+
+  '\nDibayar: '+formatRupiah(t.paid)+
+  '\nKembalian: '+formatRupiah(t.change)
+ );
+}
+
+/* ===== PEMBARUAN NAVIGASI ===== */
+
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ const ownerOnly=['produk','kategori','stok','laporan','pengaturan'];
+
+ if(ownerOnly.includes(id)&&currentRole!=='Owner'){
+  alert('Menu ini hanya dapat diakses Owner');
+  return;
+ }
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+
+ if(id==='kasir'){
+  renderSaleProducts();
+  renderCart();
+ }
+
+ if(id==='stok'){
+  renderStockProducts();
+  renderStockHistory();
+ }
+
+ if(id==='transaksi')renderTransactions();
 }
 
 
