@@ -1575,6 +1575,7 @@ function getTransactionCost(transaction){
   sum+Number(item.cost||0)*Number(item.qty||0),0
  );
 }
+
 function renderReport(){
 
     const type = document.getElementById('reportType').value;
@@ -1601,7 +1602,7 @@ function renderReport(){
             String(d.getMonth()+1).padStart(2,'0') + '-' +
             String(d.getDate()).padStart(2,'0');
 
-       if(type === 'daily'){
+        if(type === 'daily'){
     if(!date) return false;
 
     const parts = date.split('-');
@@ -1614,7 +1615,7 @@ function renderReport(){
         d.getFullYear();
 
     return transactionLocalDate === selectedDate;
-} 
+}
 
         return transactionDate.startsWith(month);
     });
@@ -1660,7 +1661,6 @@ function renderReport(){
         }).join('') ||
         '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
 }
-
 function printReport(){
  const type=document.getElementById('reportType').value;
  const period=type==='daily'
@@ -1970,7 +1970,189 @@ function restoreData(){
 
     reader.readAsText(file);
 }
-</script>
+/* PREVIEW STRUK PENJUALAN */
 
+function showReceipt(transaction){
+
+    const settings = tbData.settings || {};
+
+    document.getElementById('receiptStoreName').textContent =
+        settings.name || 'TOKO BANGUNAN';
+
+    document.getElementById('receiptStoreAddress').textContent =
+        settings.address || '';
+
+    document.getElementById('receiptStorePhone').textContent =
+        settings.phone || '';
+
+    document.getElementById('receiptFooter').textContent =
+        settings.footer || 'Terima kasih atas kunjungan Anda';
+
+    document.getElementById('receiptInfo').innerHTML = `
+        <div>No. Transaksi: ${escapeHTML(transaction.id)}</div>
+        <div>Tanggal: ${new Date(transaction.date).toLocaleString('id-ID')}</div>
+        <div>Pelanggan: ${escapeHTML(transaction.customer || 'Umum')}</div>
+        <div>Pembayaran: ${escapeHTML(transaction.payment || 'Tunai')}</div>
+    `;
+
+    document.getElementById('receiptItems').innerHTML =
+        transaction.items.map(item => {
+            const qty = Number(item.qty || 0);
+            const price = Number(item.price || 0);
+            const subtotal = qty * price;
+
+            return `
+                <div style="margin:10px 0">
+                    <div>${escapeHTML(item.name)}</div>
+                    <div style="display:flex;justify-content:space-between">
+                        <span>${qty} x ${formatRupiah(price)}</span>
+                        <span>${formatRupiah(subtotal)}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+    document.getElementById('receiptTotal').innerHTML = `
+        <div style="display:flex;justify-content:space-between">
+            <b>TOTAL</b>
+            <b>${formatRupiah(transaction.total)}</b>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+            Dibayar
+            <span>${formatRupiah(transaction.paid)}</span>
+        </div>
+    `;
+
+    document.getElementById('receiptModal').style.display = 'block';
+}
+
+function closeReceipt(){
+    document.getElementById('receiptModal').style.display = 'none';
+}
+
+function printReceipt(){
+
+    const modal = document.getElementById('receiptModal');
+
+    if(!modal) return;
+
+    let style = document.getElementById('receiptPrintStyle');
+
+    if(!style){
+        style = document.createElement('style');
+        style.id = 'receiptPrintStyle';
+        document.head.appendChild(style);
+    }
+
+    style.textContent = `
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+
+            #receiptModal,
+            #receiptModal > div,
+            #receiptModal > div * {
+                visibility: visible !important;
+            }
+
+            #receiptModal {
+                display: block !important;
+                position: absolute !important;
+                inset: 0 !important;
+                background: white !important;
+                padding: 0 !important;
+                overflow: visible !important;
+            }
+
+            #receiptModal > div {
+                width: 58mm !important;
+                max-width: 58mm !important;
+                margin: 0 !important;
+                padding: 3mm !important;
+                border-radius: 0 !important;
+            }
+
+            #receiptModal button {
+                display: none !important;
+            }
+        }
+    `;
+
+    window.print();
+}
+
+/* Tampilkan preview setelah transaksi berhasil */
+const checkoutWithReceipt = checkoutSale;
+
+checkoutSale = function(){
+    const previousCount = tbData.transactions.length;
+
+    checkoutWithReceipt();
+
+    if(tbData.transactions.length > previousCount){
+        const transaction = tbData.transactions[
+            tbData.transactions.length - 1
+        ];
+
+        showReceipt(transaction);
+    }
+};    
+</script>
+<!-- PREVIEW STRUK -->
+<div id="receiptModal" style="
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.65);
+    z-index:9999;
+    overflow-y:auto;
+    padding:20px 10px;
+">
+    <div style="
+        background:white;
+        color:#222;
+        width:100%;
+        max-width:380px;
+        margin:auto;
+        padding:18px;
+        border-radius:10px;
+    ">
+        <div style="text-align:center;margin-bottom:15px">
+            <h3 id="receiptStoreName">TOKO BANGUNAN</h3>
+            <div id="receiptStoreAddress"></div>
+            <div id="receiptStorePhone"></div>
+        </div>
+
+        <hr>
+
+        <div id="receiptInfo"></div>
+
+        <hr>
+
+        <div id="receiptItems"></div>
+
+        <hr>
+
+        <div id="receiptTotal"></div>
+
+        <p style="text-align:center;margin-top:20px"
+           id="receiptFooter">
+            Terima kasih atas kunjungan Anda
+        </p>
+
+        <div style="display:flex;gap:8px;margin-top:20px">
+            <button onclick="printReceipt()"
+                style="flex:1;background:#14243b;color:white;padding:12px;border:0;border-radius:6px">
+                Cetak
+            </button>
+
+            <button onclick="closeReceipt()"
+                style="flex:1;background:#ddd;color:#222;padding:12px;border:0;border-radius:6px">
+                Tutup
+            </button>
+        </div>
+    </div>
+</div>
 </body>
 </html>
