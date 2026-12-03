@@ -422,8 +422,56 @@ th{background:#f7f9fc;color:#526176}
 
 
 <section class="page" id="laporan">
-<h2>Laporan Penjualan dan Laba</h2>
-<div class="card"><p>Modul laporan akan ditambahkan berikutnya.</p></div>
+<h2>Laporan Penjualan</h2>
+
+<div class="card">
+<div class="field">
+<label>Jenis Laporan</label>
+<select id="reportType" onchange="renderReport()">
+<option value="daily">Harian</option>
+<option value="monthly">Bulanan</option>
+</select>
+</div>
+
+<div class="field" id="dailyFilter">
+<label>Pilih Tanggal</label>
+<input type="date" id="reportDate" onchange="renderReport()">
+</div>
+
+<div class="field hidden" id="monthlyFilter">
+<label>Pilih Bulan</label>
+<input type="month" id="reportMonth" onchange="renderReport()">
+</div>
+</div>
+
+<div class="stats">
+<div class="card stat">Omzet<strong id="reportRevenue">Rp 0</strong></div>
+<div class="card stat">Modal<strong id="reportCost">Rp 0</strong></div>
+<div class="card stat">Laba Kotor<strong id="reportProfit">Rp 0</strong></div>
+<div class="card stat">Transaksi<strong id="reportCount">0</strong></div>
+</div>
+
+<div class="card">
+<h3>Detail Penjualan</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>No. Transaksi</th>
+<th>Tanggal</th>
+<th>Pelanggan</th>
+<th>Omzet</th>
+<th>Modal</th>
+<th>Laba</th>
+</tr>
+</thead>
+<tbody id="reportTable"></tbody>
+</table>
+</div>
+<div style="margin-top:15px">
+<button class="primary" onclick="printReport()">Cetak Laporan</button>
+</div>
+</div>
 </section>
 
 <section class="page" id="printer">
@@ -1356,6 +1404,141 @@ function showPage(id,btn){
  if(id==='pelanggan')renderCustomers();
  if(id==='bon')renderDebts();
 }
+
+/* ===== LAPORAN PENJUALAN ===== */
+
+function getTransactionCost(transaction){
+ return (transaction.items||[]).reduce((sum,item)=>
+  sum+Number(item.cost||0)*Number(item.qty||0),0
+ );
+}
+
+function renderReport(){
+ const type=document.getElementById('reportType').value;
+ const daily=document.getElementById('dailyFilter');
+ const monthly=document.getElementById('monthlyFilter');
+
+ daily.classList.toggle('hidden',type!=='daily');
+ monthly.classList.toggle('hidden',type!=='monthly');
+
+ const date=document.getElementById('reportDate').value;
+ const month=document.getElementById('reportMonth').value;
+
+ let filtered=tbData.transactions.filter(t=>{
+  if(!t.date)return false;
+  const d=new Date(t.date);
+
+  if(type==='daily'){
+   return d.toLocaleDateString('en-CA')===date;
+  }
+
+  return t.date.startsWith(month);
+ });
+
+ let revenue=0;
+ let cost=0;
+
+ filtered.forEach(t=>{
+  revenue+=Number(t.total||0);
+  cost+=getTransactionCost(t);
+ });
+
+ const profit=revenue-cost;
+
+ document.getElementById('reportRevenue').textContent=formatRupiah(revenue);
+ document.getElementById('reportCost').textContent=formatRupiah(cost);
+ document.getElementById('reportProfit').textContent=formatRupiah(profit);
+ document.getElementById('reportCount').textContent=filtered.length;
+
+ document.getElementById('reportTable').innerHTML=
+ filtered.map(t=>{
+  const modal=getTransactionCost(t);
+  const laba=Number(t.total||0)-modal;
+
+  return `
+  <tr>
+   <td>${escapeHTML(t.id)}</td>
+   <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+   <td>${escapeHTML(t.customer||'Umum')}</td>
+   <td>${formatRupiah(t.total)}</td>
+   <td>${formatRupiah(modal)}</td>
+   <td>${formatRupiah(laba)}</td>
+  </tr>`;
+ }).join('')||'<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+}
+
+function printReport(){
+ const type=document.getElementById('reportType').value;
+ const period=type==='daily'
+  ?document.getElementById('reportDate').value
+  :document.getElementById('reportMonth').value;
+
+ if(!period)return alert('Pilih tanggal atau bulan terlebih dahulu');
+
+ const revenue=document.getElementById('reportRevenue').textContent;
+ const cost=document.getElementById('reportCost').textContent;
+ const profit=document.getElementById('reportProfit').textContent;
+ const count=document.getElementById('reportCount').textContent;
+
+ const rows=[...document.querySelectorAll('#reportTable tr')]
+  .map(row=>'<tr>'+row.innerHTML+'</tr>').join('');
+
+ const win=window.open('','_blank');
+ if(!win)return alert('Izinkan pop-up untuk mencetak laporan');
+
+ win.document.write(`
+ <!DOCTYPE html>
+ <html>
+ <head>
+ <meta charset="UTF-8">
+ <title>Laporan Penjualan</title>
+ <style>
+ body{font-family:Arial;padding:20px;color:#222}
+ h2{text-align:center}
+ .summary{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
+ .summary div{border:1px solid #ddd;padding:12px;flex:1}
+ table{width:100%;border-collapse:collapse}
+ th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
+ th{background:#eee}
+ @media print{button{display:none}}
+ </style>
+ </head>
+ <body>
+ <h2>LAPORAN PENJUALAN</h2>
+ <p>Periode: ${escapeHTML(period)}</p>
+ <div class="summary">
+ <div>Omzet<br><b>${revenue}</b></div>
+ <div>Modal<br><b>${cost}</b></div>
+ <div>Laba Kotor<br><b>${profit}</b></div>
+ <div>Transaksi<br><b>${count}</b></div>
+ </div>
+ <table>
+ <thead><tr>
+ <th>No. Transaksi</th><th>Tanggal</th><th>Pelanggan</th>
+ <th>Omzet</th><th>Modal</th><th>Laba</th>
+ </tr></thead>
+ <tbody>${rows}</tbody>
+ </table>
+ <script>window.onload=function(){window.print()}<\/script>
+ </body>
+ </html>
+ `);
+
+ win.document.close();
+}
+
+/* TANGGAL LAPORAN DEFAULT */
+(function(){
+ const now=new Date();
+ const date=now.getFullYear()+'-'+
+  String(now.getMonth()+1).padStart(2,'0')+'-'+
+  String(now.getDate()).padStart(2,'0');
+
+ const month=date.slice(0,7);
+
+ document.getElementById('reportDate').value=date;
+ document.getElementById('reportMonth').value=month;
+})();
 
 
 </script>
