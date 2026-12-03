@@ -317,16 +317,80 @@ th{background:#f7f9fc;color:#526176}
 </div>
 </section>
 
-
 <section class="page" id="pelanggan">
-<h2>Pelanggan</h2>
-<div class="card"><p>Modul data pelanggan akan ditambahkan berikutnya.</p></div>
+<h2>Data Pelanggan</h2>
+
+<div class="card">
+<h3>Tambah Pelanggan</h3>
+<div class="field">
+<label>Nama Pelanggan</label>
+<input id="customerName" placeholder="Nama pelanggan">
+</div>
+<div class="field">
+<label>Nomor Telepon</label>
+<input id="customerPhone" type="tel" placeholder="Nomor telepon">
+</div>
+<div class="field">
+<label>Alamat</label>
+<input id="customerAddress" placeholder="Alamat pelanggan">
+</div>
+<button class="primary" onclick="saveCustomer()">Simpan Pelanggan</button>
+</div>
+
+<div class="card">
+<h3>Daftar Pelanggan</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead>
+<tbody id="customerTable"></tbody>
+</table>
+</div>
+</div>
 </section>
 
 <section class="page" id="bon">
-<h2>Bon / Piutang</h2>
-<div class="card"><p>Modul pencatatan bon dan pembayaran akan ditambahkan berikutnya.</p></div>
+<h2>Bon / Piutang Pelanggan</h2>
+
+<div class="card">
+<h3>Pembayaran Bon</h3>
+<div class="field">
+<label>Pilih Bon Pelanggan</label>
+<select id="debtSelect"></select>
+</div>
+<div class="field">
+<label>Jumlah Pembayaran (Rp)</label>
+<input id="debtPaymentAmount" type="number" min="1" placeholder="Masukkan pembayaran">
+</div>
+<div class="field">
+<label>Keterangan</label>
+<input id="debtPaymentNote" placeholder="Contoh: Pembayaran tunai">
+</div>
+<button class="primary" onclick="payDebt()">Simpan Pembayaran</button>
+</div>
+
+<div class="card">
+<h3>Daftar Piutang</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Tanggal</th><th>Pelanggan</th><th>No. Transaksi</th><th>Total Bon</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr>
+</thead>
+<tbody id="debtTable"></tbody>
+</table>
+</div>
+</div>
+
+<div class="card">
+<h3>Riwayat Pembayaran</h3>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Pelanggan</th><th>No. Transaksi</th><th>Jumlah</th><th>Keterangan</th></tr></thead>
+<tbody id="debtPaymentTable"></tbody>
+</table>
+</div>
+</div>
 </section>
+
 
 <section class="page" id="transaksi">
 <h2>Riwayat Transaksi</h2>
@@ -1016,6 +1080,254 @@ function showPage(id,btn){
 
  if(id==='transaksi')renderTransactions();
 }
+
+/* ===== MODUL PELANGGAN DAN BON ===== */
+
+if(!Array.isArray(tbData.customers))tbData.customers=[];
+if(!Array.isArray(tbData.debts))tbData.debts=[];
+
+function saveCustomer(){
+ if(!currentRole)return;
+
+ const name=document.getElementById('customerName').value.trim();
+ const phone=document.getElementById('customerPhone').value.trim();
+ const address=document.getElementById('customerAddress').value.trim();
+
+ if(!name)return alert('Nama pelanggan wajib diisi');
+
+ tbData.customers.push({
+  id:'CUS-'+Date.now(),
+  name,phone,address,
+  createdAt:new Date().toISOString()
+ });
+
+ saveTBData();
+
+ document.getElementById('customerName').value='';
+ document.getElementById('customerPhone').value='';
+ document.getElementById('customerAddress').value='';
+
+ renderCustomers();
+ alert('Pelanggan berhasil disimpan');
+}
+
+function renderCustomers(){
+ const table=document.getElementById('customerTable');
+ if(!table)return;
+
+ table.innerHTML=tbData.customers.map(c=>`
+ <tr>
+ <td>${escapeHTML(c.name)}</td>
+ <td>${escapeHTML(c.phone||'-')}</td>
+ <td>${escapeHTML(c.address||'-')}</td>
+ <td><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></td>
+ </tr>
+ `).join('')||'<tr><td colspan="4">Belum ada pelanggan</td></tr>';
+}
+
+function deleteCustomer(id){
+ const customer=tbData.customers.find(c=>c.id===id);
+ if(!customer)return;
+
+ const hasDebt=tbData.debts.some(d=>
+  d.customerId===id&&Number(d.remaining)>0
+ );
+
+ if(hasDebt)return alert('Pelanggan masih memiliki bon yang belum lunas');
+
+ if(!confirm('Hapus pelanggan '+customer.name+'?'))return;
+
+ tbData.customers=tbData.customers.filter(c=>c.id!==id);
+ saveTBData();
+ renderCustomers();
+}
+
+/* CHECKOUT DENGAN DUKUNGAN BON */
+
+checkoutSale=function(){
+ if(!saleCart.length)return alert('Keranjang masih kosong');
+
+ const total=getCartTotal();
+ const paid=Number(document.getElementById('salePaid').value||0);
+ const payment=document.getElementById('salePayment').value;
+ const customerName=document.getElementById('saleCustomer').value.trim();
+
+ if(!Number.isFinite(paid)||paid<0){
+  return alert('Jumlah pembayaran tidak valid');
+ }
+
+ if(payment==='Bon'){
+  if(!customerName)return alert('Nama pelanggan wajib diisi untuk transaksi bon');
+  if(paid>=total)return alert('Untuk transaksi lunas, gunakan metode pembayaran biasa');
+ }else if(paid<total){
+  return alert('Jumlah pembayaran belum mencukupi');
+ }
+
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  if(!product||Number(product.stock)<item.qty){
+   return alert('Stok '+item.name+' tidak mencukupi');
+  }
+ }
+
+ let customer=tbData.customers.find(c=>
+  c.name.toLowerCase()===customerName.toLowerCase()
+ );
+
+ if(payment==='Bon'&&!customer){
+  customer={
+   id:'CUS-'+Date.now(),
+   name:customerName,
+   phone:'',
+   address:'',
+   createdAt:new Date().toISOString()
+  };
+  tbData.customers.push(customer);
+ }
+
+ const transaction={
+  id:'TRX-'+Date.now(),
+  date:new Date().toISOString(),
+  customer:customerName||'Umum',
+  customerId:customer?.id||null,
+  payment,
+  items:saleCart.map(item=>({...item})),
+  total,
+  paid,
+  change:payment==='Bon'?0:paid-total
+ };
+
+ for(const item of saleCart){
+  const product=tbData.products.find(p=>p.id===item.productId);
+  product.stock=Number(product.stock)-item.qty;
+ }
+
+ tbData.transactions.push(transaction);
+
+ if(payment==='Bon'){
+  tbData.debts.push({
+   id:'BON-'+Date.now(),
+   transactionId:transaction.id,
+   customerId:customer.id,
+   customer:customer.name,
+   date:transaction.date,
+   total:total,
+   paid:paid,
+   remaining:total-paid,
+   payments:paid>0?[{
+    date:transaction.date,
+    amount:paid,
+    note:'Pembayaran awal'
+   }]:[]
+  });
+ }
+
+ saveTBData();
+
+ saleCart=[];
+ document.getElementById('salePaid').value='';
+ document.getElementById('saleCustomer').value='';
+
+ renderCart();
+ renderSaleProducts();
+ renderProducts();
+ refreshDashboard();
+
+ alert(payment==='Bon'?'Transaksi bon berhasil disimpan':'Transaksi berhasil disimpan');
+};
+
+/* DAFTAR BON */
+
+function renderDebts(){
+ const table=document.getElementById('debtTable');
+ const select=document.getElementById('debtSelect');
+ const paymentTable=document.getElementById('debtPaymentTable');
+
+ if(!table||!select||!paymentTable)return;
+
+ const debts=[...tbData.debts].reverse();
+
+ table.innerHTML=debts.map(d=>`
+ <tr>
+ <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+ <td>${escapeHTML(d.customer)}</td>
+ <td>${escapeHTML(d.transactionId)}</td>
+ <td>${formatRupiah(d.total)}</td>
+ <td>${formatRupiah(d.paid)}</td>
+ <td>${formatRupiah(d.remaining)}</td>
+ <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="7">Belum ada bon</td></tr>';
+
+ const openDebts=debts.filter(d=>Number(d.remaining)>0);
+
+ select.innerHTML='<option value="">Pilih bon pelanggan</option>'+
+ openDebts.map(d=>
+ `<option value="${d.id}">${escapeHTML(d.customer)} - Sisa ${formatRupiah(d.remaining)}</option>`
+ ).join('');
+
+ const payments=[];
+ debts.forEach(d=>{
+  (d.payments||[]).forEach(p=>{
+   payments.push({...p,customer:d.customer,transactionId:d.transactionId});
+  });
+ });
+
+ paymentTable.innerHTML=payments.reverse().map(p=>`
+ <tr>
+ <td>${new Date(p.date).toLocaleString('id-ID')}</td>
+ <td>${escapeHTML(p.customer)}</td>
+ <td>${escapeHTML(p.transactionId)}</td>
+ <td>${formatRupiah(p.amount)}</td>
+ <td>${escapeHTML(p.note||'-')}</td>
+ </tr>
+ `).join('')||'<tr><td colspan="5">Belum ada pembayaran</td></tr>';
+}
+
+function payDebt(){
+ const id=document.getElementById('debtSelect').value;
+ const amount=Number(document.getElementById('debtPaymentAmount').value);
+ const note=document.getElementById('debtPaymentNote').value.trim();
+
+ const debt=tbData.debts.find(d=>d.id===id);
+ if(!debt)return alert('Pilih bon terlebih dahulu');
+
+ if(!Number.isFinite(amount)||amount<=0){
+  return alert('Masukkan jumlah pembayaran yang valid');
+ }
+
+ if(amount>Number(debt.remaining)){
+  return alert('Pembayaran melebihi sisa bon');
+ }
+
+ debt.paid=Number(debt.paid)+amount;
+ debt.remaining=Number(debt.total)-debt.paid;
+
+ debt.payments.push({
+  date:new Date().toISOString(),
+  amount:amount,
+  note:note||'Pembayaran bon'
+ });
+
+ saveTBData();
+
+ document.getElementById('debtPaymentAmount').value='';
+ document.getElementById('debtPaymentNote').value='';
+
+ renderDebts();
+ alert(debt.remaining===0?'Bon sudah lunas':'Pembayaran bon berhasil disimpan');
+}
+
+/* PEMBARUAN NAVIGASI */
+
+const previousShowPage=showPage;
+
+showPage=function(id,btn){
+ previousShowPage(id,btn);
+
+ if(id==='pelanggan')renderCustomers();
+ if(id==='bon')renderDebts();
+};
 
 
 </script>
