@@ -1,1 +1,251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#14243b">
+<title>Toko Bangunan POS</title>
+
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#243247}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:8px;padding:11px 15px}
+.primary{background:#f28c28;color:white}
+.secondary{background:#e8edf4;color:#243247}
+.danger{background:#dc3545;color:white}
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#14243b,#263f60)}
+.login-card{background:white;width:100%;max-width:390px;padding:28px;border-radius:18px;box-shadow:0 15px 45px #0003}
+.logo{width:60px;height:60px;border-radius:16px;background:#f28c28;color:white;display:grid;place-items:center;font-size:30px;margin:auto}
+.login h2{text-align:center;color:#14243b;margin-bottom:5px}
+.login p{text-align:center;color:#7b8796;font-size:13px}
+.login input{width:100%;padding:13px;border:1px solid #dce3ec;border-radius:8px;margin:10px 0}
+.login button{width:100%;margin-top:10px}
+.app{display:none;min-height:100vh}
+.topbar{height:65px;background:#14243b;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 20px;position:sticky;top:0;z-index:5}
+.brand{font-weight:bold;font-size:18px}
+.topbar small{color:#f5a34e}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+.sidebar{width:230px;background:#fff;border-right:1px solid #e4e9f0;padding:15px 10px;flex-shrink:0}
+.menu{display:flex;flex-direction:column;gap:5px}
+.menu button{text-align:left;background:transparent;color:#526176;padding:12px}
+.menu button.active{background:#fff0e1;color:#d66c0b;font-weight:bold}
+.content{padding:22px;width:100%;max-width:1200px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h2{color:#14243b;margin-top:0}
+.card{background:white;border:1px solid #e7ebf0;border-radius:12px;padding:17px;margin-bottom:15px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat strong{display:block;font-size:23px;color:#14243b;margin-top:8px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;margin-bottom:6px;color:#526176}
+.field input,.field select{width:100%;padding:11px;border:1px solid #dce3ec;border-radius:8px;background:white}
+table{width:100%;border-collapse:collapse;background:white}
+th,td{padding:11px;border-bottom:1px solid #edf0f4;text-align:left;font-size:13px}
+th{background:#f7f9fc;color:#526176}
+.table-wrap{overflow-x:auto}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hidden{display:none!important}
+@media(max-width:700px){
+.layout{display:block}
+.sidebar{width:100%;padding:8px;border-right:0;border-bottom:1px solid #ddd}
+.menu{flex-direction:row;overflow-x:auto}
+.menu button{white-space:nowrap;font-size:12px;padding:10px}
+.content{padding:14px}
+.stats{grid-template-columns:1fr 1fr}
+.topbar{padding:0 12px}
+}
+</style>
+</head>
+
+<body>
+
+<section class="login" id="loginScreen">
+<div class="login-card">
+<div class="logo">⌂</div>
+<h2>Toko Bangunan POS</h2>
+<p>Sistem Kasir dan Manajemen Toko</p>
+<div class="field">
+<label>PIN Login</label>
+<input id="loginPin" type="password" inputmode="numeric" placeholder="Masukkan PIN">
+</div>
+<button class="primary" onclick="login()">Masuk</button>
+<p id="loginError" style="color:#dc3545"></p>
+</div>
+</section>
+
+<div class="app" id="app">
+<header class="topbar">
+<div class="brand" id="storeTitle">Toko Bangunan POS</div>
+<div>
+<small id="userRole"></small>
+<button class="secondary" onclick="logout()">Keluar</button>
+</div>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+<nav class="menu">
+<button data-page="dashboard" onclick="showPage('dashboard',this)">Dashboard</button>
+<button data-page="kasir" onclick="showPage('kasir',this)">Kasir</button>
+<button data-page="produk" data-owner onclick="showPage('produk',this)">Produk</button>
+<button data-page="kategori" data-owner onclick="showPage('kategori',this)">Kategori</button>
+<button data-page="stok" data-owner onclick="showPage('stok',this)">Stok</button>
+<button data-page="pelanggan" onclick="showPage('pelanggan',this)">Pelanggan</button>
+<button data-page="bon" onclick="showPage('bon',this)">Bon</button>
+<button data-page="transaksi" onclick="showPage('transaksi',this)">Transaksi</button>
+<button data-page="laporan" data-owner onclick="showPage('laporan',this)">Laporan</button>
+<button data-page="printer" onclick="showPage('printer',this)">Printer</button>
+<button data-page="backup" onclick="showPage('backup',this)">Backup/Restore</button>
+<button data-page="pengaturan" data-owner onclick="showPage('pengaturan',this)">Pengaturan Toko</button>
+</nav>
+</aside>
+
+<main class="content">
+
+<section class="page active" id="dashboard">
+<h2>Dashboard</h2>
+<div class="stats">
+<div class="card stat">Total Produk<strong id="statProducts">0</strong></div>
+<div class="card stat">Transaksi<strong id="statTransactions">0</strong></div>
+<div class="card stat">Total Penjualan<strong id="statSales">Rp 0</strong></div>
+</div>
+<div class="card">
+<h3>Selamat Datang</h3>
+<p>Sistem kasir Toko Bangunan siap digunakan.</p>
+</div>
+</section>
+
+<section class="page" id="kasir">
+<h2>Kasir</h2>
+<div class="card">
+<p>Modul transaksi kasir akan ditambahkan pada tahap berikutnya.</p>
+</div>
+</section>
+
+<section class="page" id="produk">
+<h2>Produk</h2>
+<div class="card">
+<p>Modul pengelolaan produk akan ditambahkan berikutnya.</p>
+</div>
+</section>
+
+<section class="page" id="kategori">
+<h2>Kategori Produk</h2>
+<div class="card"><p>Modul kategori akan ditambahkan berikutnya.</p></div>
+</section>
+
+<section class="page" id="stok">
+<h2>Stok Barang</h2>
+<div class="card"><p>Modul stok masuk dan keluar akan ditambahkan berikutnya.</p></div>
+</section>
+
+<section class="page" id="pelanggan">
+<h2>Pelanggan</h2>
+<div class="card"><p>Modul data pelanggan akan ditambahkan berikutnya.</p></div>
+</section>
+
+<section class="page" id="bon">
+<h2>Bon / Piutang</h2>
+<div class="card"><p>Modul pencatatan bon dan pembayaran akan ditambahkan berikutnya.</p></div>
+</section>
+
+<section class="page" id="transaksi">
+<h2>Riwayat Transaksi</h2>
+<div class="card"><p>Riwayat transaksi akan ditampilkan di sini.</p></div>
+</section>
+
+<section class="page" id="laporan">
+<h2>Laporan Penjualan dan Laba</h2>
+<div class="card"><p>Modul laporan akan ditambahkan berikutnya.</p></div>
+</section>
+
+<section class="page" id="printer">
+<h2>Pengaturan Printer</h2>
+<div class="card">
+<p>Pengaturan printer Bluetooth 58mm dan 80mm akan ditambahkan berikutnya.</p>
+</div>
+</section>
+
+<section class="page" id="backup">
+<h2>Backup dan Restore</h2>
+<div class="card">
+<p>Fitur pencadangan dan pemulihan data akan ditambahkan berikutnya.</p>
+</div>
+</section>
+
+<section class="page" id="pengaturan">
+<h2>Pengaturan Toko</h2>
+<div class="card">
+<p>Identitas toko dan pengaturan PIN akan ditambahkan berikutnya.</p>
+</div>
+</section>
+
+</main>
+</div>
+</div>
+
+<script>
+const OWNER_PIN='123456';
+const CASHIER_PIN='111111';
+let currentRole='';
+
+function login(){
+ const pin=document.getElementById('loginPin').value;
+ if(pin===OWNER_PIN) currentRole='Owner';
+ else if(pin===CASHIER_PIN) currentRole='Kasir';
+ else{
+  document.getElementById('loginError').textContent='PIN tidak sesuai';
+  return;
+ }
+
+ document.getElementById('loginScreen').style.display='none';
+ document.getElementById('app').style.display='block';
+ document.getElementById('userRole').textContent=currentRole;
+ applyRoleAccess();
+ showPage('dashboard');
+ refreshDashboard();
+}
+
+function logout(){
+ currentRole='';
+ document.getElementById('app').style.display='none';
+ document.getElementById('loginScreen').style.display='flex';
+ document.getElementById('loginPin').value='';
+ document.getElementById('loginError').textContent='';
+}
+
+function applyRoleAccess(){
+ document.querySelectorAll('[data-owner]').forEach(el=>{
+  el.classList.toggle('hidden',currentRole!=='Owner');
+ });
+}
+
+function showPage(id,btn){
+ const page=document.getElementById(id);
+ if(!page)return;
+
+ if(page.querySelector('[data-owner]') && currentRole!=='Owner')return;
+
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ page.classList.add('active');
+
+ document.querySelectorAll('.menu button').forEach(b=>b.classList.remove('active'));
+ const target=btn||document.querySelector('[data-page="'+id+'"]');
+ if(target)target.classList.add('active');
+}
+
+function refreshDashboard(){
+ document.getElementById('statProducts').textContent='0';
+ document.getElementById('statTransactions').textContent='0';
+ document.getElementById('statSales').textContent='Rp 0';
+}
+
+document.getElementById('loginPin').addEventListener('keydown',e=>{
+ if(e.key==='Enter')login();
+});
+</script>
+
+</body>
+</html>
 
