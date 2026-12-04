@@ -16,6 +16,8 @@
         android:label="Toko Bangunan POS"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:usesCleartextTraffic="false">
+        android:icon="@drawable/logo_toko_bangunan"
+        android:roundIcon="@drawable/logo_toko_bangunan"
 
         <activity
     android:name=".MainActivity"
