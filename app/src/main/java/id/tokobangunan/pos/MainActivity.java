@@ -31,6 +31,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.io.ByteArrayOutputStream;
 
 public class MainActivity extends Activity {
 
@@ -368,6 +369,108 @@ private class BackupBridge {
             }
         }
     }
+   
+@Override
+protected void onActivityResult(
+    int requestCode,
+    int resultCode,
+    Intent data
+) {
+    super.onActivityResult(requestCode, resultCode, data);
+
+    if (requestCode == REQUEST_CREATE_BACKUP) {
+
+        if (resultCode == RESULT_OK &&
+            data != null &&
+            data.getData() != null) {
+
+            try {
+                Uri uri = data.getData();
+
+                try (OutputStream stream =
+                    getContentResolver().openOutputStream(uri)) {
+
+                    if (stream == null) {
+                        throw new Exception("File tidak dapat dibuka.");
+                    }
+
+                    stream.write(
+                        pendingBackupJson.getBytes("UTF-8")
+                    );
+                    stream.flush();
+                }
+
+                webView.evaluateJavascript(
+                    "alert('Backup berhasil disimpan.');",
+                    null
+                );
+
+            } catch (Exception e) {
+                webView.evaluateJavascript(
+                    "alert(" +
+                    JSONObject.quote("Gagal menyimpan backup: " + e.getMessage()) +
+                    ");",
+                    null
+                );
+            }
+        }
+
+        pendingBackupJson = null;
+        pendingBackupName = null;
+    }
+
+    else if (requestCode == REQUEST_OPEN_BACKUP) {
+
+        if (resultCode == RESULT_OK &&
+            data != null &&
+            data.getData() != null) {
+
+            try {
+                Uri uri = data.getData();
+                ByteArrayOutputStream output =
+                    new ByteArrayOutputStream();
+
+                try (InputStream input =
+                    getContentResolver().openInputStream(uri)) {
+
+                    if (input == null) {
+                        throw new Exception("File tidak dapat dibaca.");
+                    }
+
+                    byte[] buffer = new byte[8192];
+                    int length;
+
+                    while ((length = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, length);
+                    }
+                }
+
+                String backupText =
+                    output.toString("UTF-8");
+
+                webView.evaluateJavascript(
+                    "(function(){try{" +
+                    "applyBackupData(" +
+                    JSONObject.quote(backupText) +
+                    ");" +
+                    "}catch(e){alert(" +
+                    JSONObject.quote("Restore gagal: ") +
+                    "+e.message);}})();",
+                    null
+                );
+
+            } catch (Exception e) {
+                webView.evaluateJavascript(
+                    "alert(" +
+                    JSONObject.quote("Gagal membaca backup: " + e.getMessage()) +
+                    ");",
+                    null
+                );
+            }
+        }
+    }
+}
+ 
 @Override
 public void onConfigurationChanged(
     android.content.res.Configuration newConfig
