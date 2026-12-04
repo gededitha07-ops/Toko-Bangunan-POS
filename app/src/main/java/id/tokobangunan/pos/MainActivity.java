@@ -80,6 +80,9 @@ private String pendingBackupName;
         webView.addJavascriptInterface(
             new BluetoothBridge(), "AndroidPrinter"
         );
+        webView.addJavascriptInterface(
+    new BackupBridge(), "AndroidBackup"
+);
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
