@@ -1,5 +1,8 @@
 package id.tokobangunan.pos;
 
+import android.content.Intent;
+import android.net.Uri;
+import java.io.InputStream;
 import android.Manifest;
 import android.app.Activity;
 import android.os.Bundle;
@@ -40,6 +43,11 @@ public class MainActivity extends Activity {
         Executors.newSingleThreadExecutor();
 
     private static final int REQUEST_BT = 100;
+    private static final int REQUEST_CREATE_BACKUP = 200;
+private static final int REQUEST_OPEN_BACKUP = 201;
+
+private String pendingBackupJson;
+private String pendingBackupName;
 
     private static final UUID SPP_UUID = UUID.fromString(
         "00001101-0000-1000-8000-00805F9B34FB"
