@@ -297,7 +297,12 @@ public class MainActivity extends Activity {
             }
         }
     }
-
+@Override
+public void onConfigurationChanged(
+    android.content.res.Configuration newConfig
+) {
+    super.onConfigurationChanged(newConfig);
+}
     @Override
     protected void onDestroy() {
 
