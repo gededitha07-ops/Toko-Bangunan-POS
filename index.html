@@ -3188,9 +3188,84 @@ function loadPrinterSettings(){
     }
 }
 
+
 function connectBluetoothPrinter(){
-    alert('Fitur koneksi Bluetooth akan diaktifkan setelah penghubung Android selesai dibuat.');
+
+    if(!window.AndroidPrinter){
+        alert('Fitur Bluetooth ini hanya tersedia di aplikasi Android.');
+        return;
+    }
+
+    const permission = AndroidPrinter.requestPermission();
+
+    if(permission === 'REQUESTED'){
+        alert('Silakan izinkan akses Bluetooth, kemudian tekan Hubungkan Printer sekali lagi.');
+        return;
+    }
+
+    if(permission !== 'GRANTED'){
+        alert('Izin Bluetooth belum tersedia.');
+        return;
+    }
+
+    let printers;
+
+    try {
+        printers = JSON.parse(
+            AndroidPrinter.getPairedPrinters()
+        );
+    } catch(e) {
+        alert('Tidak dapat membaca daftar printer Bluetooth.');
+        return;
+    }
+
+    if(printers.error){
+        alert('Bluetooth: ' + printers.error);
+        return;
+    }
+
+    if(!printers.length){
+        alert('Belum ada printer yang dipasangkan. Pasangkan printer melalui Pengaturan Bluetooth Android terlebih dahulu.');
+        return;
+    }
+
+    const choices = printers.map((p,i) =>
+        (i+1) + '. ' + (p.name || 'Printer') +
+        ' (' + p.address + ')'
+    ).join('\n');
+
+    const selected = prompt(
+        'Pilih printer Bluetooth:\n\n' + choices +
+        '\n\nMasukkan nomor printer:'
+    );
+
+    if(selected === null) return;
+
+    const index = Number(selected) - 1;
+
+    if(!Number.isInteger(index) ||
+       index < 0 || index >= printers.length){
+        alert('Pilihan printer tidak valid.');
+        return;
+    }
+
+    const result = AndroidPrinter.connectPrinter(
+        printers[index].address
+    );
+
+    if(result === 'CONNECTED'){
+        localStorage.setItem(
+            'tb_printer_address',
+            printers[index].address
+        );
+
+        alert('Printer berhasil terhubung: ' +
+            printers[index].name);
+    } else {
+        alert('Gagal menghubungkan printer: ' + result);
+    }
 }
+
 
 /* Muat pengaturan printer */
 loadPrinterSettings();
@@ -3289,6 +3364,7 @@ function restoreData(){
 /* PREVIEW STRUK PENJUALAN */
 
 function showReceipt(transaction){
+ window.currentReceiptTransaction = transaction;
 
     const settings = tbData.settings || {};
 
@@ -3345,8 +3421,147 @@ function showReceipt(transaction){
 function closeReceipt(){
     document.getElementById('receiptModal').style.display = 'none';
 }
+
 function printReceipt(){
 
+    // Jika berjalan di aplikasi Android
+    if(window.AndroidPrinter){
+
+        const transaction = window.currentReceiptTransaction;
+
+        if(!transaction){
+            alert('Data struk tidak ditemukan.');
+            return;
+        }
+
+        const paper = localStorage.getItem('tb_printer_paper') || '58';
+        const width = paper === '80' ? 48 : 32;
+
+        const ESC = String.fromCharCode(27);
+        const GS = String.fromCharCode(29);
+
+        const clean = value =>
+            String(value ?? '')
+            .replace(/[\r\n]/g, ' ')
+            .replace(/[^\x20-\x7E]/g, '?');
+
+        const center = text => {
+            text = clean(text).slice(0, width);
+            const left = Math.max(0, Math.floor((width - text.length) / 2));
+            return ' '.repeat(left) + text;
+        };
+
+        const line = () => '-'.repeat(width);
+
+        const row = (left, right) => {
+            left = clean(left);
+            right = clean(right);
+
+            if(right.length >= width){
+                right = right.slice(-width + 1);
+            }
+
+            const maxLeft = width - right.length - 1;
+            left = left.slice(0, maxLeft);
+
+            return left + ' '.repeat(
+                Math.max(1, width - left.length - right.length)
+            ) + right;
+        };
+
+        const rupiah = value => clean(formatRupiah(value));
+
+        const settings = tbData.settings || {};
+
+        let output = '';
+
+        output += ESC + '@';
+        output += ESC + 'a' + String.fromCharCode(1);
+        output += ESC + 'E' + String.fromCharCode(1);
+
+        output += center(settings.name || 'TOKO BANGUNAN') + '\n';
+
+        output += ESC + 'E' + String.fromCharCode(0);
+
+        if(settings.address){
+            output += center(settings.address) + '\n';
+        }
+
+        if(settings.phone){
+            output += center(settings.phone) + '\n';
+        }
+
+        output += '\n';
+
+        output += ESC + 'a' + String.fromCharCode(0);
+        output += line() + '\n';
+
+        output += 'No: ' + clean(transaction.id) + '\n';
+
+        output += 'Tanggal: ' +
+            clean(new Date(transaction.date).toLocaleString('id-ID')) + '\n';
+
+        output += 'Pelanggan: ' +
+            clean(transaction.customer || 'Umum') + '\n';
+
+        output += 'Pembayaran: ' +
+            clean(transaction.payment || 'Tunai') + '\n';
+
+        output += line() + '\n';
+
+        (transaction.items || []).forEach(item => {
+
+            const qty = Number(item.qty || 0);
+            const price = Number(item.price || 0);
+            const subtotal = qty * price;
+
+            output += clean(item.name) + '\n';
+
+            output += row(
+                qty + ' x ' + rupiah(price),
+                rupiah(subtotal)
+            ) + '\n';
+        });
+
+        output += line() + '\n';
+
+        output += ESC + 'E' + String.fromCharCode(1);
+
+        output += row(
+            'TOTAL',
+            rupiah(transaction.total)
+        ) + '\n';
+
+        output += ESC + 'E' + String.fromCharCode(0);
+
+        output += row(
+            'Dibayar',
+            rupiah(transaction.paid)
+        ) + '\n';
+
+        output += line() + '\n';
+
+        output += ESC + 'a' + String.fromCharCode(1);
+
+        output += clean(
+            settings.footer || 'Terima kasih atas kunjungan Anda'
+        ) + '\n\n\n';
+
+        output += ESC + 'a' + String.fromCharCode(0);
+        output += GS + 'V' + String.fromCharCode(0);
+
+        const result = AndroidPrinter.printRaw(output);
+
+        if(result === 'PRINT_SUCCESS'){
+            alert('Perintah cetak berhasil dikirim ke printer.');
+        } else {
+            alert('Gagal mencetak: ' + result);
+        }
+
+        return;
+    }
+
+    // Jika menggunakan browser komputer
     const paper = localStorage.getItem('tb_printer_paper') || '58';
     const paperWidth = paper === '80' ? '80mm' : '58mm';
 
@@ -3360,7 +3575,6 @@ function printReceipt(){
 
     style.textContent = `
         @media print {
-
             @page {
                 size: ${paperWidth} auto;
                 margin: 0;
@@ -3402,6 +3616,7 @@ function printReceipt(){
 
     window.print();
 }
+
 
 /* Tampilkan preview setelah transaksi berhasil */
 const checkoutWithReceipt = checkoutSale;
