@@ -3277,6 +3277,7 @@ function connectBluetoothPrinter(){
 
 /* Muat pengaturan printer */
 loadPrinterSettings();
+
 /* BACKUP DATA */
 function backupData(){
     if(!currentRole){
@@ -3284,36 +3285,51 @@ function backupData(){
         return;
     }
 
-    const data = {
+    const backup = {
         app: 'Toko Bangunan POS',
         version: 1,
         backupDate: new Date().toISOString(),
         data: tbData
     };
 
-    const blob = new Blob(
-        [JSON.stringify(data, null, 2)],
-        {type:'application/json'}
-    );
+    const json = JSON.stringify(backup, null, 2);
+    const fileName = 'Backup-Toko-Bangunan-' +
+        new Date().toISOString().slice(0,10) + '.json';
+
+    if(window.AndroidBackup){
+        AndroidBackup.saveBackup(json, fileName);
+        return;
+    }
+
+    const blob = new Blob([json], {
+        type: 'application/json'
+    });
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
 
     link.href = url;
-    link.download = 'Backup-Toko-Bangunan-' +
-        new Date().toISOString().slice(0,10) + '.json';
-
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     link.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 /* RESTORE DATA */
 function restoreData(){
     if(!currentRole){
         alert('Silakan login terlebih dahulu.');
+        return;
+    }
+
+    if(window.AndroidBackup){
+        if(!confirm('Restore akan mengganti seluruh data toko saat ini. Lanjutkan?')){
+            return;
+        }
+
+        AndroidBackup.openBackup();
         return;
     }
 
@@ -3333,33 +3349,9 @@ function restoreData(){
 
     reader.onload = function(event){
         try{
-            const backup = JSON.parse(event.target.result);
-            const data = backup.data;
-
-            if(
-                backup.app !== 'Toko Bangunan POS' ||
-                !data ||
-                !Array.isArray(data.products) ||
-                !Array.isArray(data.categories) ||
-                !Array.isArray(data.transactions) ||
-                !Array.isArray(data.customers) ||
-                !Array.isArray(data.debts) ||
-                !Array.isArray(data.stockHistory) ||
-                typeof data.settings !== 'object' ||
-                data.settings === null ||
-                Array.isArray(data.settings)
-            ){
-                throw new Error('Format backup tidak valid.');
-            }
-
-            tbData = data;
-            saveTBData();
-
-            alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
-            location.reload();
-
+            applyBackupData(event.target.result);
         }catch(error){
-            alert('File backup tidak valid atau rusak: ' + error.message);
+            alert('File backup tidak valid: ' + error.message);
         }
     };
 
@@ -3369,6 +3361,35 @@ function restoreData(){
 
     reader.readAsText(file);
 }
+
+/* MEMULIHKAN DATA BACKUP */
+function applyBackupData(json){
+    const backup = JSON.parse(json);
+    const data = backup.data;
+
+    if(
+        backup.app !== 'Toko Bangunan POS' ||
+        !data ||
+        !Array.isArray(data.products) ||
+        !Array.isArray(data.categories) ||
+        !Array.isArray(data.transactions) ||
+        !Array.isArray(data.customers) ||
+        !Array.isArray(data.debts) ||
+        !Array.isArray(data.stockHistory) ||
+        typeof data.settings !== 'object' ||
+        data.settings === null ||
+        Array.isArray(data.settings)
+    ){
+        throw new Error('Format backup tidak valid.');
+    }
+
+    tbData = data;
+    saveTBData();
+
+    alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
+    location.reload();
+}
+
 /* PREVIEW STRUK PENJUALAN */
 
 function showReceipt(transaction){
