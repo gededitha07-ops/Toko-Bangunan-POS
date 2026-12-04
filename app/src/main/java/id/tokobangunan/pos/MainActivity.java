@@ -20,20 +20,27 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.OutputStream;
-import java.io.IOException;
 import java.nio.charset.Charset;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public class MainActivity extends Activity {
 
     private WebView webView;
+    private BluetoothAdapter bluetoothAdapter;
     private BluetoothSocket bluetoothSocket;
     private OutputStream outputStream;
 
-    private BluetoothAdapter bluetoothAdapter;
+    private final ExecutorService printerExecutor =
+        Executors.newSingleThreadExecutor();
 
     private static final int REQUEST_BT = 100;
+
     private static final UUID SPP_UUID = UUID.fromString(
         "00001101-0000-1000-8000-00805F9B34FB"
     );
@@ -92,17 +99,34 @@ public class MainActivity extends Activity {
 
             return false;
         }
+
         return true;
+    }
+
+    private synchronized void closePrinter() {
+
+        try {
+            if (outputStream != null) {
+                outputStream.close();
+            }
+        } catch (Exception ignored) {}
+
+        try {
+            if (bluetoothSocket != null) {
+                bluetoothSocket.close();
+            }
+        } catch (Exception ignored) {}
+
+        outputStream = null;
+        bluetoothSocket = null;
     }
 
     private class BluetoothBridge {
 
         @JavascriptInterface
         public String requestPermission() {
-            if (requestBluetoothPermission()) {
-                return "GRANTED";
-            }
-            return "REQUESTED";
+            return requestBluetoothPermission()
+                ? "GRANTED" : "REQUESTED";
         }
 
         @SuppressLint("MissingPermission")
@@ -117,11 +141,11 @@ public class MainActivity extends Activity {
                 return "{\"error\":\"BLUETOOTH_NOT_SUPPORTED\"}";
             }
 
-            if (!bluetoothAdapter.isEnabled()) {
-                return "{\"error\":\"BLUETOOTH_OFF\"}";
-            }
-
             try {
+                if (!bluetoothAdapter.isEnabled()) {
+                    return "{\"error\":\"BLUETOOTH_OFF\"}";
+                }
+
                 Set<BluetoothDevice> devices =
                     bluetoothAdapter.getBondedDevices();
 
@@ -129,15 +153,17 @@ public class MainActivity extends Activity {
 
                 for (BluetoothDevice device : devices) {
                     JSONObject item = new JSONObject();
+
                     item.put("name", device.getName());
                     item.put("address", device.getAddress());
+
                     result.put(item);
                 }
 
                 return result.toString();
 
             } catch (Exception e) {
-                return "{\"error\":\"" + e.getMessage() + "\"}";
+                return "{\"error\":\"READ_FAILED\"}";
             }
         }
 
@@ -149,82 +175,139 @@ public class MainActivity extends Activity {
                 return "PERMISSION_REQUIRED";
             }
 
-            try {
-                closePrinter();
+            if (bluetoothAdapter == null) {
+                return "BLUETOOTH_NOT_SUPPORTED";
+            }
 
+            if (!bluetoothAdapter.isEnabled()) {
+                return "BLUETOOTH_OFF";
+            }
+
+            final BluetoothSocket[] candidate =
+                new BluetoothSocket[1];
+
+            try {
                 BluetoothDevice device =
                     bluetoothAdapter.getRemoteDevice(address);
 
                 bluetoothAdapter.cancelDiscovery();
 
-                bluetoothSocket =
-                    device.createRfcommSocketToServiceRecord(SPP_UUID);
+                Future<Boolean> task = printerExecutor.submit(() -> {
 
-                bluetoothSocket.connect();
+                    closePrinter();
 
-                outputStream = bluetoothSocket.getOutputStream();
+                    BluetoothSocket socket =
+                        device.createRfcommSocketToServiceRecord(
+                            SPP_UUID
+                        );
+
+                    candidate[0] = socket;
+
+                    socket.connect();
+
+                    synchronized (MainActivity.this) {
+                        bluetoothSocket = socket;
+                        outputStream = socket.getOutputStream();
+                    }
+
+                    return true;
+                });
+
+                task.get(20, TimeUnit.SECONDS);
 
                 return "CONNECTED";
 
+            } catch (TimeoutException e) {
+
+                try {
+                    if (candidate[0] != null) {
+                        candidate[0].close();
+                    }
+                } catch (Exception ignored) {}
+
+                return "CONNECTION_TIMEOUT";
+
             } catch (Exception e) {
+
+                try {
+                    if (candidate[0] != null) {
+                        candidate[0].close();
+                    }
+                } catch (Exception ignored) {}
+
                 closePrinter();
-                return "ERROR: " + e.getMessage();
+
+                return "CONNECTION_FAILED";
             }
         }
 
         @JavascriptInterface
         public String printRaw(String data) {
 
-            try {
-                if (outputStream == null ||
-                    bluetoothSocket == null ||
-                    !bluetoothSocket.isConnected()) {
+            final OutputStream stream;
+
+            synchronized (MainActivity.this) {
+                if (bluetoothSocket == null ||
+                    !bluetoothSocket.isConnected() ||
+                    outputStream == null) {
                     return "PRINTER_NOT_CONNECTED";
                 }
 
+                stream = outputStream;
+            }
+
+            try {
                 byte[] bytes = data.getBytes(
                     Charset.forName("CP437")
                 );
 
-                outputStream.write(bytes);
-                outputStream.flush();
+                Future<Boolean> task = printerExecutor.submit(() -> {
+                    stream.write(bytes);
+                    stream.flush();
+                    return true;
+                });
+
+                task.get(10, TimeUnit.SECONDS);
 
                 return "PRINT_SUCCESS";
 
+            } catch (TimeoutException e) {
+                return "PRINT_TIMEOUT";
+
             } catch (Exception e) {
-                return "PRINT_ERROR: " + e.getMessage();
+                return "PRINT_ERROR";
             }
         }
 
         @JavascriptInterface
         public String disconnectPrinter() {
-            closePrinter();
-            return "DISCONNECTED";
+
+            try {
+                Future<?> task = printerExecutor.submit(() -> {
+                    closePrinter();
+                });
+
+                task.get(5, TimeUnit.SECONDS);
+
+                return "DISCONNECTED";
+
+            } catch (Exception e) {
+                closePrinter();
+                return "DISCONNECT_ERROR";
+            }
         }
-    }
-
-    private void closePrinter() {
-        try {
-            if (outputStream != null) {
-                outputStream.close();
-                outputStream = null;
-            }
-        } catch (Exception ignored) {}
-
-        try {
-            if (bluetoothSocket != null) {
-                bluetoothSocket.close();
-                bluetoothSocket = null;
-            }
-        } catch (Exception ignored) {}
     }
 
     @Override
     protected void onDestroy() {
+
         closePrinter();
+
+        printerExecutor.shutdownNow();
 
         if (webView != null) {
             webView.destroy();
+            webView = null;
         }
 
         super.onDestroy();
@@ -232,6 +315,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
