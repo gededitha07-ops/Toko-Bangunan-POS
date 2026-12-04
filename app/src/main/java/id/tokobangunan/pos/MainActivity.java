@@ -132,6 +132,66 @@ private String pendingBackupName;
         bluetoothSocket = null;
     }
 
+private class BackupBridge {
+
+    @JavascriptInterface
+    public void saveBackup(String json, String fileName) {
+        pendingBackupJson = json;
+        pendingBackupName = fileName;
+
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(
+                    Intent.ACTION_CREATE_DOCUMENT
+                );
+
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+                intent.putExtra(
+                    Intent.EXTRA_TITLE,
+                    pendingBackupName
+                );
+
+                startActivityForResult(
+                    intent,
+                    REQUEST_CREATE_BACKUP
+                );
+
+            } catch (Exception e) {
+                webView.evaluateJavascript(
+                    "alert('Tidak dapat membuka penyimpanan file.');",
+                    null
+                );
+            }
+        });
+    }
+
+    @JavascriptInterface
+    public void openBackup() {
+        runOnUiThread(() -> {
+            try {
+                Intent intent = new Intent(
+                    Intent.ACTION_OPEN_DOCUMENT
+                );
+
+                intent.addCategory(Intent.CATEGORY_OPENABLE);
+                intent.setType("application/json");
+
+                startActivityForResult(
+                    intent,
+                    REQUEST_OPEN_BACKUP
+                );
+
+            } catch (Exception e) {
+                webView.evaluateJavascript(
+                    "alert('Tidak dapat membuka pemilih file.');",
+                    null
+                );
+            }
+        });
+    }
+}
+
     private class BluetoothBridge {
 
         @JavascriptInterface
