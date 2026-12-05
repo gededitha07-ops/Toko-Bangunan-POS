@@ -14,6 +14,9 @@ import android.bluetooth.BluetoothSocket;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.print.PrintManager;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
 import android.webkit.WebChromeClient;
 import android.webkit.JavascriptInterface;
 import android.view.View;
@@ -84,6 +87,9 @@ private String pendingBackupName;
         webView.addJavascriptInterface(
     new BackupBridge(), "AndroidBackup"
 );
+        webView.addJavascriptInterface(
+    new ReportBridge(), "AndroidReport"
+);
 
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
@@ -132,7 +138,71 @@ private String pendingBackupName;
         outputStream = null;
         bluetoothSocket = null;
     }
+private class ReportBridge {
 
+    @JavascriptInterface
+    public void printReport(String reportHtml) {
+
+        runOnUiThread(() -> {
+
+            try {
+
+                WebView printWebView = new WebView(MainActivity.this);
+
+                printWebView.loadDataWithBaseURL(
+                    null,
+                    reportHtml,
+                    "text/HTML",
+                    "UTF-8",
+                    null
+                );
+
+                printWebView.setWebViewClient(
+                    new WebViewClient() {
+
+                        @Override
+                        public void onPageFinished(
+                            WebView view,
+                            String url
+                        ) {
+
+                            PrintManager printManager =
+                                (PrintManager) getSystemService(
+                                    PRINT_SERVICE
+                                );
+
+                            PrintDocumentAdapter adapter =
+                                view.createPrintDocumentAdapter(
+                                    "Laporan Toko Bangunan"
+                                );
+
+                            printManager.print(
+                                "Laporan Toko Bangunan",
+                                adapter,
+                                new PrintAttributes.Builder()
+                                    .setMediaSize(
+                                        PrintAttributes.MediaSize.ISO_A4
+                                    )
+                                    .setColorMode(
+                                        PrintAttributes.COLOR_MODE_COLOR
+                                    )
+                                    .build()
+                            );
+                        }
+                    }
+                );
+
+            } catch (Exception e) {
+
+                webView.evaluateJavascript(
+                    "alert('Gagal membuka cetak laporan.');",
+                    null
+                );
+
+            }
+        });
+    }
+}
 private class BackupBridge {
 
     @JavascriptInterface
