@@ -2360,7 +2360,24 @@ function clearCart(){
  saleCart=[];
  renderCart();
 }
+function updateSaleChange(){
+ const payment=document.getElementById('salePayment').value;
+ const paid=Number(document.getElementById('salePaid').value)||0;
+ const total=getCartTotal();
 
+ const box=document.getElementById('saleChangeBox');
+ const amount=document.getElementById('saleChange');
+
+ if(!box||!amount)return;
+
+ if(payment!=='Tunai'||!saleCart.length){
+  box.style.display='none';
+  return;
+ }
+
+ box.style.display='block';
+ amount.textContent=formatRupiah(Math.max(0,paid-total));
+}
 function checkoutSale(){
  if(!saleCart.length)return alert('Keranjang masih kosong');
 
