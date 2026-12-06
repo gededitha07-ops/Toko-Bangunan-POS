@@ -2379,6 +2379,7 @@ function updateSaleChange(){
  box.style.display='block';
  amount.textContent=formatRupiah(Math.max(0,paid-total));
 }
+ 
 function checkoutSale(){
  if(!saleCart.length)return alert('Keranjang masih kosong');
 
@@ -2408,7 +2409,7 @@ function checkoutSale(){
   items:saleCart.map(item=>({...item})),
   total:total,
   paid:paid,
-  change:paid-total
+  change:payment==='Tunai'?paid-total:0
  };
 
  // Kurangi stok berdasarkan ID produk.
