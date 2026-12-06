@@ -3577,6 +3577,12 @@ function showReceipt(transaction){
             Dibayar
             <span>${formatRupiah(transaction.paid)}</span>
         </div>
+           ${transaction.payment === 'Tunai' ? `
+    <div style="display:flex;justify-content:space-between;font-weight:bold">
+        KEMBALIAN
+        <span>${formatRupiah(transaction.change ?? (transaction.paid-transaction.total))}</span>
+    </div>
+    ` : ''} 
     `;
 
     document.getElementById('receiptModal').style.display = 'block';
