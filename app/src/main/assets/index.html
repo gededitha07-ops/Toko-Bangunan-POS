@@ -3705,11 +3705,18 @@ function printReceipt(){
         output += ESC + 'E' + String.fromCharCode(0);
 
         output += row(
-            'Dibayar',
-            rupiah(transaction.paid)
-        ) + '\n';
+    'Dibayar',
+    rupiah(transaction.paid)
+) + '\n';
 
-        output += line() + '\n';
+if(transaction.payment === 'Tunai'){
+    output += row(
+        'KEMBALIAN',
+        rupiah(transaction.change ?? (transaction.paid-transaction.total))
+    ) + '\n';
+}
+
+output += line() + '\n';
 
         output += ESC + 'a' + String.fromCharCode(1);
 
