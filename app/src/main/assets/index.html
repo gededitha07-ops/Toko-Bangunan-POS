@@ -3016,64 +3016,139 @@ function renderReport(){
         }).join('') ||
         '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
 }
+
 function printReport(){
- const type=document.getElementById('reportType').value;
- const period=type==='daily'
-  ?document.getElementById('reportDate').value
-  :document.getElementById('reportMonth').value;
 
- if(!period)return alert('Pilih tanggal atau bulan terlebih dahulu');
+    const type = document.getElementById('reportType').value;
 
- const revenue=document.getElementById('reportRevenue').textContent;
- const cost=document.getElementById('reportCost').textContent;
- const profit=document.getElementById('reportProfit').textContent;
- const count=document.getElementById('reportCount').textContent;
+    const period = type === 'daily'
+        ? document.getElementById('reportDate').value
+        : document.getElementById('reportMonth').value;
 
- const rows=[...document.querySelectorAll('#reportTable tr')]
-  .map(row=>'<tr>'+row.innerHTML+'</tr>').join('');
+    if(!period){
+        return alert('Pilih tanggal atau bulan terlebih dahulu');
+    }
 
- const win=window.open('','_blank');
- if(!win)return alert('Izinkan pop-up untuk mencetak laporan');
+    const revenue = document.getElementById('reportRevenue').textContent;
+    const cost = document.getElementById('reportCost').textContent;
+    const profit = document.getElementById('reportProfit').textContent;
+    const count = document.getElementById('reportCount').textContent;
 
- win.document.write(`
- <!DOCTYPE html>
- <html>
- <head>
- <meta charset="UTF-8">
- <title>Laporan Penjualan</title>
- <style>
- body{font-family:Arial;padding:20px;color:#222}
- h2{text-align:center}
- .summary{display:flex;justify-content:space-between;gap:10px;margin:20px 0}
- .summary div{border:1px solid #ddd;padding:12px;flex:1}
- table{width:100%;border-collapse:collapse}
- th,td{border:1px solid #ccc;padding:8px;text-align:left;font-size:12px}
- th{background:#eee}
- @media print{button{display:none}}
- </style>
- </head>
- <body>
- <h2>LAPORAN PENJUALAN</h2>
- <p>Periode: ${escapeHTML(period)}</p>
- <div class="summary">
- <div>Omzet<br><b>${revenue}</b></div>
- <div>Modal<br><b>${cost}</b></div>
- <div>Laba Kotor<br><b>${profit}</b></div>
- <div>Transaksi<br><b>${count}</b></div>
- </div>
- <table>
- <thead><tr>
- <th>No. Transaksi</th><th>Tanggal</th><th>Pelanggan</th>
- <th>Omzet</th><th>Modal</th><th>Laba</th>
- </tr></thead>
- <tbody>${rows}</tbody>
- </table>
- <script>window.onload=function(){window.print()}<\/script>
- </body>
- </html>
- `);
+    const rows = [...document.querySelectorAll('#reportTable tr')]
+        .map(row => '<tr>' + row.innerHTML + '</tr>')
+        .join('');
 
- win.document.close();
+    const reportHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Laporan Penjualan</title>
+
+        <style>
+            body{
+                font-family:Arial,sans-serif;
+                padding:20px;
+                color:#222;
+            }
+
+            h2{
+                text-align:center;
+            }
+
+            .summary{
+                display:flex;
+                justify-content:space-between;
+                gap:10px;
+                margin:20px 0;
+            }
+
+            .summary div{
+                border:1px solid #ddd;
+                padding:12px;
+                flex:1;
+            }
+
+            table{
+                width:100%;
+                border-collapse:collapse;
+            }
+
+            th,td{
+                border:1px solid #ccc;
+                padding:8px;
+                text-align:left;
+                font-size:12px;
+            }
+
+            th{
+                background:#eee;
+            }
+
+            @media print{
+                body{
+                    padding:10px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h2>LAPORAN PENJUALAN</h2>
+
+        <p>Periode: ${escapeHTML(period)}</p>
+
+        <div class="summary">
+            <div>Omzet<br><b>${revenue}</b></div>
+            <div>Modal<br><b>${cost}</b></div>
+            <div>Laba Kotor<br><b>${profit}</b></div>
+            <div>Transaksi<br><b>${count}</b></div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>No. Transaksi</th>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>Omzet</th>
+                    <th>Modal</th>
+                    <th>Laba</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${rows}
+            </tbody>
+        </table>
+
+    </body>
+    </html>
+    `;
+
+    // CETAK MELALUI APLIKASI ANDROID
+    if(
+        typeof AndroidReport !== 'undefined' &&
+        AndroidReport.printReport
+    ){
+        AndroidReport.printReport(reportHtml);
+        return;
+    }
+
+    // CETAK MELALUI BROWSER
+    const win = window.open('', '_blank');
+
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak laporan');
+    }
+
+    win.document.open();
+    win.document.write(reportHtml);
+    win.document.write(
+        '<script>window.onload=function(){window.print()}<\/script>'
+    );
+    win.document.close();
 }
 
 /* TANGGAL LAPORAN DEFAULT */
