@@ -1468,7 +1468,17 @@ td, th {
 
 <div class="field">
 <label>Jumlah Dibayar (Rp)</label>
-<input id="salePaid" type="number" min="0" placeholder="Masukkan jumlah pembayaran">
+<input id="salePaid" type="number" min="0"
+placeholder="Masukkan jumlah pembayaran"
+oninput="updateSaleChange()">
+</div>
+
+<div id="saleChangeBox" class="field"
+style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
+    <strong style="color:#168044">
+        Kembalian:
+        <span id="saleChange">Rp 0</span>
+    </strong>
 </div>
 
 <div class="actions">
