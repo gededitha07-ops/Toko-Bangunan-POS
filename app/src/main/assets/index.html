@@ -1452,8 +1452,10 @@ td, th {
 <h3 style="text-align:right" id="cartTotal">Total: Rp 0</h3>
 
 <div class="field">
-<label>Nama Pelanggan (Opsional)</label>
-<input id="saleCustomer" placeholder="Nama pelanggan">
+    <label>Nama Pelanggan</label>
+    <select id="saleCustomer">
+        <option value="">Umum (tanpa pelanggan)</option>
+    </select>
 </div>
 
 <div class="field">
@@ -2674,6 +2676,7 @@ function saveCustomer(){
  document.getElementById('customerAddress').value='';
 
  renderCustomers();
+ refreshSaleCustomerOptions();
  alert('Pelanggan berhasil disimpan');
 }
 
@@ -2689,8 +2692,36 @@ function renderCustomers(){
  <td><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></td>
  </tr>
  `).join('')||'<tr><td colspan="4">Belum ada pelanggan</td></tr>';
+ refreshSaleCustomerOptions();
 }
+function refreshSaleCustomerOptions(){
+    const select = document.getElementById('saleCustomer');
+    if(!select) return;
 
+    const selected = select.value;
+
+    select.innerHTML = '';
+
+    const umum = document.createElement('option');
+    umum.value = '';
+    umum.textContent = 'Umum (tanpa pelanggan)';
+    select.appendChild(umum);
+
+    (tbData.customers || [])
+        .slice()
+        .sort((a,b) => a.name.localeCompare(b.name))
+        .forEach(customer => {
+            const option = document.createElement('option');
+            option.value = customer.name;
+            option.textContent = customer.name;
+            select.appendChild(option);
+        });
+
+    if([...select.options].some(o => o.value === selected)){
+        select.value = selected;
+    }
+ refreshSaleCustomerOptions();
+     }
 function deleteCustomer(id){
  const customer=tbData.customers.find(c=>c.id===id);
  if(!customer)return;
@@ -2706,6 +2737,7 @@ function deleteCustomer(id){
  tbData.customers=tbData.customers.filter(c=>c.id!==id);
  saveTBData();
  renderCustomers();
+ refreshSaleCustomerOptions();
 }
 
 /* CHECKOUT DENGAN DUKUNGAN BON */
