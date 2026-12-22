@@ -2637,8 +2637,9 @@ function showPage(id,btn){
  if(target)target.classList.add('active');
 
  if(id==='kasir'){
-  renderSaleProducts();
-  renderCart();
+    renderSaleProducts();
+    renderCart();
+    refreshSaleCustomerOptions();
  }
 
  if(id==='stok'){
@@ -2676,7 +2677,6 @@ function saveCustomer(){
  document.getElementById('customerAddress').value='';
 
  renderCustomers();
- refreshSaleCustomerOptions();
  alert('Pelanggan berhasil disimpan');
 }
 
@@ -2720,7 +2720,6 @@ function refreshSaleCustomerOptions(){
     if([...select.options].some(o => o.value === selected)){
         select.value = selected;
     }
- refreshSaleCustomerOptions();
      }
 function deleteCustomer(id){
  const customer=tbData.customers.find(c=>c.id===id);
@@ -2737,7 +2736,6 @@ function deleteCustomer(id){
  tbData.customers=tbData.customers.filter(c=>c.id!==id);
  saveTBData();
  renderCustomers();
- refreshSaleCustomerOptions();
 }
 
 /* CHECKOUT DENGAN DUKUNGAN BON */
