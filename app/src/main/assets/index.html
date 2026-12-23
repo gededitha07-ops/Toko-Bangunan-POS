@@ -4672,21 +4672,35 @@ function showReceipt(transaction){
         }).join('');
 
     document.getElementById('receiptTotal').innerHTML = `
-        <div style="display:flex;justify-content:space-between">
-            <b>TOTAL</b>
-            <b>${formatRupiah(transaction.total)}</b>
-        </div>
-        <div style="display:flex;justify-content:space-between">
-            Dibayar
-            <span>${formatRupiah(transaction.paid)}</span>
-        </div>
-           ${transaction.payment === 'Tunai' ? `
+    <div style="display:flex;justify-content:space-between">
+        Subtotal
+        <span>${formatRupiah(transaction.subtotal ?? transaction.total)}</span>
+    </div>
+
+    ${Number(transaction.discount || 0) > 0 ? `
+    <div style="display:flex;justify-content:space-between">
+        Diskon
+        <span>- ${formatRupiah(transaction.discount)}</span>
+    </div>
+    ` : ''}
+
+    <div style="display:flex;justify-content:space-between">
+        <b>TOTAL</b>
+        <b>${formatRupiah(transaction.total)}</b>
+    </div>
+
+    <div style="display:flex;justify-content:space-between">
+        Dibayar
+        <span>${formatRupiah(transaction.paid)}</span>
+    </div>
+
+    ${transaction.payment === 'Tunai' ? `
     <div style="display:flex;justify-content:space-between;font-weight:bold">
         KEMBALIAN
         <span>${formatRupiah(transaction.change ?? (transaction.paid-transaction.total))}</span>
     </div>
-    ` : ''} 
-    `;
+    ` : ''}
+`;
 
     document.getElementById('receiptModal').style.display = 'block';
 }
