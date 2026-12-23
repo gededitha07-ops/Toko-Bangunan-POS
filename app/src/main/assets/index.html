@@ -2891,13 +2891,33 @@ function showPage(id,btn){
 /* ===== MODUL STOK ===== */
 
 function renderStockProducts(){
- const select=document.getElementById('stockProduct');
- if(!select)return;
+    const select = document.getElementById('stockProduct');
+    const search = document.getElementById('stockProductSearch');
 
- select.innerHTML='<option value="">Pilih barang</option>'+
- tbData.products.map(p=>
- `<option value="${p.id}">${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}</option>`
- ).join('');
+    if(!select) return;
+
+    const keyword = search ? search.value.toLowerCase().trim() : '';
+    const selected = select.value;
+
+    const products = tbData.products.filter(p =>
+        String(p.name || '').toLowerCase().includes(keyword)
+    );
+
+    select.innerHTML =
+        '<option value="">Pilih barang</option>' +
+        products.map(p =>
+            `<option value="${p.id}">
+                ${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}
+            </option>`
+        ).join('');
+
+    if(products.some(p => String(p.id) === selected)){
+        select.value = selected;
+    }
+}
+
+function filterStockProducts(){
+    renderStockProducts();
 }
 
 function saveStock(){
