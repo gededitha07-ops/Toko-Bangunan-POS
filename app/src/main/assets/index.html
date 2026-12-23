@@ -4166,13 +4166,16 @@ function backupData(){
     version: 1,
     backupDate: new Date().toISOString(),
      
-lastTransactionNumber: Math.max(
-    Number(localStorage.getItem('tb_last_transaction_number') || 0),
+   lastTransactionNumber: Math.max(
+    (() => {
+        const n = Number(localStorage.getItem('tb_last_transaction_number') || 0);
+        return Number.isSafeInteger(n) && n >= 0 && n <= 999999999 ? n : 0;
+    })(),
     (tbData.transactions || []).reduce((max, t) => {
         const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
         return match ? Math.max(max, Number(match[1])) : max;
     }, 0)
-),
+),  
     
     data: tbData
 };
