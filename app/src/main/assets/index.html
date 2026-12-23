@@ -1369,7 +1369,7 @@ td, th {
 <span class="menu-icon">▤</span> Kategori
 </button>
 
-<button data-page="stok" data-owner onclick="showPage('stok',this)">
+<button data-page="stok" onclick="showPage('stok',this)">
 <span class="menu-icon">▥</span> Stok
 </button>
 
@@ -1588,50 +1588,120 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 </div>
 </section>
 
+
 <section class="page" id="stok">
 <h2>Manajemen Stok</h2>
 
+<!-- PENCARIAN DATA STOK -->
 <div class="card">
-<h3>Penyesuaian Stok</h3>
+    <h3>Cari Stok Barang</h3>
+    <div class="field">
+        <label>Cari Nama atau Kode Barang</label>
+        <input
+            id="stockSearch"
+            placeholder="Ketik nama atau kode barang..."
+            oninput="renderStockList()"
+        >
+    </div>
 
-<div class="field">
-<label>Pilih Barang</label>
-<select id="stockProduct"></select>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama Barang</th>
+                    <th>Stok</th>
+                    <th>Satuan</th>
+                </tr>
+            </thead>
+            <tbody id="stockListTable"></tbody>
+        </table>
+    </div>
 </div>
 
-<div class="field">
-<label>Jenis Perubahan</label>
-<select id="stockType">
-<option value="Masuk">Stok Masuk</option>
-<option value="Keluar">Stok Keluar</option>
-</select>
-</div>
-
-<div class="field">
-<label>Jumlah</label>
-<input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
-</div>
-
-<div class="field">
-<label>Keterangan</label>
-<input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
-</div>
-
-<button class="primary" onclick="saveStock()">Simpan Perubahan Stok</button>
-</div>
-
+<!-- REPRINT STRUK TRANSAKSI -->
 <div class="card">
-<h3>Riwayat Perubahan Stok</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr>
-</thead>
-<tbody id="stockHistoryTable"></tbody>
-</table>
+    <h3>Reprint Struk Penjualan</h3>
+
+    <div class="field">
+        <label>Cari Nomor Transaksi atau Pelanggan</label>
+        <input
+            id="stockReprintSearch"
+            placeholder="Masukkan nomor transaksi atau nama pelanggan..."
+            oninput="renderStockReprint()"
+        >
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>No. Transaksi</th>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>Total</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="stockReprintTable"></tbody>
+        </table>
+    </div>
 </div>
+
+<!-- PENYESUAIAN STOK KHUSUS OWNER -->
+<div class="card" data-owner>
+    <h3>Penyesuaian Stok</h3>
+
+    <div class="field">
+        <label>Pilih Barang</label>
+        <select id="stockProduct"></select>
+    </div>
+
+    <div class="field">
+        <label>Jenis Perubahan</label>
+        <select id="stockType">
+            <option value="Masuk">Stok Masuk</option>
+            <option value="Keluar">Stok Keluar</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Jumlah</label>
+        <input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
+    </div>
+
+    <div class="field">
+        <label>Keterangan</label>
+        <input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
+    </div>
+
+    <button class="primary" onclick="saveStock()">
+        Simpan Perubahan Stok
+    </button>
 </div>
+
+<!-- RIWAYAT STOK KHUSUS OWNER -->
+<div class="card" data-owner>
+    <h3>Riwayat Perubahan Stok</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Barang</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody id="stockHistoryTable"></tbody>
+        </table>
+    </div>
+</div>
+
 </section>
+
 
 <section class="page" id="pelanggan">
 <h2>Data Pelanggan</h2>
@@ -2575,7 +2645,79 @@ function saveStock(){
 
  alert('Perubahan stok berhasil disimpan');
 }
+function renderStockList(){
+    const table = document.getElementById('stockListTable');
+    if(!table) return;
 
+    const keyword = (
+        document.getElementById('stockSearch')?.value || ''
+    ).trim().toLowerCase();
+
+    const products = (tbData.products || []).filter(p =>
+        String(p.name || '').toLowerCase().includes(keyword) ||
+        String(p.code || '').toLowerCase().includes(keyword)
+    );
+
+    table.innerHTML = products.map(p => `
+        <tr>
+            <td>${escapeHTML(p.code || '-')}</td>
+            <td>${escapeHTML(p.name || '-')}</td>
+            <td>${Number(p.stock || 0)}</td>
+            <td>${escapeHTML(p.unit || '-')}</td>
+        </tr>
+    `).join('') || `
+        <tr>
+            <td colspan="4">Barang tidak ditemukan.</td>
+        </tr>
+    `;
+}
+ function renderStockReprint(){
+    const table = document.getElementById('stockReprintTable');
+    if(!table) return;
+
+    const keyword = (
+        document.getElementById('stockReprintSearch')?.value || ''
+    ).trim().toLowerCase();
+
+    const transactions = [...(tbData.transactions || [])]
+        .reverse()
+        .filter(t =>
+            String(t.id || '').toLowerCase().includes(keyword) ||
+            String(t.customer || '').toLowerCase().includes(keyword)
+        );
+
+    table.innerHTML = transactions.map(t => `
+        <tr>
+            <td>${escapeHTML(t.id || '-')}</td>
+            <td>${new Date(t.date).toLocaleDateString('id-ID')}</td>
+            <td>${escapeHTML(t.customer || 'Umum')}</td>
+            <td>${formatRupiah(t.total || 0)}</td>
+            <td>
+                <button class="primary"
+                    onclick="reprintStockReceipt('${t.id}')">
+                    Lihat / Cetak Ulang
+                </button>
+            </td>
+        </tr>
+    `).join('') || `
+        <tr>
+            <td colspan="5">Transaksi tidak ditemukan.</td>
+        </tr>
+    `;
+}
+
+function reprintStockReceipt(id){
+    const transaction = (tbData.transactions || [])
+        .find(t => t.id === id);
+
+    if(!transaction){
+        alert('Transaksi tidak ditemukan.');
+        return;
+    }
+
+    showReceipt(transaction);
+}
+ 
 function renderStockHistory(){
  const table=document.getElementById('stockHistoryTable');
  if(!table)return;
@@ -2663,9 +2805,11 @@ function showPage(id,btn){
     refreshSaleCustomerOptions();
  }
 
- if(id==='stok'){
-  renderStockProducts();
-  renderStockHistory();
+ if(id === 'stok'){
+    renderStockProducts();
+    renderStockHistory();
+    renderStockList();
+    renderStockReprint();
  }
 
  if(id==='transaksi')renderTransactions();
@@ -2936,6 +3080,7 @@ function payDebt(){
 }
 
 
+
 function renderDebtReport(){
     const month = document.getElementById('debtReportMonth').value;
     const result = document.getElementById('debtReportResult');
@@ -2945,10 +3090,34 @@ function renderDebtReport(){
         return;
     }
 
-    // Bon yang dibuat pada bulan terpilih
     const debts = (tbData.debts || []).filter(d =>
         String(d.date || '').slice(0,7) === month
     );
+
+    // Kelompokkan bon berdasarkan nama pelanggan
+    const grouped = {};
+
+    debts.forEach(d => {
+        const customer = String(d.customer || 'Umum').trim();
+        const key = customer.toLowerCase();
+
+        if(!grouped[key]){
+            grouped[key] = {
+                customer: customer,
+                transactions: [],
+                total: 0,
+                paid: 0,
+                remaining: 0
+            };
+        }
+
+        grouped[key].transactions.push(d);
+        grouped[key].total += Number(d.total || 0);
+        grouped[key].paid += Number(d.paid || 0);
+        grouped[key].remaining += Number(d.remaining || 0);
+    });
+
+    const customers = Object.values(grouped);
 
     const totalBon = debts.reduce((sum,d) =>
         sum + Number(d.total || 0), 0
@@ -2958,8 +3127,7 @@ function renderDebtReport(){
         sum + Number(d.remaining || 0), 0
     );
 
-    // Semua pembayaran yang diterima pada bulan terpilih,
-    // termasuk pembayaran untuk bon dari bulan sebelumnya.
+    // Pembayaran yang diterima pada bulan terpilih
     const payments = [];
 
     (tbData.debts || []).forEach(d => {
@@ -2967,8 +3135,8 @@ function renderDebtReport(){
             if(String(p.date || '').slice(0,7) === month){
                 payments.push({
                     date: p.date,
-                    customer: d.customer,
-                    transactionId: d.transactionId,
+                    customer: d.customer || 'Umum',
+                    transactionId: d.transactionId || '-',
                     amount: Number(p.amount || 0),
                     note: p.note || '-'
                 });
@@ -2991,64 +3159,86 @@ function renderDebtReport(){
             <strong>${formatRupiah(totalPembayaran)}</strong>
         </p>
 
-        <p>Sisa Piutang Saat Ini dari Bon Bulan Ini:
+        <p>Sisa Piutang Saat Ini:
             <strong>${formatRupiah(totalSisa)}</strong>
         </p>
 
-        <h3>Daftar Bon Bulan Ini</h3>
-        <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>No. Transaksi</th>
-                    <th>Total Bon</th>
-                    <th>Terbayar</th>
-                    <th>Sisa</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${debts.map(d => `
-                    <tr>
-                        <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
-                        <td>${escapeHTML(d.customer)}</td>
-                        <td>${escapeHTML(d.transactionId)}</td>
-                        <td>${formatRupiah(d.total)}</td>
-                        <td>${formatRupiah(d.paid)}</td>
-                        <td>${formatRupiah(d.remaining)}</td>
-                        <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
-                    </tr>
-                `).join('') || '<tr><td colspan="7">Tidak ada bon pada bulan ini</td></tr>'}
-            </tbody>
-        </table>
-        </div>
+        <h3>Rekap Bon Per Pelanggan</h3>
+
+        ${customers.map(c => `
+            <div class="card">
+                <h3>${escapeHTML(c.customer)}</h3>
+
+                <p>Jumlah Transaksi:
+                    <strong>${c.transactions.length}</strong>
+                </p>
+
+                <p>Total Bon:
+                    <strong>${formatRupiah(c.total)}</strong>
+                </p>
+
+                <p>Sudah Dibayar:
+                    <strong>${formatRupiah(c.paid)}</strong>
+                </p>
+
+                <p>Sisa Bon:
+                    <strong>${formatRupiah(c.remaining)}</strong>
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>No. Transaksi</th>
+                                <th>Total</th>
+                                <th>Terbayar</th>
+                                <th>Sisa</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${c.transactions.map(d => `
+                                <tr>
+                                    <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+                                    <td>${escapeHTML(d.transactionId || '-')}</td>
+                                    <td>${formatRupiah(d.total || 0)}</td>
+                                    <td>${formatRupiah(d.paid || 0)}</td>
+                                    <td>${formatRupiah(d.remaining || 0)}</td>
+                                    <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `).join('') || '<p>Tidak ada bon pada bulan ini.</p>'}
 
         <h3>Rincian Pembayaran Bulan Ini</h3>
+
         <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>No. Transaksi</th>
-                    <th>Jumlah</th>
-                    <th>Keterangan</th>
-                </tr>
-            </thead>
-            <tbody>
-                ${payments.map(p => `
+            <table>
+                <thead>
                     <tr>
-                        <td>${new Date(p.date).toLocaleDateString('id-ID')}</td>
-                        <td>${escapeHTML(p.customer)}</td>
-                        <td>${escapeHTML(p.transactionId)}</td>
-                        <td>${formatRupiah(p.amount)}</td>
-                        <td>${escapeHTML(p.note)}</td>
+                        <th>Tanggal</th>
+                        <th>Pelanggan</th>
+                        <th>No. Transaksi</th>
+                        <th>Jumlah</th>
+                        <th>Keterangan</th>
                     </tr>
-                `).join('') || '<tr><td colspan="5">Belum ada pembayaran bulan ini</td></tr>'}
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    ${payments.map(p => `
+                        <tr>
+                            <td>${new Date(p.date).toLocaleDateString('id-ID')}</td>
+                            <td>${escapeHTML(p.customer)}</td>
+                            <td>${escapeHTML(p.transactionId)}</td>
+                            <td>${formatRupiah(p.amount)}</td>
+                            <td>${escapeHTML(p.note)}</td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="5">Belum ada pembayaran bulan ini</td></tr>'}
+                </tbody>
+            </table>
         </div>
     `;
 }
@@ -3066,17 +3256,43 @@ function printDebtReport(){
         String(d.date || '').slice(0,7) === month
     );
 
+    // Kelompokkan bon berdasarkan pelanggan
+    const grouped = {};
+
+    debts.forEach(d => {
+        const customer = String(d.customer || 'Umum').trim();
+        const key = customer.toLowerCase();
+
+        if(!grouped[key]){
+            grouped[key] = {
+                customer: customer,
+                transactions: [],
+                total: 0,
+                paid: 0,
+                remaining: 0
+            };
+        }
+
+        grouped[key].transactions.push(d);
+        grouped[key].total += Number(d.total || 0);
+        grouped[key].paid += Number(d.paid || 0);
+        grouped[key].remaining += Number(d.remaining || 0);
+    });
+
+    const customers = Object.values(grouped);
+
+    // Rincian pembayaran pada bulan terpilih
     const payments = [];
 
     (tbData.debts || []).forEach(d => {
         (d.payments || []).forEach(p => {
             if(String(p.date || '').slice(0,7) === month){
                 payments.push({
-                    date:p.date,
-                    customer:d.customer,
-                    transactionId:d.transactionId,
-                    amount:Number(p.amount || 0),
-                    note:p.note || '-'
+                    date: p.date,
+                    customer: d.customer || 'Umum',
+                    transactionId: d.transactionId || '-',
+                    amount: Number(p.amount || 0),
+                    note: p.note || '-'
                 });
             }
         });
@@ -3133,6 +3349,22 @@ function printDebtReport(){
                 margin:7px 0;
             }
 
+            .customer{
+                border:1px solid #ccc;
+                padding:10px;
+                margin-bottom:18px;
+                page-break-inside:avoid;
+            }
+
+            .customer h3{
+                text-align:left;
+                margin-top:0;
+            }
+
+            .customer p{
+                margin:6px 0;
+            }
+
             table{
                 width:100%;
                 border-collapse:collapse;
@@ -3184,40 +3416,62 @@ function printDebtReport(){
                 <strong>${formatRupiah(totalPembayaran)}</strong>
             </div>
 
-            <div>Sisa Piutang Saat Ini:
+            <div>Sisa Piutang:
                 <strong>${formatRupiah(totalSisa)}</strong>
             </div>
         </div>
 
-        <h3>DAFTAR BON BULAN INI</h3>
+        <h3>REKAP BON PER PELANGGAN</h3>
 
-        <table>
-            <thead>
-                <tr>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>No. Transaksi</th>
-                    <th>Total</th>
-                    <th>Terbayar</th>
-                    <th>Sisa</th>
-                    <th>Status</th>
-                </tr>
-            </thead>
+        ${customers.map(c => `
+            <div class="customer">
 
-            <tbody>
-                ${debts.map(d => `
-                    <tr>
-                        <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
-                        <td>${escapeHTML(d.customer)}</td>
-                        <td>${escapeHTML(d.transactionId)}</td>
-                        <td>${formatRupiah(d.total)}</td>
-                        <td>${formatRupiah(d.paid)}</td>
-                        <td>${formatRupiah(d.remaining)}</td>
-                        <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
-                    </tr>
-                `).join('') || '<tr><td colspan="7">Tidak ada bon</td></tr>'}
-            </tbody>
-        </table>
+                <h3>${escapeHTML(c.customer)}</h3>
+
+                <p>Jumlah Transaksi:
+                    <strong>${c.transactions.length}</strong>
+                </p>
+
+                <p>Total Bon:
+                    <strong>${formatRupiah(c.total)}</strong>
+                </p>
+
+                <p>Sudah Dibayar:
+                    <strong>${formatRupiah(c.paid)}</strong>
+                </p>
+
+                <p>Sisa Bon:
+                    <strong>${formatRupiah(c.remaining)}</strong>
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>No. Transaksi</th>
+                            <th>Total</th>
+                            <th>Terbayar</th>
+                            <th>Sisa</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${c.transactions.map(d => `
+                            <tr>
+                                <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+                                <td>${escapeHTML(d.transactionId || '-')}</td>
+                                <td>${formatRupiah(d.total || 0)}</td>
+                                <td>${formatRupiah(d.paid || 0)}</td>
+                                <td>${formatRupiah(d.remaining || 0)}</td>
+                                <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+            </div>
+        `).join('') || '<p>Tidak ada bon pada bulan ini.</p>'}
 
         <h3>RINCIAN PEMBAYARAN BULAN INI</h3>
 
@@ -3278,7 +3532,7 @@ function printDebtReport(){
     );
     win.document.close();
 }
-
+                        
 
 
 /* PEMBARUAN NAVIGASI */
@@ -3289,7 +3543,6 @@ function showPage(id,btn){
     const ownerOnly = [
         'produk',
         'kategori',
-        'stok',
         'laporan',
         'pengaturan'
     ];
