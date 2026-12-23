@@ -1,0 +1,39 @@
+name: Build Windows EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'package.json'
+      - 'electron/**'
+      - 'app/src/main/assets/index.html'
+      - '.github/workflows/build-windows.yml'
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build Windows application
+        run: npm run dist
+
+      - name: Upload EXE files
+        uses: actions/upload-artifact@v4
+        with:
+          name: Toko-Bangunan-POS-Windows
+          path: release/*.exe
+          if-no-files-found: error
