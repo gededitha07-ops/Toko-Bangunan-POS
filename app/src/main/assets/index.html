@@ -1928,6 +1928,10 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
         <button onclick="connectBluetoothPrinter()">
             Hubungkan Printer
         </button>
+     <button onclick="testPrint()"
+    style="margin-top:10px">
+    Tes Cetak Printer
+</button>
     </div>
 
     <div class="card">
@@ -4311,7 +4315,58 @@ function showReceipt(transaction){
 function closeReceipt(){
     document.getElementById('receiptModal').style.display = 'none';
 }
+ 
 
+function testPrint(){
+
+    if(!window.AndroidPrinter){
+        alert('Fitur tes Bluetooth hanya tersedia di aplikasi Android.');
+        return;
+    }
+
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+    const width = paper === '80' ? 48 : 32;
+
+    const ESC = String.fromCharCode(27);
+    const GS = String.fromCharCode(29);
+
+    const line = '-'.repeat(width);
+
+    let output = '';
+
+    output += ESC + '@';
+    output += ESC + 'a' + String.fromCharCode(1);
+    output += ESC + 'E' + String.fromCharCode(1);
+    output += 'TES PRINTER\n';
+    output += ESC + 'E' + String.fromCharCode(0);
+
+    output += '\n';
+    output += ESC + 'a' + String.fromCharCode(0);
+    output += line + '\n';
+    output += 'TOKO BANGUNAN POS\n';
+    output += 'Printer ESC/POS\n';
+    output += 'Ukuran: ' + paper + ' mm\n';
+    output += line + '\n';
+
+    output += 'Tes cetak Bluetooth\n';
+    output += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n';
+    output += '0123456789\n';
+    output += line + '\n\n\n';
+
+    output += GS + 'V' + String.fromCharCode(0);
+
+    const result = AndroidPrinter.printRaw(output);
+
+    if(result === 'PRINT_SUCCESS'){
+        alert('Perintah tes cetak berhasil dikirim. Periksa hasil cetakan printer.');
+    } else if(result === 'PRINTER_NOT_CONNECTED'){
+        alert('Printer belum terhubung. Hubungkan printer terlebih dahulu.');
+    } else {
+        alert('Tes cetak gagal: ' + result);
+    }
+}
+
+ 
 function printReceipt(){
 
     // Jika berjalan di aplikasi Android
