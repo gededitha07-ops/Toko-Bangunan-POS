@@ -4845,11 +4845,11 @@ function printReceipt(){
         const settings = tbData.settings || {};
 
         let output = '';
-
-        output += ESC + '@';
-        output += ESC + 'a' + String.fromCharCode(1);
-        output += ESC + 'E' + String.fromCharCode(1);
-
+output += ESC + '@';
+output += ESC + '$' + String.fromCharCode(0) + String.fromCharCode(0);
+output += ESC + 'a' + String.fromCharCode(1);
+output += ESC + 'E' + String.fromCharCode(1);
+        
         output += center(settings.name || 'TOKO BANGUNAN') + '\n';
 
         output += ESC + 'E' + String.fromCharCode(0);
