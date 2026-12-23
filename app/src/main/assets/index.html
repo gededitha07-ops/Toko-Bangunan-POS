@@ -1990,6 +1990,107 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
     </div>
 </section>
 
+<section id="gaji" class="page" data-owner>
+    <div class="page-header">
+        <h2>Gaji & Slip Gaji</h2>
+        <p>Perhitungan dan pembayaran gaji karyawan.</p>
+    </div>
+
+    <div class="card">
+        <h3>Perhitungan Gaji</h3>
+
+        <div class="field">
+            <label>Pilih Karyawan</label>
+            <select id="salaryEmployee" onchange="calculateSalary()">
+                <option value="">Pilih Karyawan</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Periode Gaji</label>
+            <input type="month" id="salaryMonth" onchange="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Jumlah Hadir</label>
+            <input type="number" id="salaryPresent" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Izin</label>
+            <input type="number" id="salaryPermission" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Sakit</label>
+            <input type="number" id="salarySick" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Alpa</label>
+            <input type="number" id="salaryAbsent" readonly>
+        </div>
+
+        <div class="field">
+            <label>Bonus (Rp)</label>
+            <input type="number" id="salaryBonus" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Uang Lembur (Rp)</label>
+            <input type="number" id="salaryOvertime" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Potongan (Rp)</label>
+            <input type="number" id="salaryDeduction" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Gaji Pokok</label>
+            <h3 id="salaryBase">Rp0</h3>
+        </div>
+
+        <div class="field">
+            <label>Total Gaji Bersih</label>
+            <h2 id="salaryNet">Rp0</h2>
+        </div>
+
+        <button class="primary" onclick="saveSalaryPayment()">
+            Simpan Pembayaran Gaji
+        </button>
+
+        <button onclick="printSalarySlip()">
+            Cetak Slip Gaji
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Riwayat Pembayaran Gaji</h3>
+
+        <div class="field">
+            <label>Filter Bulan</label>
+            <input type="month" id="salaryHistoryMonth"
+                onchange="renderSalaryHistory()">
+        </div>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Karyawan</th>
+                        <th>Periode</th>
+                        <th>Total Gaji</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="salaryHistoryTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
  
 <section id="printer" class="page">
     <div class="page-header">
