@@ -1619,35 +1619,6 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
     </div>
 </div>
 
-<!-- REPRINT STRUK TRANSAKSI -->
-<div class="card">
-    <h3>Reprint Struk Penjualan</h3>
-
-    <div class="field">
-        <label>Cari Nomor Transaksi atau Pelanggan</label>
-        <input
-            id="stockReprintSearch"
-            placeholder="Masukkan nomor transaksi atau nama pelanggan..."
-            oninput="renderStockReprint()"
-        >
-    </div>
-
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>No. Transaksi</th>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>Total</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
-            <tbody id="stockReprintTable"></tbody>
-        </table>
-    </div>
-</div>
-
 <!-- PENYESUAIAN STOK KHUSUS OWNER -->
 <div class="card" data-owner>
     <h3>Penyesuaian Stok</h3>
@@ -1817,7 +1788,7 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 <th>Pelanggan</th>
 <th>Pembayaran</th>
 <th>Total</th>
-<th>Detail</th>
+<th>Aksi</th>
 </tr>
 </thead>
 <tbody id="transactionTable"></tbody>
@@ -2795,26 +2766,42 @@ function renderStockHistory(){
 /* ===== MODUL RIWAYAT TRANSAKSI ===== */
 
 function renderTransactions(){
- const table=document.getElementById('transactionTable');
- if(!table)return;
+    const table = document.getElementById('transactionTable');
+    if(!table) return;
 
- const keyword=(document.getElementById('transactionSearch')?.value||'').toLowerCase();
+    const keyword = (
+        document.getElementById('transactionSearch')?.value || ''
+    ).toLowerCase();
 
- const transactions=[...tbData.transactions].reverse().filter(t=>
-  String(t.id||'').toLowerCase().includes(keyword)||
-  String(t.customer||'').toLowerCase().includes(keyword)
- );
+    const transactions = [...tbData.transactions].reverse().filter(t =>
+        String(t.id || '').toLowerCase().includes(keyword) ||
+        String(t.customer || '').toLowerCase().includes(keyword)
+    );
 
- table.innerHTML=transactions.map(t=>`
- <tr>
- <td>${escapeHTML(t.id)}</td>
- <td>${new Date(t.date).toLocaleString('id-ID')}</td>
- <td>${escapeHTML(t.customer)}</td>
- <td>${escapeHTML(t.payment)}</td>
- <td>${formatRupiah(t.total)}</td>
- <td><button class="secondary" onclick="viewTransaction('${t.id}')">Detail</button></td>
- </tr>
- `).join('')||'<tr><td colspan="6">Belum ada transaksi</td></tr>';
+    table.innerHTML = transactions.map(t => `
+        <tr>
+            <td>${escapeHTML(t.id)}</td>
+            <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+            <td>${escapeHTML(t.customer)}</td>
+            <td>${escapeHTML(t.payment)}</td>
+            <td>${formatRupiah(t.total)}</td>
+            <td>
+                <button class="secondary"
+                    onclick="viewTransaction('${t.id}')">
+                    Detail
+                </button>
+
+                <button class="primary"
+                    onclick="reprintStockReceipt('${t.id}')">
+                    Cetak Ulang
+                </button>
+            </td>
+        </tr>
+    `).join('') || `
+        <tr>
+            <td colspan="6">Belum ada transaksi</td>
+        </tr>
+    `;
 }
 
 function viewTransaction(id){
