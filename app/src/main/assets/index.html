@@ -5044,6 +5044,114 @@ showPage = function(id, btn){
 document.getElementById('attendanceDate').value =
     new Date().toISOString().slice(0,10);
 
+/* ===== PERHITUNGAN GAJI KARYAWAN ===== */
+
+function renderSalaryPage(){
+    if(currentRole !== 'Owner') return;
+
+    const employees = tbData.employees || [];
+    const select = document.getElementById('salaryEmployee');
+
+    select.innerHTML =
+        '<option value="">Pilih Karyawan</option>' +
+        employees.map(e =>
+            `<option value="${e.id}">${escapeHTML(e.name)}</option>`
+        ).join('');
+
+    const now = new Date();
+    const month = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0');
+
+    document.getElementById('salaryMonth').value = month;
+    document.getElementById('salaryHistoryMonth').value = month;
+
+    calculateSalary();
+    renderSalaryHistory();
+}
+
+function calculateSalary(){
+    const employeeId =
+        document.getElementById('salaryEmployee').value;
+
+    const month =
+        document.getElementById('salaryMonth').value;
+
+    const employee =
+        (tbData.employees || []).find(e => e.id === employeeId);
+
+    const records = (tbData.attendance || []).filter(a =>
+        a.employeeId === employeeId &&
+        a.date.slice(0,7) === month
+    );
+
+    const count = status =>
+        records.filter(a => a.status === status).length;
+
+    const hadir = count('Hadir');
+    const izin = count('Izin');
+    const sakit = count('Sakit');
+    const alpa = count('Alpa');
+
+    document.getElementById('salaryPresent').value = hadir;
+    document.getElementById('salaryPermission').value = izin;
+    document.getElementById('salarySick').value = sakit;
+    document.getElementById('salaryAbsent').value = alpa;
+
+    const salary = employee ? Number(employee.salary) || 0 : 0;
+
+    const base = employee
+        ? (employee.salaryType === 'daily'
+            ? salary * hadir
+            : salary)
+        : 0;
+
+    const bonus = Math.max(0,
+        Number(document.getElementById('salaryBonus').value) || 0
+    );
+
+    const overtime = Math.max(0,
+        Number(document.getElementById('salaryOvertime').value) || 0
+    );
+
+    const deduction = Math.max(0,
+        Number(document.getElementById('salaryDeduction').value) || 0
+    );
+
+    const net = Math.max(0, base + bonus + overtime - deduction);
+
+    document.getElementById('salaryBase').textContent =
+        formatRupiah(base);
+
+    document.getElementById('salaryNet').textContent =
+        formatRupiah(net);
+
+    window.currentSalaryCalculation = {
+        employeeId,
+        month,
+        hadir,
+        izin,
+        sakit,
+        alpa,
+        base,
+        bonus,
+        overtime,
+        deduction,
+        net
+    };
+}
+
+/* Hubungkan halaman Gaji ke menu */
+const showPageBeforeSalary = showPage;
+
+showPage = function(id, btn){
+    showPageBeforeSalary(id, btn);
+
+    if(id === 'gaji' && currentRole === 'Owner'){
+        renderSalaryPage();
+    }
+};
+
+ 
 </script>
 <!-- PREVIEW STRUK -->
 <div id="receiptModal" style="
