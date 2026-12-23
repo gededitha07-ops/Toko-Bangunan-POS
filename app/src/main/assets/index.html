@@ -2055,6 +2055,27 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
             <label>Total Gaji Bersih</label>
             <h2 id="salaryNet">Rp0</h2>
         </div>
+     
+<div class="field">
+    <label>Sudah Dibayar Sebelumnya</label>
+    <h3 id="salaryPaid">Rp0</h3>
+</div>
+
+<div class="field">
+    <label>Sisa Gaji</label>
+    <h3 id="salaryRemaining">Rp0</h3>
+</div>
+
+<div class="field">
+    <label>Status Pembayaran</label>
+    <h3 id="salaryStatus">Belum Dibayar</h3>
+</div>
+
+<div class="field">
+    <label>Jumlah Pembayaran Sekarang (Rp)</label>
+    <input type="number" id="salaryPaymentAmount" min="1" value="0">
+</div>
+
 
         <button class="primary" onclick="saveSalaryPayment()">
             Simpan Pembayaran Gaji
