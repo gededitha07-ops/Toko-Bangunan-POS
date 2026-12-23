@@ -450,6 +450,7 @@ public String connectPrinter(String address) {
         e.getClass().getSimpleName() +
         " - " + e.getMessage();
 }
+}
     
         @JavascriptInterface
         public String printRaw(String data) {
