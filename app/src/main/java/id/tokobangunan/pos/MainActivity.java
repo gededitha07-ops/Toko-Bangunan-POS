@@ -435,20 +435,22 @@ public String connectPrinter(String address) {
 
         return "CONNECTION_TIMEOUT";
 
-    } catch (Exception e) {
+    
+} catch (Exception e) {
 
-        try {
-            if (candidate[0] != null) {
-                candidate[0].close();
-            }
-        } catch (Exception ignored) {}
+    try {
+        if (candidate[0] != null) {
+            candidate[0].close();
+        }
+    } catch (Exception ignored) {}
 
-        closePrinter();
+    closePrinter();
 
-        return "CONNECTION_FAILED";
-    }
+    return "CONNECTION_FAILED: " +
+        e.getClass().getSimpleName() +
+        " - " + e.getMessage();
 }
-
+    
         @JavascriptInterface
         public String printRaw(String data) {
 
