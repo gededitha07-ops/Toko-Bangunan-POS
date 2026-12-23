@@ -2753,6 +2753,10 @@ function getCartTotal(){
 function renderCart(){
     const table=document.getElementById('cartTable');
     if(!table)return;
+ if(!saleCart.length){
+    const discountInput = document.getElementById('saleDiscount');
+    if(discountInput) discountInput.value = '0';
+}
 
     table.innerHTML=saleCart.map(item=>`
         <tr>
