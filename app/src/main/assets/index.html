@@ -3083,8 +3083,9 @@ function renderTransactions(){
             <td>${escapeHTML(t.id)}</td>
             <td>${new Date(t.date).toLocaleString('id-ID')}</td>
             <td>${escapeHTML(t.customer)}</td>
-            <td>${escapeHTML(t.payment)}</td>
-            <td>${formatRupiah(t.total)}</td>
+           <td>${escapeHTML(t.payment)}</td>
+<td>${formatRupiah(t.discount || 0)}</td>
+<td>${formatRupiah(t.total)}</td>
             <td>
                 <button class="secondary"
                     onclick="viewTransaction('${t.id}')">
