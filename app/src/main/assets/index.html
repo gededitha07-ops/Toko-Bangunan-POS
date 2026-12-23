@@ -1634,7 +1634,14 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 
     <div class="field">
         <label>Pilih Barang</label>
-        <select id="stockProduct"></select>
+        <input
+    type="text"
+    id="stockProductSearch"
+    placeholder="Cari nama produk..."
+    oninput="filterStockProducts()"
+>
+
+<select id="stockProduct"></select>
     </div>
 
     <div class="field">
