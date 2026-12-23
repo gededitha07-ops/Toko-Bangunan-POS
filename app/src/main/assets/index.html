@@ -2741,7 +2741,9 @@ function getCartSubtotal(){
 
 function getCartDiscount(){
     const input = document.getElementById('saleDiscount');
-    const discount = Math.max(0, Number(input?.value) || 0);
+    const discount = Math.floor(
+        Math.max(0, Number(input?.value) || 0)
+    );
 
     return Math.min(discount, getCartSubtotal());
 }
