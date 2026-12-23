@@ -4849,21 +4849,20 @@ function printReceipt(){
 
         let output = '';
 output += ESC + '@';
-output += ESC + '$' + String.fromCharCode(0) + String.fromCharCode(0);
 output += ESC + 'a' + String.fromCharCode(1);
 output += ESC + 'E' + String.fromCharCode(1);
         
-        output += center(settings.name || 'TOKO BANGUNAN') + '\n';
+        output += clean(settings.name || 'TOKO BANGUNAN') + '\n';
 
         output += ESC + 'E' + String.fromCharCode(0);
 
         if(settings.address){
-            output += center(settings.address) + '\n';
-        }
+    output += clean(settings.address) + '\n';
+}
 
-        if(settings.phone){
-            output += center(settings.phone) + '\n';
-        }
+if(settings.phone){
+    output += clean(settings.phone) + '\n';
+}
 
         output += '\n';
 
