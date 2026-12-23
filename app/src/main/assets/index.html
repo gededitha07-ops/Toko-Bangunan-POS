@@ -1458,7 +1458,25 @@ td, th {
 </table>
 </div>
 
-<h3 style="text-align:right" id="cartTotal">Total: Rp 0</h3>
+<h3 style="text-align:right" id="cartSubtotal">
+    Subtotal: Rp 0
+</h3>
+
+<div class="field">
+    <label>Diskon (Rp)</label>
+    <input
+        type="number"
+        id="saleDiscount"
+        min="0"
+        value="0"
+        placeholder="Masukkan diskon"
+        oninput="renderCart()"
+    >
+</div>
+
+<h3 style="text-align:right" id="cartTotal">
+    Total: Rp 0
+</h3>
 
 <div class="field">
     <label>Nama Pelanggan</label>
