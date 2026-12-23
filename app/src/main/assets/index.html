@@ -4165,12 +4165,15 @@ function backupData(){
     app: 'Toko Bangunan POS',
     version: 1,
     backupDate: new Date().toISOString(),
-
-    lastTransactionNumber: (tbData.transactions || []).reduce((max, t) => {
-        const match = String(t.id || '').match(/^TRX-(\d+)$/);
+     
+lastTransactionNumber: Math.max(
+    Number(localStorage.getItem('tb_last_transaction_number') || 0),
+    (tbData.transactions || []).reduce((max, t) => {
+        const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
         return match ? Math.max(max, Number(match[1])) : max;
-    }, Number(localStorage.getItem('tb_last_transaction_number') || 0)),
-
+    }, 0)
+),
+    
     data: tbData
 };
 
