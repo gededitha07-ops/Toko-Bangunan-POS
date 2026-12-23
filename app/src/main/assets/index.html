@@ -2118,6 +2118,15 @@ let tbData = JSON.parse(localStorage.getItem(TB_STORAGE_KEY) || 'null') || {
  stockHistory: [],
  settings: {}
 };
+ // DATA KARYAWAN DAN PENGGAJIAN
+tbData.employees = Array.isArray(tbData.employees)
+    ? tbData.employees : [];
+
+tbData.attendance = Array.isArray(tbData.attendance)
+    ? tbData.attendance : [];
+
+tbData.salaryPayments = Array.isArray(tbData.salaryPayments)
+    ? tbData.salaryPayments : [];
 
 function saveTBData(){
  localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
