@@ -5497,7 +5497,7 @@ p.endDate === document.getElementById('salaryEndDate').value
 
         output += 'Nama      : ' + clean(payment.employeeName) + '\n';
         output += 'Jabatan   : ' + clean(payment.position || '-') + '\n';
-        output += 'Periode   : ' + clean(payment.month) + '\n';
+        output += 'Periode   : ' + clean(payment.startDate + ' s.d. ' + payment.endDate) + '\n';
         output += 'Tanggal   : ' + paidDate + '\n';
 
         output += line + '\n';
@@ -5578,7 +5578,7 @@ p.endDate === document.getElementById('salaryEndDate').value
 
             <p>Nama: ${escapeHTML(payment.employeeName)}</p>
             <p>Jabatan: ${escapeHTML(payment.position || '-')}</p>
-            <p>Periode: ${escapeHTML(payment.month)}</p>
+            <p>Periode: ${escapeHTML(payment.startDate + ' s.d. ' + payment.endDate)}</p>
             <p>Tanggal: ${paidDate}</p>
 
             <div class="line"></div>
