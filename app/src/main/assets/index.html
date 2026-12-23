@@ -2824,16 +2824,21 @@ function checkoutSale(){
   }
  }
 
- const transaction={
+ const subtotal = getCartSubtotal();
+const discount = getCartDiscount();
+
+const transaction={
   id:generateTransactionNumber(),
   date:new Date().toISOString(),
   customer:customer||'Umum',
   payment:payment,
   items:saleCart.map(item=>({...item})),
+  subtotal:subtotal,
+  discount:discount,
   total:total,
   paid:paid,
   change:payment==='Tunai'?paid-total:0
- };
+};
 
  // Kurangi stok berdasarkan ID produk.
  for(const item of saleCart){
