@@ -4984,6 +4984,15 @@ output += line() + '\n';
             #receiptModal > div * {
                 visibility: visible !important;
             }
+            #receiptStoreName,
+#receiptStoreAddress,
+#receiptStorePhone {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+}
 
             #receiptModal {
                 display: block !important;
@@ -4998,9 +5007,10 @@ output += line() + '\n';
                 width: ${paperWidth} !important;
                 max-width: ${paperWidth} !important;
                 margin: 0 !important;
-                padding: 3mm !important;
+                padding: 1mm !important;
                 border-radius: 0 !important;
                 box-sizing: border-box !important;
+overflow-wrap: anywhere !important;
             }
 
             #receiptModal button {
