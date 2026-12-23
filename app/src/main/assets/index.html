@@ -4274,7 +4274,7 @@ const restoredLastNumber = Number(
 );
 
 const historyLastNumber = (data.transactions || []).reduce((max, t) => {
-    const match = String(t.id || '').match(/^TRX-(\d+)$/);
+    const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
     return match ? Math.max(max, Number(match[1])) : max;
 }, 0);
 
