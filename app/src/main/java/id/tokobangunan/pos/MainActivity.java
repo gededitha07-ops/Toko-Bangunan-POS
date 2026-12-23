@@ -96,30 +96,35 @@ private String pendingBackupName;
     }
 
     private boolean hasBluetoothPermission() {
-        if (Build.VERSION.SDK_INT >= 31) {
-            return checkSelfPermission(
-                Manifest.permission.BLUETOOTH_CONNECT
-            ) == PackageManager.PERMISSION_GRANTED;
-        }
-        return true;
+    if (Build.VERSION.SDK_INT >= 31) {
+        return checkSelfPermission(
+            Manifest.permission.BLUETOOTH_CONNECT
+        ) == PackageManager.PERMISSION_GRANTED
+        &&
+        checkSelfPermission(
+            Manifest.permission.BLUETOOTH_SCAN
+        ) == PackageManager.PERMISSION_GRANTED;
+    }
+    return true;
+}
+
+private boolean requestBluetoothPermission() {
+    if (Build.VERSION.SDK_INT >= 31 &&
+        !hasBluetoothPermission()) {
+
+        runOnUiThread(() -> requestPermissions(
+            new String[]{
+                Manifest.permission.BLUETOOTH_CONNECT,
+                Manifest.permission.BLUETOOTH_SCAN
+            },
+            REQUEST_BT
+        ));
+
+        return false;
     }
 
-    private boolean requestBluetoothPermission() {
-        if (Build.VERSION.SDK_INT >= 31 &&
-            !hasBluetoothPermission()) {
-
-            runOnUiThread(() -> requestPermissions(
-                new String[]{
-                    Manifest.permission.BLUETOOTH_CONNECT
-                },
-                REQUEST_BT
-            ));
-
-            return false;
-        }
-
-        return true;
-    }
+    return true;
+}
     
 @Override
 public void onRequestPermissionsResult(
