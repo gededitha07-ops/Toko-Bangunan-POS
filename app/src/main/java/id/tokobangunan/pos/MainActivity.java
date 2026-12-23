@@ -138,10 +138,14 @@ public void onRequestPermissionsResult(
         grantResults
     );
 
-    if(requestCode == REQUEST_BT){
+    if (requestCode == REQUEST_BT) {
 
-        if(grantResults.length > 0 &&
-           grantResults[0] == PackageManager.PERMISSION_GRANTED){
+        boolean allGranted =
+            grantResults.length >= 2 &&
+            grantResults[0] == PackageManager.PERMISSION_GRANTED &&
+            grantResults[1] == PackageManager.PERMISSION_GRANTED;
+
+        if (allGranted) {
 
             webView.evaluateJavascript(
                 "reconnectBluetoothPrinter();",
@@ -149,8 +153,9 @@ public void onRequestPermissionsResult(
             );
 
         } else {
+
             webView.evaluateJavascript(
-                "alert('Izin Bluetooth diperlukan untuk menghubungkan printer.');",
+                "alert('Izin Bluetooth Connect dan Scan harus diizinkan untuk menghubungkan printer.');",
                 null
             );
         }
