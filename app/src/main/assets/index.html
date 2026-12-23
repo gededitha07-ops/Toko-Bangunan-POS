@@ -3307,6 +3307,9 @@ checkoutSale=function(){
   tbData.customers.push(customer);
  }
 
+ const subtotal = getCartSubtotal();
+ const discount = getCartDiscount();
+
  const transaction={
   id:generateTransactionNumber(),
   date:new Date().toISOString(),
@@ -3314,7 +3317,9 @@ checkoutSale=function(){
   customerId:customer?.id||null,
   payment,
   items:saleCart.map(item=>({...item})),
-  total,
+  subtotal:subtotal,
+  discount:discount,
+  total:total,
   paid,
   change:payment==='Bon'?0:paid-total
  };
