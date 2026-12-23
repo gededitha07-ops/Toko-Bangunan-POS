@@ -2701,40 +2701,6 @@ function renderStockList(){
         </tr>
     `;
 }
- function renderStockReprint(){
-    const table = document.getElementById('stockReprintTable');
-    if(!table) return;
-
-    const keyword = (
-        document.getElementById('stockReprintSearch')?.value || ''
-    ).trim().toLowerCase();
-
-    const transactions = [...(tbData.transactions || [])]
-        .reverse()
-        .filter(t =>
-            String(t.id || '').toLowerCase().includes(keyword) ||
-            String(t.customer || '').toLowerCase().includes(keyword)
-        );
-
-    table.innerHTML = transactions.map(t => `
-        <tr>
-            <td>${escapeHTML(t.id || '-')}</td>
-            <td>${new Date(t.date).toLocaleDateString('id-ID')}</td>
-            <td>${escapeHTML(t.customer || 'Umum')}</td>
-            <td>${formatRupiah(t.total || 0)}</td>
-            <td>
-                <button class="primary"
-                    onclick="reprintStockReceipt('${t.id}')">
-                    Lihat / Cetak Ulang
-                </button>
-            </td>
-        </tr>
-    `).join('') || `
-        <tr>
-            <td colspan="5">Transaksi tidak ditemukan.</td>
-        </tr>
-    `;
-}
 
 function reprintStockReceipt(id){
     const transaction = (tbData.transactions || [])
@@ -2855,7 +2821,6 @@ function showPage(id,btn){
     renderStockProducts();
     renderStockHistory();
     renderStockList();
-    renderStockReprint();
  }
 
  if(id==='transaksi')renderTransactions();
