@@ -20,20 +20,20 @@ function createWindow() {
     win.loadFile(
         path.join(__dirname, '../app/src/main/assets/index.html')
     );
-win.webContents.setWindowOpenHandler(() => {
-    return {
-        action: 'allow',
-        overrideBrowserWindowOptions: {
-            autoHideMenuBar: true,
-            webPreferences: {
-                contextIsolation: true,
-                nodeIntegration: false,
-                sandbox: true
+
+    win.webContents.setWindowOpenHandler(() => {
+        return {
+            action: 'allow',
+            overrideBrowserWindowOptions: {
+                autoHideMenuBar: true,
+                webPreferences: {
+                    contextIsolation: true,
+                    nodeIntegration: false,
+                    sandbox: true
+                }
             }
-        }
-    };
-});
-    
+        };
+    });
 }
 
 app.whenReady().then(() => {
