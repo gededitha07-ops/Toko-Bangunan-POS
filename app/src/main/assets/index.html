@@ -2125,10 +2125,16 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
         <h3>Riwayat Pembayaran Gaji</h3>
 
         <div class="field">
-            <label>Filter Bulan</label>
-            <input type="month" id="salaryHistoryMonth"
-                onchange="renderSalaryHistory()">
-        </div>
+    <label>Riwayat Gaji - Dari Tanggal</label>
+    <input type="date" id="salaryHistoryStartDate"
+        onchange="renderSalaryHistory()">
+</div>
+
+<div class="field">
+    <label>Riwayat Gaji - Sampai Tanggal</label>
+    <input type="date" id="salaryHistoryEndDate"
+        onchange="renderSalaryHistory()">
+</div>
 
         <div style="overflow-x:auto">
             <table>
@@ -5217,14 +5223,21 @@ function renderSalaryPage(){
 
 function calculateSalary(){
     const employeeId = document.getElementById('salaryEmployee').value;
-    const month = document.getElementById('salaryMonth').value;
+    const startDate = document.getElementById('salaryStartDate').value;
+    const endDate = document.getElementById('salaryEndDate').value;
 
     const employee = (tbData.employees || [])
         .find(e => e.id === employeeId);
 
+    if(startDate && endDate && startDate > endDate){
+        alert('Tanggal awal tidak boleh melebihi tanggal akhir.');
+        return;
+    }
+
     const records = (tbData.attendance || []).filter(a =>
         a.employeeId === employeeId &&
-        a.date.slice(0,7) === month
+        (!startDate || a.date >= startDate) &&
+        (!endDate || a.date <= endDate)
     );
 
     const count = status =>
@@ -5261,7 +5274,9 @@ function calculateSalary(){
     const net = Math.max(0, base + bonus + overtime - deduction);
 
     const payments = (tbData.salaryPayments || []).filter(p =>
-        p.employeeId === employeeId && p.month === month
+        p.employeeId === employeeId &&
+        p.startDate === startDate &&
+        p.endDate === endDate
     );
 
     const paid = payments.reduce((sum, p) =>
@@ -5291,7 +5306,10 @@ function calculateSalary(){
     document.getElementById('salaryStatus').textContent = status;
 
     window.currentSalaryCalculation = {
-        employeeId, month, employeeName: employee?.name || '',
+        employeeId,
+        startDate,
+        endDate,
+        employeeName: employee?.name || '',
         position: employee?.position || '',
         salaryType: employee?.salaryType || '',
         hadir, izin, sakit, alpa,
@@ -5299,7 +5317,6 @@ function calculateSalary(){
         net, paid, remaining, status
     };
 }
-
 
 /* Hubungkan halaman Gaji ke menu */
 const showPageBeforeSalary = showPage;
@@ -5338,7 +5355,8 @@ function saveSalaryPayment(){
         id: 'SAL-' + Date.now() + '-' + Math.floor(Math.random()*1000),
         employeeId: calc.employeeId,
         employeeName: calc.employeeName,
-        month: calc.month,
+        startDate: calc.startDate,
+endDate: calc.endDate,
         paymentDate: new Date().toISOString(),
         salaryType: calc.salaryType,
         hadir: calc.hadir,
@@ -5370,12 +5388,22 @@ function saveSalaryPayment(){
 }
 
 
-
 function renderSalaryHistory(){
-    const month = document.getElementById('salaryHistoryMonth').value;
+    const startDate = document.getElementById('salaryHistoryStartDate').value;
+    const endDate = document.getElementById('salaryHistoryEndDate').value;
+
+    if(startDate && endDate && startDate > endDate){
+        alert('Tanggal awal tidak boleh melebihi tanggal akhir.');
+        return;
+    }
 
     const records = (tbData.salaryPayments || [])
-        .filter(p => !month || p.month === month)
+        .filter(p => {
+            const paymentDate = p.paymentDate.slice(0,10);
+
+            return (!startDate || paymentDate >= startDate) &&
+                   (!endDate || paymentDate <= endDate);
+        })
         .sort((a,b) =>
             b.paymentDate.localeCompare(a.paymentDate)
         );
@@ -5385,7 +5413,13 @@ function renderSalaryHistory(){
             <tr>
                 <td>${escapeHTML(p.paymentDate.slice(0,10))}</td>
                 <td>${escapeHTML(p.employeeName)}</td>
-                <td>${escapeHTML(p.month)}</td>
+                <td>
+                    ${escapeHTML(
+                        p.startDate && p.endDate
+                        ? p.startDate + ' s.d. ' + p.endDate
+                        : p.month || '-'
+                    )}
+                </td>
                 <td>${formatRupiah(p.paymentAmount)}</td>
                 <td>
                     ${escapeHTML(p.status)}
@@ -5399,6 +5433,7 @@ function renderSalaryHistory(){
         '<tr><td colspan="5">Belum ada pembayaran gaji</td></tr>';
 }
 
+
 /* ===== CETAK SLIP GAJI ===== */
 
 function printSalarySlip(paymentId){
@@ -5411,7 +5446,8 @@ function printSalarySlip(paymentId){
         ? payments.find(p => p.id === paymentId)
         : payments.filter(p =>
             p.employeeId === document.getElementById('salaryEmployee').value &&
-            p.month === document.getElementById('salaryMonth').value
+p.startDate === document.getElementById('salaryStartDate').value &&
+p.endDate === document.getElementById('salaryEndDate').value
         ).sort((a,b) =>
             b.paymentDate.localeCompare(a.paymentDate)
         )[0];
