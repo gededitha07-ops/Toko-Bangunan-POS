@@ -4019,25 +4019,31 @@ function renderReport(){
 
     document.getElementById('reportCount').textContent =
         filtered.length;
+ 
+document.getElementById('reportTable').innerHTML =
+    filtered.map(t => {
 
-    document.getElementById('reportTable').innerHTML =
-        filtered.map(t => {
+        const modal = getTransactionCost(t);
+        const subtotal = Number(t.subtotal ?? t.total);
+        const diskon = Number(t.discount || 0);
+        const omzet = Number(t.total || 0);
+        const laba = omzet - modal;
 
-            const modal = getTransactionCost(t);
-            const laba = Number(t.total || 0) - modal;
+        return `
+        <tr>
+            <td>${escapeHTML(t.id)}</td>
+            <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+            <td>${escapeHTML(t.customer || 'Umum')}</td>
+            <td>${formatRupiah(subtotal)}</td>
+            <td>${formatRupiah(diskon)}</td>
+            <td>${formatRupiah(omzet)}</td>
+            <td>${formatRupiah(modal)}</td>
+            <td>${formatRupiah(laba)}</td>
+        </tr>`;
 
-            return `
-            <tr>
-                <td>${escapeHTML(t.id)}</td>
-                <td>${new Date(t.date).toLocaleString('id-ID')}</td>
-                <td>${escapeHTML(t.customer || 'Umum')}</td>
-                <td>${formatRupiah(t.total)}</td>
-                <td>${formatRupiah(modal)}</td>
-                <td>${formatRupiah(laba)}</td>
-            </tr>`;
-
-                }).join('') ||
-        '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+    }).join('') ||
+    '<tr><td colspan="8">Tidak ada transaksi pada periode ini</td></tr>';
+    
 
     // DAFTAR PELANGGAN YANG MASIH MEMILIKI BON
     const debtTable = document.getElementById('outstandingDebtReport');
