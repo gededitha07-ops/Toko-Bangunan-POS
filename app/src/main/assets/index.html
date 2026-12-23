@@ -2035,9 +2035,16 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
         </div>
 
         <div class="field">
-            <label>Periode Gaji</label>
-            <input type="month" id="salaryMonth" onchange="calculateSalary()">
-        </div>
+    <label>Periode Gaji - Dari Tanggal</label>
+    <input type="date" id="salaryStartDate"
+        onchange="calculateSalary()">
+</div>
+
+<div class="field">
+    <label>Periode Gaji - Sampai Tanggal</label>
+    <input type="date" id="salaryEndDate"
+        onchange="calculateSalary()">
+</div>
 
         <div class="field">
             <label>Jumlah Hadir</label>
