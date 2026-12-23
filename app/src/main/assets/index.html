@@ -4269,19 +4269,26 @@ function applyBackupData(json){
     }
 
     // Pulihkan nomor transaksi terakhir tanpa menurunkan nomor yang sudah ada
-const restoredLastNumber = Number(
-    backup.lastTransactionNumber || 0
-);
+const restoredRaw = Number(backup.lastTransactionNumber || 0);
+const restoredLastNumber =
+    Number.isSafeInteger(restoredRaw) &&
+    restoredRaw >= 0 &&
+    restoredRaw <= 999999999
+        ? restoredRaw : 0;
 
 const historyLastNumber = (data.transactions || []).reduce((max, t) => {
     const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
     return match ? Math.max(max, Number(match[1])) : max;
 }, 0);
 
-const existingLastNumber = Number(
+const existingRaw = Number(
     localStorage.getItem('tb_last_transaction_number') || 0
 );
-
+const existingLastNumber =
+    Number.isSafeInteger(existingRaw) &&
+    existingRaw >= 0 &&
+    existingRaw <= 999999999
+        ? existingRaw : 0;
 localStorage.setItem(
     'tb_last_transaction_number',
     String(Math.max(
