@@ -5004,14 +5004,18 @@ output += line() + '\n';
             }
 
             #receiptModal > div {
-                width: ${paperWidth} !important;
-                max-width: ${paperWidth} !important;
-                margin: 0 !important;
-                padding: 1mm 3mm 1mm 0mm !important;
-                border-radius: 0 !important;
-                box-sizing: border-box !important;
-overflow-wrap: anywhere !important;
-            }
+    width: ${paperWidth} !important;
+    max-width: ${paperWidth} !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 0 2mm !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    transform: none !important;
+    position: relative !important;
+    left: auto !important;
+}
 
             #receiptModal button {
                 display: none !important;
