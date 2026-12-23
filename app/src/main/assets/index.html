@@ -2126,6 +2126,18 @@ function saveTBData(){
  localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
 }
 
+ function generateTransactionNumber(){
+    const numbers = (tbData.transactions || [])
+        .map(t => {
+            const match = String(t.id || '').match(/^TRX-(\d+)$/);
+            return match ? Number(match[1]) : 0;
+        });
+
+    const nextNumber = Math.max(0, ...numbers) + 1;
+
+    return 'TRX-' + String(nextNumber).padStart(4, '0');
+ }
+ 
 function formatRupiah(value){
  return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
 }
@@ -2495,7 +2507,7 @@ function checkoutSale(){
  }
 
  const transaction={
-  id:'TRX-'+Date.now(),
+  id:generateTransactionNumber(),
   date:new Date().toISOString(),
   customer:customer||'Umum',
   payment:payment,
@@ -2947,7 +2959,7 @@ checkoutSale=function(){
  }
 
  const transaction={
-  id:'TRX-'+Date.now(),
+  id:generateTransactionNumber(),
   date:new Date().toISOString(),
   customer:customerName||'Umum',
   customerId:customer?.id||null,
