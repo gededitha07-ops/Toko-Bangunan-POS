@@ -4863,12 +4863,29 @@ function printReceipt(){
 
         output += line() + '\n';
 
-        output += ESC + 'E' + String.fromCharCode(1);
+const subtotal = Number(
+    transaction.subtotal ?? transaction.total
+);
+const discount = Number(transaction.discount || 0);
 
-        output += row(
-            'TOTAL',
-            rupiah(transaction.total)
-        ) + '\n';
+output += row(
+    'Subtotal',
+    rupiah(subtotal)
+) + '\n';
+
+if(discount > 0){
+    output += row(
+        'Diskon',
+        '-'+rupiah(discount)
+    ) + '\n';
+}
+
+output += ESC + 'E' + String.fromCharCode(1);
+
+output += row(
+    'TOTAL',
+    rupiah(transaction.total)
+) + '\n';
 
         output += ESC + 'E' + String.fromCharCode(0);
 
