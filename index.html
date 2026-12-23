@@ -1369,7 +1369,7 @@ td, th {
 <span class="menu-icon">▤</span> Kategori
 </button>
 
-<button data-page="stok" data-owner onclick="showPage('stok',this)">
+<button data-page="stok" onclick="showPage('stok',this)">
 <span class="menu-icon">▥</span> Stok
 </button>
 
@@ -1387,6 +1387,15 @@ td, th {
 
 <button data-page="laporan" data-owner onclick="showPage('laporan',this)">
 <span class="menu-icon">▥</span> Laporan
+</button>
+ <button data-page="karyawan" data-owner
+    onclick="showPage('karyawan',this)">
+    <span class="menu-icon">♙</span> Karyawan & Absensi
+</button>
+
+<button data-page="gaji" data-owner
+    onclick="showPage('gaji',this)">
+    <span class="menu-icon">▤</span> Gaji & Slip Gaji
 </button>
 
 <button data-page="printer" onclick="showPage('printer',this)">
@@ -1449,16 +1458,36 @@ td, th {
 </table>
 </div>
 
-<h3 style="text-align:right" id="cartTotal">Total: Rp 0</h3>
+<h3 style="text-align:right" id="cartSubtotal">
+    Subtotal: Rp 0
+</h3>
 
 <div class="field">
-<label>Nama Pelanggan (Opsional)</label>
-<input id="saleCustomer" placeholder="Nama pelanggan">
+    <label>Diskon (Rp)</label>
+    <input
+        type="number"
+        id="saleDiscount"
+        min="0"
+        value="0"
+        placeholder="Masukkan diskon"
+        oninput="renderCart()"
+    >
+</div>
+
+<h3 style="text-align:right" id="cartTotal">
+    Total: Rp 0
+</h3>
+
+<div class="field">
+    <label>Nama Pelanggan</label>
+    <select id="saleCustomer">
+        <option value="">Umum (tanpa pelanggan)</option>
+    </select>
 </div>
 
 <div class="field">
 <label>Metode Pembayaran</label>
-<select id="salePayment">
+<select id="salePayment" onchange="updateSaleChange()">
 <option value="Tunai">Tunai</option>
 <option value="Transfer">Transfer Bank</option>
 <option value="QRIS">QRIS</option>
@@ -1468,7 +1497,17 @@ td, th {
 
 <div class="field">
 <label>Jumlah Dibayar (Rp)</label>
-<input id="salePaid" type="number" min="0" placeholder="Masukkan jumlah pembayaran">
+<input id="salePaid" type="number" min="0"
+placeholder="Masukkan jumlah pembayaran"
+oninput="updateSaleChange()">
+</div>
+
+<div id="saleChangeBox" class="field"
+style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
+    <strong style="color:#168044">
+        Kembalian:
+        <span id="saleChange">Rp 0</span>
+    </strong>
 </div>
 
 <div class="actions">
@@ -1576,50 +1615,98 @@ td, th {
 </div>
 </section>
 
+
 <section class="page" id="stok">
 <h2>Manajemen Stok</h2>
 
+<!-- PENCARIAN DATA STOK -->
 <div class="card">
-<h3>Penyesuaian Stok</h3>
+    <h3>Cari Stok Barang</h3>
+    <div class="field">
+        <label>Cari Nama atau Kode Barang</label>
+        <input
+            id="stockSearch"
+            placeholder="Ketik nama atau kode barang..."
+            oninput="renderStockList()"
+        >
+    </div>
 
-<div class="field">
-<label>Pilih Barang</label>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Kode</th>
+                    <th>Nama Barang</th>
+                    <th>Stok</th>
+                    <th>Satuan</th>
+                </tr>
+            </thead>
+            <tbody id="stockListTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- PENYESUAIAN STOK KHUSUS OWNER -->
+<div class="card" data-owner>
+    <h3>Penyesuaian Stok</h3>
+
+    <div class="field">
+        <label>Pilih Barang</label>
+        <input
+    type="text"
+    id="stockProductSearch"
+    placeholder="Cari nama produk..."
+    oninput="filterStockProducts()"
+>
+
 <select id="stockProduct"></select>
+    </div>
+
+    <div class="field">
+        <label>Jenis Perubahan</label>
+        <select id="stockType">
+            <option value="Masuk">Stok Masuk</option>
+            <option value="Keluar">Stok Keluar</option>
+        </select>
+    </div>
+
+    <div class="field">
+        <label>Jumlah</label>
+        <input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
+    </div>
+
+    <div class="field">
+        <label>Keterangan</label>
+        <input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
+    </div>
+
+    <button class="primary" onclick="saveStock()">
+        Simpan Perubahan Stok
+    </button>
 </div>
 
-<div class="field">
-<label>Jenis Perubahan</label>
-<select id="stockType">
-<option value="Masuk">Stok Masuk</option>
-<option value="Keluar">Stok Keluar</option>
-</select>
+<!-- RIWAYAT STOK KHUSUS OWNER -->
+<div class="card" data-owner>
+    <h3>Riwayat Perubahan Stok</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Barang</th>
+                    <th>Jenis</th>
+                    <th>Jumlah</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+            <tbody id="stockHistoryTable"></tbody>
+        </table>
+    </div>
 </div>
 
-<div class="field">
-<label>Jumlah</label>
-<input id="stockQty" type="number" min="1" placeholder="Masukkan jumlah">
-</div>
-
-<div class="field">
-<label>Keterangan</label>
-<input id="stockNote" placeholder="Contoh: Pembelian barang dari supplier">
-</div>
-
-<button class="primary" onclick="saveStock()">Simpan Perubahan Stok</button>
-</div>
-
-<div class="card">
-<h3>Riwayat Perubahan Stok</h3>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Tanggal</th><th>Barang</th><th>Jenis</th><th>Jumlah</th><th>Keterangan</th></tr>
-</thead>
-<tbody id="stockHistoryTable"></tbody>
-</table>
-</div>
-</div>
 </section>
+
 
 <section class="page" id="pelanggan">
 <h2>Data Pelanggan</h2>
@@ -1673,6 +1760,27 @@ td, th {
 </div>
 
 <div class="card">
+    <h3>Laporan Bon Bulanan</h3>
+
+    <div class="field">
+        <label>Pilih Bulan Laporan</label>
+        <input type="month" id="debtReportMonth">
+    </div>
+
+    <button class="primary" onclick="renderDebtReport()">
+        Tampilkan Laporan
+    </button>
+
+    <button class="secondary" onclick="printDebtReport()">
+        Cetak Laporan Bon
+    </button>
+
+    <div id="debtReportResult" style="margin-top:20px">
+        Pilih bulan untuk menampilkan laporan.
+    </div>
+</div>
+
+<div class="card">
 <h3>Daftar Piutang</h3>
 <div class="table-wrap">
 <table>
@@ -1713,8 +1821,9 @@ td, th {
 <th>Tanggal</th>
 <th>Pelanggan</th>
 <th>Pembayaran</th>
+<th>Diskon</th>
 <th>Total</th>
-<th>Detail</th>
+<th>Aksi</th>
 </tr>
 </thead>
 <tbody id="transactionTable"></tbody>
@@ -1760,12 +1869,14 @@ td, th {
 <table>
 <thead>
 <tr>
-<th>No. Transaksi</th>
-<th>Tanggal</th>
-<th>Pelanggan</th>
-<th>Omzet</th>
-<th>Modal</th>
-<th>Laba</th>
+    <th>No. Transaksi</th>
+    <th>Tanggal</th>
+    <th>Pelanggan</th>
+    <th>Subtotal</th>
+    <th>Diskon</th>
+    <th>Omzet Bersih</th>
+    <th>Modal</th>
+    <th>Laba</th>
 </tr>
 </thead>
 <tbody id="reportTable"></tbody>
@@ -1775,8 +1886,274 @@ td, th {
 <button class="primary" onclick="printReport()">Cetak Laporan</button>
 </div>
 </div>
+
+ <div class="card">
+    <h3>Pelanggan Masih Memiliki Bon</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Pelanggan</th>
+                    <th>Jumlah Bon</th>
+                    <th>Total Sisa Bon</th>
+                </tr>
+            </thead>
+            <tbody id="outstandingDebtReport"></tbody>
+        </table>
+    </div>
+</div>
+ 
+</section>
+ 
+<section id="karyawan" class="page" data-owner>
+    <h2>Karyawan & Absensi</h2>
+
+    <div class="card">
+        <h3>Tambah / Edit Karyawan</h3>
+
+        <input type="hidden" id="employeeId">
+
+        <div class="field">
+            <label>Nama Karyawan</label>
+            <input id="employeeName" placeholder="Nama lengkap">
+        </div>
+
+        <div class="field">
+            <label>Jabatan</label>
+            <input id="employeePosition" placeholder="Contoh: Kasir">
+        </div>
+
+        <div class="field">
+            <label>Nomor Telepon</label>
+            <input id="employeePhone" placeholder="Nomor telepon">
+        </div>
+
+        <div class="field">
+            <label>Metode Gaji</label>
+            <select id="employeeSalaryType">
+                <option value="monthly">Bulanan Tetap</option>
+                <option value="daily">Harian</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Nominal Gaji (Rp)</label>
+            <input type="number" id="employeeSalary"
+                min="0" placeholder="Masukkan nominal gaji">
+        </div>
+
+        <button class="primary" onclick="saveEmployee()">
+            Simpan Karyawan
+        </button>
+        <button onclick="resetEmployeeForm()">Batal</button>
+    </div>
+
+    <div class="card">
+        <h3>Daftar Karyawan</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Jabatan</th>
+                        <th>Metode Gaji</th>
+                        <th>Nominal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Catat Absensi</h3>
+
+        <div class="field">
+            <label>Karyawan</label>
+            <select id="attendanceEmployee"></select>
+        </div>
+
+        <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="attendanceDate">
+        </div>
+
+        <div class="field">
+            <label>Status Kehadiran</label>
+            <select id="attendanceStatus">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Alpa">Alpa</option>
+            </select>
+        </div>
+
+        <button class="primary" onclick="saveAttendance()">
+            Simpan Absensi
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Riwayat Absensi</h3>
+        <div class="field">
+            <label>Filter Bulan</label>
+            <input type="month" id="attendanceMonth"
+                onchange="renderAttendance()">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nama</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+    </div>
 </section>
 
+<section id="gaji" class="page" data-owner>
+    <div class="page-header">
+        <h2>Gaji & Slip Gaji</h2>
+        <p>Perhitungan dan pembayaran gaji karyawan.</p>
+    </div>
+
+    <div class="card">
+        <h3>Perhitungan Gaji</h3>
+
+        <div class="field">
+            <label>Pilih Karyawan</label>
+            <select id="salaryEmployee" onchange="calculateSalary()">
+                <option value="">Pilih Karyawan</option>
+            </select>
+        </div>
+
+        <div class="field">
+    <label>Periode Gaji - Dari Tanggal</label>
+    <input type="date" id="salaryStartDate"
+        onchange="calculateSalary()">
+</div>
+
+<div class="field">
+    <label>Periode Gaji - Sampai Tanggal</label>
+    <input type="date" id="salaryEndDate"
+        onchange="calculateSalary()">
+</div>
+
+        <div class="field">
+            <label>Jumlah Hadir</label>
+            <input type="number" id="salaryPresent" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Izin</label>
+            <input type="number" id="salaryPermission" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Sakit</label>
+            <input type="number" id="salarySick" readonly>
+        </div>
+
+        <div class="field">
+            <label>Jumlah Alpa</label>
+            <input type="number" id="salaryAbsent" readonly>
+        </div>
+
+        <div class="field">
+            <label>Bonus (Rp)</label>
+            <input type="number" id="salaryBonus" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Uang Lembur (Rp)</label>
+            <input type="number" id="salaryOvertime" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Potongan (Rp)</label>
+            <input type="number" id="salaryDeduction" value="0" oninput="calculateSalary()">
+        </div>
+
+        <div class="field">
+            <label>Gaji Pokok</label>
+            <h3 id="salaryBase">Rp0</h3>
+        </div>
+
+        <div class="field">
+            <label>Total Gaji Bersih</label>
+            <h2 id="salaryNet">Rp0</h2>
+        </div>
+     
+<div class="field">
+    <label>Sudah Dibayar Sebelumnya</label>
+    <h3 id="salaryPaid">Rp0</h3>
+</div>
+
+<div class="field">
+    <label>Sisa Gaji</label>
+    <h3 id="salaryRemaining">Rp0</h3>
+</div>
+
+<div class="field">
+    <label>Status Pembayaran</label>
+    <h3 id="salaryStatus">Belum Dibayar</h3>
+</div>
+
+<div class="field">
+    <label>Jumlah Pembayaran Sekarang (Rp)</label>
+    <input type="number" id="salaryPaymentAmount" min="1" value="0">
+</div>
+
+
+        <button class="primary" onclick="saveSalaryPayment()">
+            Simpan Pembayaran Gaji
+        </button>
+
+        <button onclick="printSalarySlip()">
+            Cetak Slip Gaji
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Riwayat Pembayaran Gaji</h3>
+
+        <div class="field">
+    <label>Riwayat Gaji - Dari Tanggal</label>
+    <input type="date" id="salaryHistoryStartDate"
+        onchange="renderSalaryHistory()">
+</div>
+
+<div class="field">
+    <label>Riwayat Gaji - Sampai Tanggal</label>
+    <input type="date" id="salaryHistoryEndDate"
+        onchange="renderSalaryHistory()">
+</div>
+
+        <div style="overflow-x:auto">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Karyawan</th>
+                        <th>Periode</th>
+                        <th>Total Gaji</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="salaryHistoryTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+ 
 <section id="printer" class="page">
     <div class="page-header">
         <h2>Pengaturan Printer</h2>
@@ -1807,6 +2184,10 @@ td, th {
         <button onclick="connectBluetoothPrinter()">
             Hubungkan Printer
         </button>
+     <button onclick="testPrint()"
+    style="margin-top:10px">
+    Tes Cetak Printer
+</button>
     </div>
 
     <div class="card">
@@ -1965,6 +2346,10 @@ function login(){
  applyRoleAccess();
  showPage('dashboard');
  refreshDashboard();
+ // COBA HUBUNGKAN KEMBALI PRINTER BLUETOOTH
+setTimeout(() => {
+    reconnectBluetoothPrinter();
+}, 1000);
 }
 
 function logout(){
@@ -2018,11 +2403,59 @@ let tbData = JSON.parse(localStorage.getItem(TB_STORAGE_KEY) || 'null') || {
  stockHistory: [],
  settings: {}
 };
+ // DATA KARYAWAN DAN PENGGAJIAN
+tbData.employees = Array.isArray(tbData.employees)
+    ? tbData.employees : [];
+
+tbData.attendance = Array.isArray(tbData.attendance)
+    ? tbData.attendance : [];
+
+tbData.salaryPayments = Array.isArray(tbData.salaryPayments)
+    ? tbData.salaryPayments : [];
 
 function saveTBData(){
  localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
 }
 
+ 
+function generateTransactionNumber(){
+
+    const counterKey = 'tb_last_transaction_number';
+
+    let lastNumber = Number(
+        localStorage.getItem(counterKey) || 0
+    );
+
+    // Abaikan nomor transaksi lama yang berasal dari Date.now()
+    // Nomor berurutan maksimal 9 digit.
+    if(!Number.isSafeInteger(lastNumber) || lastNumber > 999999999){
+        lastNumber = 0;
+    }
+
+    // Cari nomor berurutan terbesar di riwayat transaksi.
+    (tbData.transactions || []).forEach(t => {
+        const match = String(t.id || '').match(/^TRX-(\d+)$/);
+
+        if(match && match[1].length <= 9){
+            lastNumber = Math.max(
+                lastNumber,
+                Number(match[1])
+            );
+        }
+    });
+
+    const nextNumber = lastNumber + 1;
+
+    localStorage.setItem(
+        counterKey,
+        String(nextNumber)
+    );
+
+    return 'TRX-' + String(nextNumber).padStart(4, '0');
+}
+
+
+ 
 function formatRupiah(value){
  return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
 }
@@ -2316,31 +2749,54 @@ function removeCartItem(id){
  saleCart=saleCart.filter(i=>i.productId!==id);
  renderCart();
 }
+function getCartSubtotal(){
+    return saleCart.reduce(
+        (sum,item)=>sum+item.price*item.qty,0
+    );
+}
+
+function getCartDiscount(){
+    const input = document.getElementById('saleDiscount');
+    const discount = Math.floor(
+        Math.max(0, Number(input?.value) || 0)
+    );
+
+    return Math.min(discount, getCartSubtotal());
+}
 
 function getCartTotal(){
- return saleCart.reduce((sum,item)=>sum+item.price*item.qty,0);
+    return getCartSubtotal() - getCartDiscount();
 }
 
 function renderCart(){
- const table=document.getElementById('cartTable');
- if(!table)return;
+    const table=document.getElementById('cartTable');
+    if(!table)return;
+ if(!saleCart.length){
+    const discountInput = document.getElementById('saleDiscount');
+    if(discountInput) discountInput.value = '0';
+}
 
- table.innerHTML=saleCart.map(item=>`
- <tr>
- <td>${escapeHTML(item.name)}</td>
- <td>${formatRupiah(item.price)}</td>
- <td>
- <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
- ${item.qty}
- <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
- </td>
- <td>${formatRupiah(item.price*item.qty)}</td>
- <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
- </tr>
- `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
+    table.innerHTML=saleCart.map(item=>`
+        <tr>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${formatRupiah(item.price)}</td>
+            <td>
+                <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
+                ${item.qty}
+                <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
+            </td>
+            <td>${formatRupiah(item.price*item.qty)}</td>
+            <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
+        </tr>
+    `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
 
- document.getElementById('cartTotal').textContent=
-  'Total: '+formatRupiah(getCartTotal());
+    document.getElementById('cartSubtotal').textContent =
+        'Subtotal: '+formatRupiah(getCartSubtotal());
+
+    document.getElementById('cartTotal').textContent =
+        'Total setelah diskon: '+formatRupiah(getCartTotal());
+
+    updateSaleChange();
 }
 
 function clearCart(){
@@ -2350,7 +2806,25 @@ function clearCart(){
  saleCart=[];
  renderCart();
 }
+function updateSaleChange(){
+ const payment=document.getElementById('salePayment').value;
+ const paid=Number(document.getElementById('salePaid').value)||0;
+ const total=getCartTotal();
 
+ const box=document.getElementById('saleChangeBox');
+ const amount=document.getElementById('saleChange');
+
+ if(!box||!amount)return;
+
+ if(payment!=='Tunai'||!saleCart.length){
+  box.style.display='none';
+  return;
+ }
+
+ box.style.display='block';
+ amount.textContent=formatRupiah(Math.max(0,paid-total));
+}
+ 
 function checkoutSale(){
  if(!saleCart.length)return alert('Keranjang masih kosong');
 
@@ -2372,16 +2846,21 @@ function checkoutSale(){
   }
  }
 
- const transaction={
-  id:'TRX-'+Date.now(),
+ const subtotal = getCartSubtotal();
+const discount = getCartDiscount();
+
+const transaction={
+  id:generateTransactionNumber(),
   date:new Date().toISOString(),
   customer:customer||'Umum',
   payment:payment,
   items:saleCart.map(item=>({...item})),
+  subtotal:subtotal,
+  discount:discount,
   total:total,
   paid:paid,
-  change:paid-total
- };
+  change:payment==='Tunai'?paid-total:0
+};
 
  // Kurangi stok berdasarkan ID produk.
  for(const item of saleCart){
@@ -2440,9 +2919,10 @@ function showPage(id,btn){
     if(id === 'dashboard') refreshDashboard();
 
     if(id === 'kasir'){
-        renderSaleProducts();
-        renderCart();
-    }
+    renderSaleProducts();
+    renderCart();
+    refreshSaleCustomerOptions();
+}
 
     if(id === 'produk'){
         renderProducts();
@@ -2472,13 +2952,33 @@ function showPage(id,btn){
 /* ===== MODUL STOK ===== */
 
 function renderStockProducts(){
- const select=document.getElementById('stockProduct');
- if(!select)return;
+    const select = document.getElementById('stockProduct');
+    const search = document.getElementById('stockProductSearch');
 
- select.innerHTML='<option value="">Pilih barang</option>'+
- tbData.products.map(p=>
- `<option value="${p.id}">${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}</option>`
- ).join('');
+    if(!select) return;
+
+    const keyword = search ? search.value.toLowerCase().trim() : '';
+    const selected = select.value;
+
+    const products = tbData.products.filter(p =>
+        String(p.name || '').toLowerCase().includes(keyword)
+    );
+
+    select.innerHTML =
+        '<option value="">Pilih barang</option>' +
+        products.map(p =>
+            `<option value="${p.id}">
+                ${escapeHTML(p.name)} - Stok: ${Number(p.stock)} ${escapeHTML(p.unit)}
+            </option>`
+        ).join('');
+
+    if(products.some(p => String(p.id) === selected)){
+        select.value = selected;
+    }
+}
+
+function filterStockProducts(){
+    renderStockProducts();
 }
 
 function saveStock(){
@@ -2523,7 +3023,45 @@ function saveStock(){
 
  alert('Perubahan stok berhasil disimpan');
 }
+function renderStockList(){
+    const table = document.getElementById('stockListTable');
+    if(!table) return;
 
+    const keyword = (
+        document.getElementById('stockSearch')?.value || ''
+    ).trim().toLowerCase();
+
+    const products = (tbData.products || []).filter(p =>
+        String(p.name || '').toLowerCase().includes(keyword) ||
+        String(p.code || '').toLowerCase().includes(keyword)
+    );
+
+    table.innerHTML = products.map(p => `
+        <tr>
+            <td>${escapeHTML(p.code || '-')}</td>
+            <td>${escapeHTML(p.name || '-')}</td>
+            <td>${Number(p.stock || 0)}</td>
+            <td>${escapeHTML(p.unit || '-')}</td>
+        </tr>
+    `).join('') || `
+        <tr>
+            <td colspan="4">Barang tidak ditemukan.</td>
+        </tr>
+    `;
+}
+
+function reprintStockReceipt(id){
+    const transaction = (tbData.transactions || [])
+        .find(t => t.id === id);
+
+    if(!transaction){
+        alert('Transaksi tidak ditemukan.');
+        return;
+    }
+
+    showReceipt(transaction);
+}
+ 
 function renderStockHistory(){
  const table=document.getElementById('stockHistoryTable');
  if(!table)return;
@@ -2542,26 +3080,43 @@ function renderStockHistory(){
 /* ===== MODUL RIWAYAT TRANSAKSI ===== */
 
 function renderTransactions(){
- const table=document.getElementById('transactionTable');
- if(!table)return;
+    const table = document.getElementById('transactionTable');
+    if(!table) return;
 
- const keyword=(document.getElementById('transactionSearch')?.value||'').toLowerCase();
+    const keyword = (
+        document.getElementById('transactionSearch')?.value || ''
+    ).toLowerCase();
 
- const transactions=[...tbData.transactions].reverse().filter(t=>
-  String(t.id||'').toLowerCase().includes(keyword)||
-  String(t.customer||'').toLowerCase().includes(keyword)
- );
+    const transactions = [...tbData.transactions].reverse().filter(t =>
+        String(t.id || '').toLowerCase().includes(keyword) ||
+        String(t.customer || '').toLowerCase().includes(keyword)
+    );
 
- table.innerHTML=transactions.map(t=>`
- <tr>
- <td>${escapeHTML(t.id)}</td>
- <td>${new Date(t.date).toLocaleString('id-ID')}</td>
- <td>${escapeHTML(t.customer)}</td>
- <td>${escapeHTML(t.payment)}</td>
- <td>${formatRupiah(t.total)}</td>
- <td><button class="secondary" onclick="viewTransaction('${t.id}')">Detail</button></td>
- </tr>
- `).join('')||'<tr><td colspan="6">Belum ada transaksi</td></tr>';
+    table.innerHTML = transactions.map(t => `
+        <tr>
+            <td>${escapeHTML(t.id)}</td>
+            <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+            <td>${escapeHTML(t.customer)}</td>
+           <td>${escapeHTML(t.payment)}</td>
+<td>${formatRupiah(t.discount || 0)}</td>
+<td>${formatRupiah(t.total)}</td>
+            <td>
+                <button class="secondary"
+                    onclick="viewTransaction('${t.id}')">
+                    Detail
+                </button>
+
+                <button class="primary"
+                    onclick="reprintStockReceipt('${t.id}')">
+                    Cetak Ulang
+                </button>
+            </td>
+        </tr>
+    `).join('') || `
+        <tr>
+            <td colspan="7">Belum ada transaksi</td>
+        </tr>
+    `;
 }
 
 function viewTransaction(id){
@@ -2578,7 +3133,9 @@ function viewTransaction(id){
   '\nPelanggan: '+t.customer+
   '\nPembayaran: '+t.payment+
   '\n\n'+items+
-  '\n\nTotal: '+formatRupiah(t.total)+
+  '\n\nSubtotal: '+formatRupiah(t.subtotal ?? t.total)+
+  '\nDiskon: '+formatRupiah(t.discount || 0)+
+  '\nTotal: '+formatRupiah(t.total)+
   '\nDibayar: '+formatRupiah(t.paid)+
   '\nKembalian: '+formatRupiah(t.change)
  );
@@ -2606,13 +3163,14 @@ function showPage(id,btn){
  if(target)target.classList.add('active');
 
  if(id==='kasir'){
-  renderSaleProducts();
-  renderCart();
+    renderSaleProducts();
+    renderCart();
  }
 
- if(id==='stok'){
-  renderStockProducts();
-  renderStockHistory();
+ if(id === 'stok'){
+    renderStockProducts();
+    renderStockHistory();
+    renderStockList();
  }
 
  if(id==='transaksi')renderTransactions();
@@ -2660,8 +3218,35 @@ function renderCustomers(){
  <td><button class="danger" onclick="deleteCustomer('${c.id}')">Hapus</button></td>
  </tr>
  `).join('')||'<tr><td colspan="4">Belum ada pelanggan</td></tr>';
+ refreshSaleCustomerOptions();
 }
+function refreshSaleCustomerOptions(){
+    const select = document.getElementById('saleCustomer');
+    if(!select) return;
 
+    const selected = select.value;
+
+    select.innerHTML = '';
+
+    const umum = document.createElement('option');
+    umum.value = '';
+    umum.textContent = 'Umum (tanpa pelanggan)';
+    select.appendChild(umum);
+
+    (tbData.customers || [])
+        .slice()
+        .sort((a,b) => a.name.localeCompare(b.name))
+        .forEach(customer => {
+            const option = document.createElement('option');
+            option.value = customer.name;
+            option.textContent = customer.name;
+            select.appendChild(option);
+        });
+
+    if([...select.options].some(o => o.value === selected)){
+        select.value = selected;
+    }
+     }
 function deleteCustomer(id){
  const customer=tbData.customers.find(c=>c.id===id);
  if(!customer)return;
@@ -2723,7 +3308,7 @@ checkoutSale=function(){
  }
 
  const transaction={
-  id:'TRX-'+Date.now(),
+  id:generateTransactionNumber(),
   date:new Date().toISOString(),
   customer:customerName||'Umum',
   customerId:customer?.id||null,
@@ -2856,6 +3441,461 @@ function payDebt(){
 }
 
 
+
+function renderDebtReport(){
+    const month = document.getElementById('debtReportMonth').value;
+    const result = document.getElementById('debtReportResult');
+
+    if(!month){
+        result.innerHTML = 'Silakan pilih bulan laporan.';
+        return;
+    }
+
+    const debts = (tbData.debts || []).filter(d =>
+        String(d.date || '').slice(0,7) === month
+    );
+
+    // Kelompokkan bon berdasarkan nama pelanggan
+    const grouped = {};
+
+    debts.forEach(d => {
+        const customer = String(d.customer || 'Umum').trim();
+        const key = customer.toLowerCase();
+
+        if(!grouped[key]){
+            grouped[key] = {
+                customer: customer,
+                transactions: [],
+                total: 0,
+                paid: 0,
+                remaining: 0
+            };
+        }
+
+        grouped[key].transactions.push(d);
+        grouped[key].total += Number(d.total || 0);
+        grouped[key].paid += Number(d.paid || 0);
+        grouped[key].remaining += Number(d.remaining || 0);
+    });
+
+    const customers = Object.values(grouped);
+
+    const totalBon = debts.reduce((sum,d) =>
+        sum + Number(d.total || 0), 0
+    );
+
+    const totalSisa = debts.reduce((sum,d) =>
+        sum + Number(d.remaining || 0), 0
+    );
+
+    // Pembayaran yang diterima pada bulan terpilih
+    const payments = [];
+
+    (tbData.debts || []).forEach(d => {
+        (d.payments || []).forEach(p => {
+            if(String(p.date || '').slice(0,7) === month){
+                payments.push({
+                    date: p.date,
+                    customer: d.customer || 'Umum',
+                    transactionId: d.transactionId || '-',
+                    amount: Number(p.amount || 0),
+                    note: p.note || '-'
+                });
+            }
+        });
+    });
+
+    const totalPembayaran = payments.reduce((sum,p) =>
+        sum + p.amount, 0
+    );
+
+    result.innerHTML = `
+        <h3>Rekap Bon Bulan ${month}</h3>
+
+        <p>Total Bon Baru:
+            <strong>${formatRupiah(totalBon)}</strong>
+        </p>
+
+        <p>Pembayaran Diterima Bulan Ini:
+            <strong>${formatRupiah(totalPembayaran)}</strong>
+        </p>
+
+        <p>Sisa Piutang Saat Ini:
+            <strong>${formatRupiah(totalSisa)}</strong>
+        </p>
+
+        <h3>Rekap Bon Per Pelanggan</h3>
+
+        ${customers.map(c => `
+            <div class="card">
+                <h3>${escapeHTML(c.customer)}</h3>
+
+                <p>Jumlah Transaksi:
+                    <strong>${c.transactions.length}</strong>
+                </p>
+
+                <p>Total Bon:
+                    <strong>${formatRupiah(c.total)}</strong>
+                </p>
+
+                <p>Sudah Dibayar:
+                    <strong>${formatRupiah(c.paid)}</strong>
+                </p>
+
+                <p>Sisa Bon:
+                    <strong>${formatRupiah(c.remaining)}</strong>
+                </p>
+
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Tanggal</th>
+                                <th>No. Transaksi</th>
+                                <th>Total</th>
+                                <th>Terbayar</th>
+                                <th>Sisa</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${c.transactions.map(d => `
+                                <tr>
+                                    <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+                                    <td>${escapeHTML(d.transactionId || '-')}</td>
+                                    <td>${formatRupiah(d.total || 0)}</td>
+                                    <td>${formatRupiah(d.paid || 0)}</td>
+                                    <td>${formatRupiah(d.remaining || 0)}</td>
+                                    <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `).join('') || '<p>Tidak ada bon pada bulan ini.</p>'}
+
+        <h3>Rincian Pembayaran Bulan Ini</h3>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Pelanggan</th>
+                        <th>No. Transaksi</th>
+                        <th>Jumlah</th>
+                        <th>Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${payments.map(p => `
+                        <tr>
+                            <td>${new Date(p.date).toLocaleDateString('id-ID')}</td>
+                            <td>${escapeHTML(p.customer)}</td>
+                            <td>${escapeHTML(p.transactionId)}</td>
+                            <td>${formatRupiah(p.amount)}</td>
+                            <td>${escapeHTML(p.note)}</td>
+                        </tr>
+                    `).join('') || '<tr><td colspan="5">Belum ada pembayaran bulan ini</td></tr>'}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+
+function printDebtReport(){
+
+    const month = document.getElementById('debtReportMonth').value;
+
+    if(!month){
+        return alert('Pilih bulan laporan terlebih dahulu.');
+    }
+
+    const debts = (tbData.debts || []).filter(d =>
+        String(d.date || '').slice(0,7) === month
+    );
+
+    // Kelompokkan bon berdasarkan pelanggan
+    const grouped = {};
+
+    debts.forEach(d => {
+        const customer = String(d.customer || 'Umum').trim();
+        const key = customer.toLowerCase();
+
+        if(!grouped[key]){
+            grouped[key] = {
+                customer: customer,
+                transactions: [],
+                total: 0,
+                paid: 0,
+                remaining: 0
+            };
+        }
+
+        grouped[key].transactions.push(d);
+        grouped[key].total += Number(d.total || 0);
+        grouped[key].paid += Number(d.paid || 0);
+        grouped[key].remaining += Number(d.remaining || 0);
+    });
+
+    const customers = Object.values(grouped);
+
+    // Rincian pembayaran pada bulan terpilih
+    const payments = [];
+
+    (tbData.debts || []).forEach(d => {
+        (d.payments || []).forEach(p => {
+            if(String(p.date || '').slice(0,7) === month){
+                payments.push({
+                    date: p.date,
+                    customer: d.customer || 'Umum',
+                    transactionId: d.transactionId || '-',
+                    amount: Number(p.amount || 0),
+                    note: p.note || '-'
+                });
+            }
+        });
+    });
+
+    const totalBon = debts.reduce((sum,d) =>
+        sum + Number(d.total || 0), 0
+    );
+
+    const totalPembayaran = payments.reduce((sum,p) =>
+        sum + p.amount, 0
+    );
+
+    const totalSisa = debts.reduce((sum,d) =>
+        sum + Number(d.remaining || 0), 0
+    );
+
+    const settings = tbData.settings || {};
+    const namaToko = settings.name || 'Toko Bangunan POS';
+    const alamat = settings.address || '';
+    const telepon = settings.phone || '';
+    const footer = settings.footer || 'Terima kasih telah berbelanja';
+
+    const reportHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Laporan Bon</title>
+
+        <style>
+            body{
+                font-family:Arial,sans-serif;
+                padding:15px;
+                color:#222;
+            }
+
+            h2,h3{
+                text-align:center;
+            }
+
+            .identitas{
+                text-align:center;
+                line-height:1.5;
+            }
+
+            .summary{
+                margin:20px 0;
+                border:1px solid #ccc;
+                padding:12px;
+            }
+
+            .summary div{
+                margin:7px 0;
+            }
+
+            .customer{
+                border:1px solid #ccc;
+                padding:10px;
+                margin-bottom:18px;
+                page-break-inside:avoid;
+            }
+
+            .customer h3{
+                text-align:left;
+                margin-top:0;
+            }
+
+            .customer p{
+                margin:6px 0;
+            }
+
+            table{
+                width:100%;
+                border-collapse:collapse;
+                margin-bottom:20px;
+            }
+
+            th,td{
+                border:1px solid #ccc;
+                padding:7px;
+                text-align:left;
+                font-size:11px;
+            }
+
+            th{
+                background:#eee;
+            }
+
+            .footer{
+                text-align:center;
+                margin-top:25px;
+            }
+
+            @media print{
+                body{
+                    padding:10px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h2>LAPORAN BON / PIUTANG</h2>
+
+        <div class="identitas">
+            <strong>${escapeHTML(namaToko)}</strong><br>
+            ${escapeHTML(alamat)}<br>
+            ${escapeHTML(telepon)}
+            <br>
+            Periode: ${escapeHTML(month)}
+        </div>
+
+        <div class="summary">
+            <div>Total Bon Baru:
+                <strong>${formatRupiah(totalBon)}</strong>
+            </div>
+
+            <div>Pembayaran Diterima:
+                <strong>${formatRupiah(totalPembayaran)}</strong>
+            </div>
+
+            <div>Sisa Piutang:
+                <strong>${formatRupiah(totalSisa)}</strong>
+            </div>
+        </div>
+
+        <h3>REKAP BON PER PELANGGAN</h3>
+
+        ${customers.map(c => `
+            <div class="customer">
+
+                <h3>${escapeHTML(c.customer)}</h3>
+
+                <p>Jumlah Transaksi:
+                    <strong>${c.transactions.length}</strong>
+                </p>
+
+                <p>Total Bon:
+                    <strong>${formatRupiah(c.total)}</strong>
+                </p>
+
+                <p>Sudah Dibayar:
+                    <strong>${formatRupiah(c.paid)}</strong>
+                </p>
+
+                <p>Sisa Bon:
+                    <strong>${formatRupiah(c.remaining)}</strong>
+                </p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>No. Transaksi</th>
+                            <th>Total</th>
+                            <th>Terbayar</th>
+                            <th>Sisa</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        ${c.transactions.map(d => `
+                            <tr>
+                                <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+                                <td>${escapeHTML(d.transactionId || '-')}</td>
+                                <td>${formatRupiah(d.total || 0)}</td>
+                                <td>${formatRupiah(d.paid || 0)}</td>
+                                <td>${formatRupiah(d.remaining || 0)}</td>
+                                <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+
+            </div>
+        `).join('') || '<p>Tidak ada bon pada bulan ini.</p>'}
+
+        <h3>RINCIAN PEMBAYARAN BULAN INI</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>No. Transaksi</th>
+                    <th>Jumlah</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${payments.map(p => `
+                    <tr>
+                        <td>${new Date(p.date).toLocaleDateString('id-ID')}</td>
+                        <td>${escapeHTML(p.customer)}</td>
+                        <td>${escapeHTML(p.transactionId)}</td>
+                        <td>${formatRupiah(p.amount)}</td>
+                        <td>${escapeHTML(p.note)}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="5">Belum ada pembayaran</td></tr>'}
+            </tbody>
+        </table>
+
+        <div class="footer">
+            ${escapeHTML(footer)}
+            <br><br>
+            Dicetak: ${new Date().toLocaleString('id-ID')}
+        </div>
+
+    </body>
+    </html>
+    `;
+
+    // CETAK MELALUI APLIKASI ANDROID
+    if(
+        typeof AndroidReport !== 'undefined' &&
+        AndroidReport.printReport
+    ){
+        AndroidReport.printReport(reportHtml);
+        return;
+    }
+
+    // CETAK MELALUI BROWSER
+    const win = window.open('', '_blank');
+
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak laporan.');
+    }
+
+    win.document.open();
+    win.document.write(reportHtml);
+    win.document.write(
+        '<script>window.onload=function(){window.print()}<\/script>'
+    );
+    win.document.close();
+}
+                        
+
+
 /* PEMBARUAN NAVIGASI */
 function showPage(id,btn){
     const page = document.getElementById(id);
@@ -2864,7 +3904,6 @@ function showPage(id,btn){
     const ownerOnly = [
         'produk',
         'kategori',
-        'stok',
         'laporan',
         'pengaturan'
     ];
@@ -2895,6 +3934,7 @@ function showPage(id,btn){
     if(id === 'kasir'){
         renderSaleProducts();
         renderCart();
+        refreshSaleCustomerOptions();
     }
 
     if(id === 'produk'){
@@ -2996,25 +4036,72 @@ function renderReport(){
 
     document.getElementById('reportCount').textContent =
         filtered.length;
+ 
+document.getElementById('reportTable').innerHTML =
+    filtered.map(t => {
 
-    document.getElementById('reportTable').innerHTML =
-        filtered.map(t => {
+        const modal = getTransactionCost(t);
+        const subtotal = Number(t.subtotal ?? t.total);
+        const diskon = Number(t.discount || 0);
+        const omzet = Number(t.total || 0);
+        const laba = omzet - modal;
 
-            const modal = getTransactionCost(t);
-            const laba = Number(t.total || 0) - modal;
+        return `
+        <tr>
+            <td>${escapeHTML(t.id)}</td>
+            <td>${new Date(t.date).toLocaleString('id-ID')}</td>
+            <td>${escapeHTML(t.customer || 'Umum')}</td>
+            <td>${formatRupiah(subtotal)}</td>
+            <td>${formatRupiah(diskon)}</td>
+            <td>${formatRupiah(omzet)}</td>
+            <td>${formatRupiah(modal)}</td>
+            <td>${formatRupiah(laba)}</td>
+        </tr>`;
 
-            return `
+    }).join('') ||
+    '<tr><td colspan="8">Tidak ada transaksi pada periode ini</td></tr>';
+    
+
+    // DAFTAR PELANGGAN YANG MASIH MEMILIKI BON
+    const debtTable = document.getElementById('outstandingDebtReport');
+
+    if(debtTable){
+
+        const grouped = {};
+
+        (tbData.debts || []).forEach(d => {
+
+            const remaining = Number(d.remaining || 0);
+
+            if(remaining <= 0) return;
+
+            const customer = String(d.customer || 'Umum').trim();
+            const key = customer.toLowerCase();
+
+            if(!grouped[key]){
+                grouped[key] = {
+                    customer: customer,
+                    count: 0,
+                    remaining: 0
+                };
+            }
+
+            grouped[key].count++;
+            grouped[key].remaining += remaining;
+        });
+
+        const customers = Object.values(grouped)
+            .sort((a,b) => b.remaining - a.remaining);
+
+        debtTable.innerHTML = customers.map(c => `
             <tr>
-                <td>${escapeHTML(t.id)}</td>
-                <td>${new Date(t.date).toLocaleString('id-ID')}</td>
-                <td>${escapeHTML(t.customer || 'Umum')}</td>
-                <td>${formatRupiah(t.total)}</td>
-                <td>${formatRupiah(modal)}</td>
-                <td>${formatRupiah(laba)}</td>
-            </tr>`;
-
-        }).join('') ||
-        '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+                <td>${escapeHTML(c.customer)}</td>
+                <td>${c.count}</td>
+                <td>${formatRupiah(c.remaining)}</td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="3">Tidak ada pelanggan yang memiliki bon.</td></tr>';
+    }
 }
 
 function printReport(){
@@ -3108,15 +4195,17 @@ function printReport(){
 
         <table>
             <thead>
-                <tr>
-                    <th>No. Transaksi</th>
-                    <th>Tanggal</th>
-                    <th>Pelanggan</th>
-                    <th>Omzet</th>
-                    <th>Modal</th>
-                    <th>Laba</th>
-                </tr>
-            </thead>
+    <tr>
+        <th>No. Transaksi</th>
+        <th>Tanggal</th>
+        <th>Pelanggan</th>
+        <th>Subtotal</th>
+        <th>Diskon</th>
+        <th>Omzet Bersih</th>
+        <th>Modal</th>
+        <th>Laba</th>
+    </tr>
+</thead>
 
             <tbody>
                 ${rows}
@@ -3302,6 +4391,40 @@ function loadPrinterSettings(){
     }
 }
 
+function reconnectBluetoothPrinter(){
+
+    if(!window.AndroidPrinter) return;
+
+    const address = localStorage.getItem('tb_printer_address');
+
+    if(!address) return;
+
+    const permission = AndroidPrinter.requestPermission();
+
+    if(permission !== 'GRANTED'){
+        return;
+    }
+
+    const result = AndroidPrinter.connectPrinter(address);
+
+    const status = document.getElementById('printerStatus');
+
+    if(result === 'CONNECTED'){
+
+        if(status){
+            status.textContent = 'Printer terhubung kembali';
+        }
+
+    } else {
+
+        if(status){
+            status.textContent = 'Printer belum terhubung';
+        }
+
+        console.log('Auto-connect printer:', result);
+    }
+}
+
 
 function connectBluetoothPrinter(){
 
@@ -3392,11 +4515,23 @@ function backupData(){
     }
 
     const backup = {
-        app: 'Toko Bangunan POS',
-        version: 1,
-        backupDate: new Date().toISOString(),
-        data: tbData
-    };
+    app: 'Toko Bangunan POS',
+    version: 1,
+    backupDate: new Date().toISOString(),
+     
+   lastTransactionNumber: Math.max(
+    (() => {
+        const n = Number(localStorage.getItem('tb_last_transaction_number') || 0);
+        return Number.isSafeInteger(n) && n >= 0 && n <= 999999999 ? n : 0;
+    })(),
+    (tbData.transactions || []).reduce((max, t) => {
+        const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
+        return match ? Math.max(max, Number(match[1])) : max;
+    }, 0)
+),  
+    
+    data: tbData
+};
 
     const json = JSON.stringify(backup, null, 2);
     const fileName = 'Backup-Toko-Bangunan-' +
@@ -3489,8 +4624,38 @@ function applyBackupData(json){
         throw new Error('Format backup tidak valid.');
     }
 
-    tbData = data;
-    saveTBData();
+    // Pulihkan nomor transaksi terakhir tanpa menurunkan nomor yang sudah ada
+const restoredRaw = Number(backup.lastTransactionNumber || 0);
+const restoredLastNumber =
+    Number.isSafeInteger(restoredRaw) &&
+    restoredRaw >= 0 &&
+    restoredRaw <= 999999999
+        ? restoredRaw : 0;
+
+const historyLastNumber = (data.transactions || []).reduce((max, t) => {
+    const match = String(t.id || '').match(/^TRX-(\d{1,9})$/);
+    return match ? Math.max(max, Number(match[1])) : max;
+}, 0);
+
+const existingRaw = Number(
+    localStorage.getItem('tb_last_transaction_number') || 0
+);
+const existingLastNumber =
+    Number.isSafeInteger(existingRaw) &&
+    existingRaw >= 0 &&
+    existingRaw <= 999999999
+        ? existingRaw : 0;
+localStorage.setItem(
+    'tb_last_transaction_number',
+    String(Math.max(
+        restoredLastNumber,
+        historyLastNumber,
+        existingLastNumber
+    ))
+);
+
+tbData = data;
+saveTBData();
 
     alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
     location.reload();
@@ -3540,15 +4705,35 @@ function showReceipt(transaction){
         }).join('');
 
     document.getElementById('receiptTotal').innerHTML = `
-        <div style="display:flex;justify-content:space-between">
-            <b>TOTAL</b>
-            <b>${formatRupiah(transaction.total)}</b>
-        </div>
-        <div style="display:flex;justify-content:space-between">
-            Dibayar
-            <span>${formatRupiah(transaction.paid)}</span>
-        </div>
-    `;
+    <div style="display:flex;justify-content:space-between">
+        Subtotal
+        <span>${formatRupiah(transaction.subtotal ?? transaction.total)}</span>
+    </div>
+
+    ${Number(transaction.discount || 0) > 0 ? `
+    <div style="display:flex;justify-content:space-between">
+        Diskon
+        <span>- ${formatRupiah(transaction.discount)}</span>
+    </div>
+    ` : ''}
+
+    <div style="display:flex;justify-content:space-between">
+        <b>TOTAL</b>
+        <b>${formatRupiah(transaction.total)}</b>
+    </div>
+
+    <div style="display:flex;justify-content:space-between">
+        Dibayar
+        <span>${formatRupiah(transaction.paid)}</span>
+    </div>
+
+    ${transaction.payment === 'Tunai' ? `
+    <div style="display:flex;justify-content:space-between;font-weight:bold">
+        KEMBALIAN
+        <span>${formatRupiah(transaction.change ?? (transaction.paid-transaction.total))}</span>
+    </div>
+    ` : ''}
+`;
 
     document.getElementById('receiptModal').style.display = 'block';
 }
@@ -3556,7 +4741,58 @@ function showReceipt(transaction){
 function closeReceipt(){
     document.getElementById('receiptModal').style.display = 'none';
 }
+ 
 
+function testPrint(){
+
+    if(!window.AndroidPrinter){
+        alert('Fitur tes Bluetooth hanya tersedia di aplikasi Android.');
+        return;
+    }
+
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+    const width = paper === '80' ? 48 : 32;
+
+    const ESC = String.fromCharCode(27);
+    const GS = String.fromCharCode(29);
+
+    const line = '-'.repeat(width);
+
+    let output = '';
+
+    output += ESC + '@';
+    output += ESC + 'a' + String.fromCharCode(1);
+    output += ESC + 'E' + String.fromCharCode(1);
+    output += 'TES PRINTER\n';
+    output += ESC + 'E' + String.fromCharCode(0);
+
+    output += '\n';
+    output += ESC + 'a' + String.fromCharCode(0);
+    output += line + '\n';
+    output += 'TOKO BANGUNAN POS\n';
+    output += 'Printer ESC/POS\n';
+    output += 'Ukuran: ' + paper + ' mm\n';
+    output += line + '\n';
+
+    output += 'Tes cetak Bluetooth\n';
+    output += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n';
+    output += '0123456789\n';
+    output += line + '\n\n\n';
+
+    output += GS + 'V' + String.fromCharCode(0);
+
+    const result = AndroidPrinter.printRaw(output);
+
+    if(result === 'PRINT_SUCCESS'){
+        alert('Perintah tes cetak berhasil dikirim. Periksa hasil cetakan printer.');
+    } else if(result === 'PRINTER_NOT_CONNECTED'){
+        alert('Printer belum terhubung. Hubungkan printer terlebih dahulu.');
+    } else {
+        alert('Tes cetak gagal: ' + result);
+    }
+}
+
+ 
 function printReceipt(){
 
     // Jika berjalan di aplikasi Android
@@ -3581,10 +4817,13 @@ function printReceipt(){
             .replace(/[^\x20-\x7E]/g, '?');
 
         const center = text => {
-            text = clean(text).slice(0, width);
-            const left = Math.max(0, Math.floor((width - text.length) / 2));
-            return ' '.repeat(left) + text;
-        };
+    text = clean(text).slice(0, width);
+    const left = Math.max(
+        0,
+        Math.floor((width - text.length) / 2) - 2
+    );
+    return ' '.repeat(left) + text;
+};
 
         const line = () => '-'.repeat(width);
 
@@ -3609,22 +4848,21 @@ function printReceipt(){
         const settings = tbData.settings || {};
 
         let output = '';
-
-        output += ESC + '@';
-        output += ESC + 'a' + String.fromCharCode(1);
-        output += ESC + 'E' + String.fromCharCode(1);
-
-        output += center(settings.name || 'TOKO BANGUNAN') + '\n';
+output += ESC + '@';
+output += ESC + 'a' + String.fromCharCode(1);
+output += ESC + 'E' + String.fromCharCode(1);
+        
+        output += clean(settings.name || 'TOKO BANGUNAN') + '\n';
 
         output += ESC + 'E' + String.fromCharCode(0);
 
         if(settings.address){
-            output += center(settings.address) + '\n';
-        }
+    output += clean(settings.address) + '\n';
+}
 
-        if(settings.phone){
-            output += center(settings.phone) + '\n';
-        }
+if(settings.phone){
+    output += clean(settings.phone) + '\n';
+}
 
         output += '\n';
 
@@ -3660,21 +4898,45 @@ function printReceipt(){
 
         output += line() + '\n';
 
-        output += ESC + 'E' + String.fromCharCode(1);
+const subtotal = Number(
+    transaction.subtotal ?? transaction.total
+);
+const discount = Number(transaction.discount || 0);
 
-        output += row(
-            'TOTAL',
-            rupiah(transaction.total)
-        ) + '\n';
+output += row(
+    'Subtotal',
+    rupiah(subtotal)
+) + '\n';
+
+if(discount > 0){
+    output += row(
+        'Diskon',
+        '-'+rupiah(discount)
+    ) + '\n';
+}
+
+output += ESC + 'E' + String.fromCharCode(1);
+
+output += row(
+    'TOTAL',
+    rupiah(transaction.total)
+) + '\n';
 
         output += ESC + 'E' + String.fromCharCode(0);
 
         output += row(
-            'Dibayar',
-            rupiah(transaction.paid)
-        ) + '\n';
+    'Dibayar',
+    rupiah(transaction.paid)
+) + '\n';
 
-        output += line() + '\n';
+if(transaction.payment === 'Tunai'){
+    output += row(
+        'KEMBALIAN',
+        rupiah(transaction.change ?? (transaction.paid-transaction.total))
+    ) + '\n';
+}
+
+output += line() + '\n';
 
         output += ESC + 'a' + String.fromCharCode(1);
 
@@ -3724,6 +4986,15 @@ function printReceipt(){
             #receiptModal > div * {
                 visibility: visible !important;
             }
+            #receiptStoreName,
+#receiptStoreAddress,
+#receiptStorePhone {
+    display: block !important;
+    width: 100% !important;
+    text-align: center !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+}
 
             #receiptModal {
                 display: block !important;
@@ -3735,13 +5006,18 @@ function printReceipt(){
             }
 
             #receiptModal > div {
-                width: ${paperWidth} !important;
-                max-width: ${paperWidth} !important;
-                margin: 0 !important;
-                padding: 3mm !important;
-                border-radius: 0 !important;
-                box-sizing: border-box !important;
-            }
+    width: ${paperWidth} !important;
+    max-width: ${paperWidth} !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 0 2mm !important;
+    border-radius: 0 !important;
+    box-sizing: border-box !important;
+    overflow-wrap: anywhere !important;
+    transform: none !important;
+    position: relative !important;
+    left: auto !important;
+}
 
             #receiptModal button {
                 display: none !important;
@@ -3768,7 +5044,602 @@ checkoutSale = function(){
 
         showReceipt(transaction);
     }
-};    
+}; 
+ 
+/* ===== KARYAWAN DAN ABSENSI ===== */
+
+function renderEmployeePage(){
+    if(currentRole !== 'Owner') return;
+
+    const employees = tbData.employees || [];
+
+    document.getElementById('employeeTable').innerHTML =
+        employees.map(e => `
+            <tr>
+                <td>${escapeHTML(e.name)}</td>
+                <td>${escapeHTML(e.position || '-')}</td>
+                <td>${e.salaryType === 'daily' ? 'Harian' : 'Bulanan'}</td>
+                <td>${formatRupiah(e.salary)}</td>
+                <td>
+                    <button onclick="editEmployee('${e.id}')">Edit</button>
+                    <button onclick="deleteEmployee('${e.id}')">Hapus</button>
+                </td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="5">Belum ada karyawan</td></tr>';
+
+    document.getElementById('attendanceEmployee').innerHTML =
+        employees.map(e => `
+            <option value="${e.id}">${escapeHTML(e.name)}</option>
+        `).join('');
+
+    renderAttendance();
+}
+
+function saveEmployee(){
+    if(currentRole !== 'Owner') return;
+
+    const id = document.getElementById('employeeId').value;
+    const name = document.getElementById('employeeName').value.trim();
+    const position = document.getElementById('employeePosition').value.trim();
+    const phone = document.getElementById('employeePhone').value.trim();
+    const salaryType = document.getElementById('employeeSalaryType').value;
+    const salary = Number(document.getElementById('employeeSalary').value);
+
+    if(!name) return alert('Nama karyawan wajib diisi.');
+    if(!Number.isFinite(salary) || salary <= 0){
+        return alert('Nominal gaji harus lebih dari 0.');
+    }
+
+    const employees = tbData.employees || [];
+    const existing = employees.find(e => e.id === id);
+
+    if(existing){
+        Object.assign(existing, {name, position, phone, salaryType, salary});
+    } else {
+        employees.push({
+            id: 'EMP-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+            name, position, phone, salaryType, salary
+        });
+    }
+
+    tbData.employees = employees;
+    saveTBData();
+    resetEmployeeForm();
+    renderEmployeePage();
+    alert('Data karyawan berhasil disimpan.');
+}
+
+function editEmployee(id){
+    const e = tbData.employees.find(x => x.id === id);
+    if(!e) return;
+
+    document.getElementById('employeeId').value = e.id;
+    document.getElementById('employeeName').value = e.name;
+    document.getElementById('employeePosition').value = e.position || '';
+    document.getElementById('employeePhone').value = e.phone || '';
+    document.getElementById('employeeSalaryType').value = e.salaryType;
+    document.getElementById('employeeSalary').value = e.salary;
+
+    document.getElementById('employeeName').focus();
+}
+
+function deleteEmployee(id){
+    if(currentRole !== 'Owner') return;
+
+    if(!confirm('Hapus karyawan ini? Riwayat absensi tetap disimpan.')) return;
+
+    tbData.employees = tbData.employees.filter(e => e.id !== id);
+    saveTBData();
+    renderEmployeePage();
+}
+
+function resetEmployeeForm(){
+    ['employeeId','employeeName','employeePosition',
+     'employeePhone','employeeSalary'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+
+    document.getElementById('employeeSalaryType').value = 'monthly';
+}
+
+function saveAttendance(){
+    if(currentRole !== 'Owner') return;
+
+    const employeeId = document.getElementById('attendanceEmployee').value;
+    const date = document.getElementById('attendanceDate').value;
+    const status = document.getElementById('attendanceStatus').value;
+
+    if(!employeeId) return alert('Pilih karyawan terlebih dahulu.');
+    if(!date) return alert('Pilih tanggal absensi.');
+
+    const employee = tbData.employees.find(e => e.id === employeeId);
+    if(!employee) return alert('Data karyawan tidak ditemukan.');
+
+    const records = tbData.attendance || [];
+    const existing = records.find(a =>
+        a.employeeId === employeeId && a.date === date
+    );
+
+    if(existing){
+        existing.status = status;
+    } else {
+        records.push({
+            id: 'ATT-' + Date.now(),
+            employeeId,
+            employeeName: employee.name,
+            date,
+            status
+        });
+    }
+
+    tbData.attendance = records;
+    saveTBData();
+    renderAttendance();
+    alert('Absensi berhasil disimpan.');
+}
+
+function renderAttendance(){
+    const month = document.getElementById('attendanceMonth').value;
+
+    const records = (tbData.attendance || [])
+        .filter(a => !month || a.date.slice(0,7) === month)
+        .sort((a,b) => b.date.localeCompare(a.date));
+
+    document.getElementById('attendanceTable').innerHTML =
+        records.map(a => `
+            <tr>
+                <td>${escapeHTML(a.date)}</td>
+                <td>${escapeHTML(a.employeeName)}</td>
+                <td>${escapeHTML(a.status)}</td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="3">Belum ada data absensi</td></tr>';
+}
+
+/* Hubungkan halaman Karyawan ke menu */
+const showPageBeforeEmployee = showPage;
+
+showPage = function(id, btn){
+    showPageBeforeEmployee(id, btn);
+
+    if(id === 'karyawan' && currentRole === 'Owner'){
+        renderEmployeePage();
+    }
+};
+
+document.getElementById('attendanceDate').value =
+    new Date().toISOString().slice(0,10);
+
+/* ===== PERHITUNGAN GAJI KARYAWAN ===== */
+
+function renderSalaryPage(){
+    if(currentRole !== 'Owner') return;
+
+    const employees = tbData.employees || [];
+    const select = document.getElementById('salaryEmployee');
+
+    select.innerHTML =
+        '<option value="">Pilih Karyawan</option>' +
+        employees.map(e =>
+            `<option value="${e.id}">${escapeHTML(e.name)}</option>`
+        ).join('');
+
+    const now = new Date();
+    const year = now.getFullYear();
+    const month = String(now.getMonth() + 1).padStart(2, '0');
+    const lastDay = new Date(year, now.getMonth() + 1, 0)
+        .getDate();
+
+    const startDate = `${year}-${month}-01`;
+    const endDate = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+
+    document.getElementById('salaryStartDate').value = startDate;
+    document.getElementById('salaryEndDate').value = endDate;
+
+    document.getElementById('salaryHistoryStartDate').value = startDate;
+    document.getElementById('salaryHistoryEndDate').value = endDate;
+
+    calculateSalary();
+    renderSalaryHistory();
+}
+
+
+function calculateSalary(){
+    const employeeId = document.getElementById('salaryEmployee').value;
+    const startDate = document.getElementById('salaryStartDate').value;
+    const endDate = document.getElementById('salaryEndDate').value;
+
+    const employee = (tbData.employees || [])
+        .find(e => e.id === employeeId);
+
+    if(startDate && endDate && startDate > endDate){
+        alert('Tanggal awal tidak boleh melebihi tanggal akhir.');
+        return;
+    }
+
+    const records = (tbData.attendance || []).filter(a =>
+        a.employeeId === employeeId &&
+        (!startDate || a.date >= startDate) &&
+        (!endDate || a.date <= endDate)
+    );
+
+    const count = status =>
+        records.filter(a => a.status === status).length;
+
+    const hadir = count('Hadir');
+    const izin = count('Izin');
+    const sakit = count('Sakit');
+    const alpa = count('Alpa');
+
+    document.getElementById('salaryPresent').value = hadir;
+    document.getElementById('salaryPermission').value = izin;
+    document.getElementById('salarySick').value = sakit;
+    document.getElementById('salaryAbsent').value = alpa;
+
+    const salary = employee ? Number(employee.salary) || 0 : 0;
+
+    const base = employee
+        ? (employee.salaryType === 'daily' ? salary * hadir : salary)
+        : 0;
+
+    const bonus = Math.max(0, Number(
+        document.getElementById('salaryBonus').value
+    ) || 0);
+
+    const overtime = Math.max(0, Number(
+        document.getElementById('salaryOvertime').value
+    ) || 0);
+
+    const deduction = Math.max(0, Number(
+        document.getElementById('salaryDeduction').value
+    ) || 0);
+
+    const net = Math.max(0, base + bonus + overtime - deduction);
+
+    const payments = (tbData.salaryPayments || []).filter(p =>
+        p.employeeId === employeeId &&
+        p.startDate === startDate &&
+        p.endDate === endDate
+    );
+
+    const paid = payments.reduce((sum, p) =>
+        sum + Number(p.paymentAmount || 0), 0
+    );
+
+    const remaining = Math.max(0, net - paid);
+
+    const status = paid <= 0
+        ? 'Belum Dibayar'
+        : paid >= net
+            ? 'Lunas'
+            : 'Cicilan';
+
+    document.getElementById('salaryBase').textContent =
+        formatRupiah(base);
+
+    document.getElementById('salaryNet').textContent =
+        formatRupiah(net);
+
+    document.getElementById('salaryPaid').textContent =
+        formatRupiah(paid);
+
+    document.getElementById('salaryRemaining').textContent =
+        formatRupiah(remaining);
+
+    document.getElementById('salaryStatus').textContent = status;
+
+    window.currentSalaryCalculation = {
+        employeeId,
+        startDate,
+        endDate,
+        employeeName: employee?.name || '',
+        position: employee?.position || '',
+        salaryType: employee?.salaryType || '',
+        hadir, izin, sakit, alpa,
+        base, bonus, overtime, deduction,
+        net, paid, remaining, status
+    };
+}
+
+/* Hubungkan halaman Gaji ke menu */
+const showPageBeforeSalary = showPage;
+
+showPage = function(id, btn){
+    showPageBeforeSalary(id, btn);
+
+    if(id === 'gaji' && currentRole === 'Owner'){
+        renderSalaryPage();
+    }
+};
+
+function saveSalaryPayment(){
+    if(currentRole !== 'Owner') return;
+
+    calculateSalary();
+
+    const calc = window.currentSalaryCalculation;
+    if(!calc || !calc.employeeId){
+        return alert('Pilih karyawan terlebih dahulu.');
+    }
+
+    const amount = Number(
+        document.getElementById('salaryPaymentAmount').value
+    );
+
+    if(!Number.isFinite(amount) || amount <= 0){
+        return alert('Masukkan jumlah pembayaran yang valid.');
+    }
+
+    if(amount > calc.remaining){
+        return alert('Pembayaran melebihi sisa gaji.');
+    }
+
+    const payment = {
+        id: 'SAL-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+        employeeId: calc.employeeId,
+        employeeName: calc.employeeName,
+        startDate: calc.startDate,
+endDate: calc.endDate,
+        paymentDate: new Date().toISOString(),
+        salaryType: calc.salaryType,
+        hadir: calc.hadir,
+        izin: calc.izin,
+        sakit: calc.sakit,
+        alpa: calc.alpa,
+        base: calc.base,
+        bonus: calc.bonus,
+        overtime: calc.overtime,
+        deduction: calc.deduction,
+        totalSalary: calc.net,
+        paymentAmount: amount,
+        totalPaid: calc.paid + amount,
+        status: calc.paid + amount >= calc.net
+            ? 'Lunas' : 'Cicilan'
+    };
+
+    tbData.salaryPayments = tbData.salaryPayments || [];
+    tbData.salaryPayments.push(payment);
+
+    saveTBData();
+
+    document.getElementById('salaryPaymentAmount').value = 0;
+
+    calculateSalary();
+    renderSalaryHistory();
+
+    alert('Pembayaran gaji berhasil disimpan. Status: ' + payment.status);
+}
+
+
+function renderSalaryHistory(){
+    const startDate = document.getElementById('salaryHistoryStartDate').value;
+    const endDate = document.getElementById('salaryHistoryEndDate').value;
+
+    if(startDate && endDate && startDate > endDate){
+        alert('Tanggal awal tidak boleh melebihi tanggal akhir.');
+        return;
+    }
+
+    const records = (tbData.salaryPayments || [])
+        .filter(p => {
+            const paymentDate = p.paymentDate.slice(0,10);
+
+            return (!startDate || paymentDate >= startDate) &&
+                   (!endDate || paymentDate <= endDate);
+        })
+        .sort((a,b) =>
+            b.paymentDate.localeCompare(a.paymentDate)
+        );
+
+    document.getElementById('salaryHistoryTable').innerHTML =
+        records.map(p => `
+            <tr>
+                <td>${escapeHTML(p.paymentDate.slice(0,10))}</td>
+                <td>${escapeHTML(p.employeeName)}</td>
+                <td>
+                    ${escapeHTML(
+                        p.startDate && p.endDate
+                        ? p.startDate + ' s.d. ' + p.endDate
+                        : p.month || '-'
+                    )}
+                </td>
+                <td>${formatRupiah(p.paymentAmount)}</td>
+                <td>
+                    ${escapeHTML(p.status)}
+                    <br>
+                    <button onclick="printSalarySlip('${p.id}')">
+                        Cetak Slip
+                    </button>
+                </td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="5">Belum ada pembayaran gaji</td></tr>';
+}
+
+
+/* ===== CETAK SLIP GAJI ===== */
+
+function printSalarySlip(paymentId){
+
+    if(currentRole !== 'Owner') return;
+
+    const payments = tbData.salaryPayments || [];
+
+    const payment = paymentId
+        ? payments.find(p => p.id === paymentId)
+        : payments.filter(p =>
+            p.employeeId === document.getElementById('salaryEmployee').value &&
+p.startDate === document.getElementById('salaryStartDate').value &&
+p.endDate === document.getElementById('salaryEndDate').value
+        ).sort((a,b) =>
+            b.paymentDate.localeCompare(a.paymentDate)
+        )[0];
+
+    if(!payment){
+        return alert('Data pembayaran gaji belum ditemukan.');
+    }
+
+    const settings = tbData.settings || {};
+    const storeName = settings.name || 'TOKO BANGUNAN';
+
+    const rupiah = value => formatRupiah(Number(value) || 0);
+
+    const paidDate = new Date(payment.paymentDate)
+        .toLocaleDateString('id-ID');
+
+    const remaining = Math.max(
+        0,
+        Number(payment.totalSalary) - Number(payment.totalPaid)
+    );
+
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+    const width = paper === '80' ? 48 : 32;
+
+    if(window.AndroidPrinter){
+
+        const ESC = String.fromCharCode(27);
+        const GS = String.fromCharCode(29);
+
+        const clean = value =>
+            String(value ?? '')
+                .replace(/[\r\n]/g, ' ')
+                .replace(/[^\x20-\x7E]/g, '?');
+
+        const center = value =>
+            ESC + 'a' + String.fromCharCode(1) +
+            clean(value) + '\n' +
+            ESC + 'a' + String.fromCharCode(0);
+
+        const line = '-'.repeat(width);
+
+        let output = ESC + '@';
+
+        output += center(storeName);
+        output += center('SLIP PEMBAYARAN GAJI');
+        output += line + '\n';
+
+        output += 'Nama      : ' + clean(payment.employeeName) + '\n';
+        output += 'Jabatan   : ' + clean(payment.position || '-') + '\n';
+        output += 'Periode   : ' + clean(payment.startDate + ' s.d. ' + payment.endDate) + '\n';
+        output += 'Tanggal   : ' + paidDate + '\n';
+
+        output += line + '\n';
+        output += 'Gaji Pokok : ' + rupiah(payment.base) + '\n';
+        output += 'Bonus      : ' + rupiah(payment.bonus) + '\n';
+        output += 'Lembur     : ' + rupiah(payment.overtime) + '\n';
+        output += 'Potongan   : ' + rupiah(payment.deduction) + '\n';
+
+        output += line + '\n';
+        output += 'Total Gaji : ' + rupiah(payment.totalSalary) + '\n';
+        output += 'Pembayaran : ' + rupiah(payment.paymentAmount) + '\n';
+        output += 'Total Bayar: ' + rupiah(payment.totalPaid) + '\n';
+        output += 'Sisa Gaji  : ' + rupiah(remaining) + '\n';
+
+        output += line + '\n';
+        output += 'Hadir : ' + payment.hadir + '\n';
+        output += 'Izin  : ' + payment.izin + '\n';
+        output += 'Sakit : ' + payment.sakit + '\n';
+        output += 'Alpa  : ' + payment.alpa + '\n';
+
+        output += line + '\n';
+        output += center('STATUS: ' + payment.status);
+        output += '\n\n\n';
+        output += GS + 'V' + String.fromCharCode(0);
+
+        const result = AndroidPrinter.printRaw(output);
+
+        if(result !== 'PRINT_SUCCESS'){
+            alert('Gagal mencetak slip: ' + result);
+        }
+
+        return;
+    }
+
+    const win = window.open('', '_blank');
+
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak slip gaji.');
+    }
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Slip Gaji</title>
+            <style>
+                @page {
+                    size: ${paper === '80' ? '80mm' : '58mm'} auto;
+                    margin: 3mm;
+                }
+                body {
+                    font-family: Arial, sans-serif;
+                    font-size: 11px;
+                    color: #000;
+                }
+                h3, .center {
+                    text-align: center;
+                }
+                .line {
+                    border-top: 1px dashed #000;
+                    margin: 8px 0;
+                }
+                .row {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 5px;
+                    margin: 5px 0;
+                }
+                .bold {
+                    font-weight: bold;
+                }
+            </style>
+        </head>
+        <body>
+            <h3>${escapeHTML(storeName)}</h3>
+            <div class="center">SLIP PEMBAYARAN GAJI</div>
+            <div class="line"></div>
+
+            <p>Nama: ${escapeHTML(payment.employeeName)}</p>
+            <p>Jabatan: ${escapeHTML(payment.position || '-')}</p>
+            <p>Periode: ${escapeHTML(payment.startDate + ' s.d. ' + payment.endDate)}</p>
+            <p>Tanggal: ${paidDate}</p>
+
+            <div class="line"></div>
+
+            <div class="row"><span>Gaji Pokok</span><span>${rupiah(payment.base)}</span></div>
+            <div class="row"><span>Bonus</span><span>${rupiah(payment.bonus)}</span></div>
+            <div class="row"><span>Lembur</span><span>${rupiah(payment.overtime)}</span></div>
+            <div class="row"><span>Potongan</span><span>${rupiah(payment.deduction)}</span></div>
+
+            <div class="line"></div>
+
+            <div class="row bold"><span>Total Gaji</span><span>${rupiah(payment.totalSalary)}</span></div>
+            <div class="row"><span>Pembayaran Ini</span><span>${rupiah(payment.paymentAmount)}</span></div>
+            <div class="row"><span>Total Dibayar</span><span>${rupiah(payment.totalPaid)}</span></div>
+            <div class="row"><span>Sisa Gaji</span><span>${rupiah(remaining)}</span></div>
+
+            <div class="line"></div>
+
+            <p>Hadir: ${payment.hadir} | Izin: ${payment.izin}</p>
+            <p>Sakit: ${payment.sakit} | Alpa: ${payment.alpa}</p>
+
+            <div class="line"></div>
+            <h3>STATUS: ${escapeHTML(payment.status)}</h3>
+
+            <script>
+                window.onload = function(){
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
+}
+
+ 
 </script>
 <!-- PREVIEW STRUK -->
 <div id="receiptModal" style="
@@ -3781,14 +5652,16 @@ checkoutSale = function(){
     padding:20px 10px;
 ">
     <div style="
-        background:white;
-        color:#222;
-        width:100%;
-        max-width:380px;
-        margin:auto;
-        padding:18px;
-        border-radius:10px;
-    ">
+    background:white;
+    color:#222;
+    width:100%;
+    max-width:380px;
+    box-sizing:border-box;
+    margin:auto;
+    padding:12px;
+    border-radius:10px;
+    overflow-wrap:anywhere;
+">
         <div style="text-align:center;margin-bottom:15px">
             <h3 id="receiptStoreName">TOKO BANGUNAN</h3>
             <div id="receiptStoreAddress"></div>
