@@ -5245,6 +5245,8 @@ function saveSalaryPayment(){
     alert('Pembayaran gaji berhasil disimpan. Status: ' + payment.status);
 }
 
+
+
 function renderSalaryHistory(){
     const month = document.getElementById('salaryHistoryMonth').value;
 
@@ -5261,10 +5263,196 @@ function renderSalaryHistory(){
                 <td>${escapeHTML(p.employeeName)}</td>
                 <td>${escapeHTML(p.month)}</td>
                 <td>${formatRupiah(p.paymentAmount)}</td>
-                <td>${escapeHTML(p.status)}</td>
+                <td>
+                    ${escapeHTML(p.status)}
+                    <br>
+                    <button onclick="printSalarySlip('${p.id}')">
+                        Cetak Slip
+                    </button>
+                </td>
             </tr>
         `).join('') ||
         '<tr><td colspan="5">Belum ada pembayaran gaji</td></tr>';
+}
+
+/* ===== CETAK SLIP GAJI ===== */
+
+function printSalarySlip(paymentId){
+
+    if(currentRole !== 'Owner') return;
+
+    const payments = tbData.salaryPayments || [];
+
+    const payment = paymentId
+        ? payments.find(p => p.id === paymentId)
+        : payments.filter(p =>
+            p.employeeId === document.getElementById('salaryEmployee').value &&
+            p.month === document.getElementById('salaryMonth').value
+        ).sort((a,b) =>
+            b.paymentDate.localeCompare(a.paymentDate)
+        )[0];
+
+    if(!payment){
+        return alert('Data pembayaran gaji belum ditemukan.');
+    }
+
+    const settings = tbData.settings || {};
+    const storeName = settings.name || 'TOKO BANGUNAN';
+
+    const rupiah = value => formatRupiah(Number(value) || 0);
+
+    const paidDate = new Date(payment.paymentDate)
+        .toLocaleDateString('id-ID');
+
+    const remaining = Math.max(
+        0,
+        Number(payment.totalSalary) - Number(payment.totalPaid)
+    );
+
+    const paper = localStorage.getItem('tb_printer_paper') || '58';
+    const width = paper === '80' ? 48 : 32;
+
+    if(window.AndroidPrinter){
+
+        const ESC = String.fromCharCode(27);
+        const GS = String.fromCharCode(29);
+
+        const clean = value =>
+            String(value ?? '')
+                .replace(/[\r\n]/g, ' ')
+                .replace(/[^\x20-\x7E]/g, '?');
+
+        const center = value =>
+            ESC + 'a' + String.fromCharCode(1) +
+            clean(value) + '\n' +
+            ESC + 'a' + String.fromCharCode(0);
+
+        const line = '-'.repeat(width);
+
+        let output = ESC + '@';
+
+        output += center(storeName);
+        output += center('SLIP PEMBAYARAN GAJI');
+        output += line + '\n';
+
+        output += 'Nama      : ' + clean(payment.employeeName) + '\n';
+        output += 'Jabatan   : ' + clean(payment.position || '-') + '\n';
+        output += 'Periode   : ' + clean(payment.month) + '\n';
+        output += 'Tanggal   : ' + paidDate + '\n';
+
+        output += line + '\n';
+        output += 'Gaji Pokok : ' + rupiah(payment.base) + '\n';
+        output += 'Bonus      : ' + rupiah(payment.bonus) + '\n';
+        output += 'Lembur     : ' + rupiah(payment.overtime) + '\n';
+        output += 'Potongan   : ' + rupiah(payment.deduction) + '\n';
+
+        output += line + '\n';
+        output += 'Total Gaji : ' + rupiah(payment.totalSalary) + '\n';
+        output += 'Pembayaran : ' + rupiah(payment.paymentAmount) + '\n';
+        output += 'Total Bayar: ' + rupiah(payment.totalPaid) + '\n';
+        output += 'Sisa Gaji  : ' + rupiah(remaining) + '\n';
+
+        output += line + '\n';
+        output += 'Hadir : ' + payment.hadir + '\n';
+        output += 'Izin  : ' + payment.izin + '\n';
+        output += 'Sakit : ' + payment.sakit + '\n';
+        output += 'Alpa  : ' + payment.alpa + '\n';
+
+        output += line + '\n';
+        output += center('STATUS: ' + payment.status);
+        output += '\n\n\n';
+        output += GS + 'V' + String.fromCharCode(0);
+
+        const result = AndroidPrinter.printRaw(output);
+
+        if(result !== 'PRINT_SUCCESS'){
+            alert('Gagal mencetak slip: ' + result);
+        }
+
+        return;
+    }
+
+    const win = window.open('', '_blank');
+
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak slip gaji.');
+    }
+
+    win.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <title>Slip Gaji</title>
+            <style>
+                @page {
+                    size: ${paper === '80' ? '80mm' : '58mm'} auto;
+                    margin: 3mm;
+                }
+                body {
+                    font-family: Arial, sans-serif;
+                    font-size: 11px;
+                    color: #000;
+                }
+                h3, .center {
+                    text-align: center;
+                }
+                .line {
+                    border-top: 1px dashed #000;
+                    margin: 8px 0;
+                }
+                .row {
+                    display: flex;
+                    justify-content: space-between;
+                    gap: 5px;
+                    margin: 5px 0;
+                }
+                .bold {
+                    font-weight: bold;
+                }
+            </style>
+        </head>
+        <body>
+            <h3>${escapeHTML(storeName)}</h3>
+            <div class="center">SLIP PEMBAYARAN GAJI</div>
+            <div class="line"></div>
+
+            <p>Nama: ${escapeHTML(payment.employeeName)}</p>
+            <p>Jabatan: ${escapeHTML(payment.position || '-')}</p>
+            <p>Periode: ${escapeHTML(payment.month)}</p>
+            <p>Tanggal: ${paidDate}</p>
+
+            <div class="line"></div>
+
+            <div class="row"><span>Gaji Pokok</span><span>${rupiah(payment.base)}</span></div>
+            <div class="row"><span>Bonus</span><span>${rupiah(payment.bonus)}</span></div>
+            <div class="row"><span>Lembur</span><span>${rupiah(payment.overtime)}</span></div>
+            <div class="row"><span>Potongan</span><span>${rupiah(payment.deduction)}</span></div>
+
+            <div class="line"></div>
+
+            <div class="row bold"><span>Total Gaji</span><span>${rupiah(payment.totalSalary)}</span></div>
+            <div class="row"><span>Pembayaran Ini</span><span>${rupiah(payment.paymentAmount)}</span></div>
+            <div class="row"><span>Total Dibayar</span><span>${rupiah(payment.totalPaid)}</span></div>
+            <div class="row"><span>Sisa Gaji</span><span>${rupiah(remaining)}</span></div>
+
+            <div class="line"></div>
+
+            <p>Hadir: ${payment.hadir} | Izin: ${payment.izin}</p>
+            <p>Sakit: ${payment.sakit} | Alpa: ${payment.alpa}</p>
+
+            <div class="line"></div>
+            <h3>STATUS: ${escapeHTML(payment.status)}</h3>
+
+            <script>
+                window.onload = function(){
+                    window.print();
+                };
+            <\/script>
+        </body>
+        </html>
+    `);
+
+    win.document.close();
 }
 
  
