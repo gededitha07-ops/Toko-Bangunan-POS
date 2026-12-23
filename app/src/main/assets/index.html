@@ -2132,11 +2132,17 @@ function generateTransactionNumber(){
         localStorage.getItem(counterKey) || 0
     );
 
-    // Bandingkan dengan nomor tertinggi dalam riwayat
+    // Abaikan nomor transaksi lama yang berasal dari Date.now()
+    // Nomor berurutan maksimal 9 digit.
+    if(!Number.isSafeInteger(lastNumber) || lastNumber > 999999999){
+        lastNumber = 0;
+    }
+
+    // Cari nomor berurutan terbesar di riwayat transaksi.
     (tbData.transactions || []).forEach(t => {
         const match = String(t.id || '').match(/^TRX-(\d+)$/);
 
-        if(match){
+        if(match && match[1].length <= 9){
             lastNumber = Math.max(
                 lastNumber,
                 Number(match[1])
@@ -2146,7 +2152,6 @@ function generateTransactionNumber(){
 
     const nextNumber = lastNumber + 1;
 
-    // Simpan sebelum nomor digunakan
     localStorage.setItem(
         counterKey,
         String(nextNumber)
@@ -2154,6 +2159,7 @@ function generateTransactionNumber(){
 
     return 'TRX-' + String(nextNumber).padStart(4, '0');
 }
+
 
  
 function formatRupiah(value){
