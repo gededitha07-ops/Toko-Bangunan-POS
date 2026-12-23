@@ -3055,11 +3055,11 @@ function renderDebtReport(){
 
 
 function printDebtReport(){
+
     const month = document.getElementById('debtReportMonth').value;
 
     if(!month){
-        alert('Silakan pilih bulan laporan terlebih dahulu.');
-        return;
+        return alert('Pilih bulan laporan terlebih dahulu.');
     }
 
     const debts = (tbData.debts || []).filter(d =>
@@ -3072,11 +3072,11 @@ function printDebtReport(){
         (d.payments || []).forEach(p => {
             if(String(p.date || '').slice(0,7) === month){
                 payments.push({
-                    date: p.date,
-                    customer: d.customer,
-                    transactionId: d.transactionId,
-                    amount: Number(p.amount || 0),
-                    note: p.note || '-'
+                    date:p.date,
+                    customer:d.customer,
+                    transactionId:d.transactionId,
+                    amount:Number(p.amount || 0),
+                    note:p.note || '-'
                 });
             }
         });
@@ -3094,120 +3094,191 @@ function printDebtReport(){
         sum + Number(d.remaining || 0), 0
     );
 
-    const detailBon = debts.map(d => `
-        <div class="item">
-            <strong>${escapeHTML(d.customer)}</strong>
-            <div>No. Transaksi: ${escapeHTML(d.transactionId)}</div>
-            <div>Tanggal: ${new Date(d.date).toLocaleDateString('id-ID')}</div>
-            <div>Total Bon: ${formatRupiah(d.total)}</div>
-            <div>Terbayar: ${formatRupiah(d.paid)}</div>
-            <div>Sisa: <strong>${formatRupiah(d.remaining)}</strong></div>
-            <div>Status: ${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</div>
+    const settings = tbData.settings || {};
+    const namaToko = settings.name || 'Toko Bangunan POS';
+    const alamat = settings.address || '';
+    const telepon = settings.phone || '';
+    const footer = settings.footer || 'Terima kasih telah berbelanja';
+
+    const reportHtml = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>Laporan Bon</title>
+
+        <style>
+            body{
+                font-family:Arial,sans-serif;
+                padding:15px;
+                color:#222;
+            }
+
+            h2,h3{
+                text-align:center;
+            }
+
+            .identitas{
+                text-align:center;
+                line-height:1.5;
+            }
+
+            .summary{
+                margin:20px 0;
+                border:1px solid #ccc;
+                padding:12px;
+            }
+
+            .summary div{
+                margin:7px 0;
+            }
+
+            table{
+                width:100%;
+                border-collapse:collapse;
+                margin-bottom:20px;
+            }
+
+            th,td{
+                border:1px solid #ccc;
+                padding:7px;
+                text-align:left;
+                font-size:11px;
+            }
+
+            th{
+                background:#eee;
+            }
+
+            .footer{
+                text-align:center;
+                margin-top:25px;
+            }
+
+            @media print{
+                body{
+                    padding:10px;
+                }
+            }
+        </style>
+    </head>
+
+    <body>
+
+        <h2>LAPORAN BON / PIUTANG</h2>
+
+        <div class="identitas">
+            <strong>${escapeHTML(namaToko)}</strong><br>
+            ${escapeHTML(alamat)}<br>
+            ${escapeHTML(telepon)}
+            <br>
+            Periode: ${escapeHTML(month)}
         </div>
-    `).join('') || '<p>Tidak ada bon pada bulan ini.</p>';
 
-    const detailPembayaran = payments.map(p => `
-        <div class="item">
-            <strong>${escapeHTML(p.customer)}</strong>
-            <div>Tanggal: ${new Date(p.date).toLocaleDateString('id-ID')}</div>
-            <div>No. Transaksi: ${escapeHTML(p.transactionId)}</div>
-            <div>Jumlah: ${formatRupiah(p.amount)}</div>
-            <div>Keterangan: ${escapeHTML(p.note)}</div>
+        <div class="summary">
+            <div>Total Bon Baru:
+                <strong>${formatRupiah(totalBon)}</strong>
+            </div>
+
+            <div>Pembayaran Diterima:
+                <strong>${formatRupiah(totalPembayaran)}</strong>
+            </div>
+
+            <div>Sisa Piutang Saat Ini:
+                <strong>${formatRupiah(totalSisa)}</strong>
+            </div>
         </div>
-    `).join('') || '<p>Belum ada pembayaran bulan ini.</p>';
 
-    const win = window.open('', '_blank');
+        <h3>DAFTAR BON BULAN INI</h3>
 
-    if(!win){
-        alert('Jendela cetak terblokir. Izinkan pop-up pada browser.');
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>No. Transaksi</th>
+                    <th>Total</th>
+                    <th>Terbayar</th>
+                    <th>Sisa</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${debts.map(d => `
+                    <tr>
+                        <td>${new Date(d.date).toLocaleDateString('id-ID')}</td>
+                        <td>${escapeHTML(d.customer)}</td>
+                        <td>${escapeHTML(d.transactionId)}</td>
+                        <td>${formatRupiah(d.total)}</td>
+                        <td>${formatRupiah(d.paid)}</td>
+                        <td>${formatRupiah(d.remaining)}</td>
+                        <td>${Number(d.remaining)<=0?'Lunas':'Belum Lunas'}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="7">Tidak ada bon</td></tr>'}
+            </tbody>
+        </table>
+
+        <h3>RINCIAN PEMBAYARAN BULAN INI</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tanggal</th>
+                    <th>Pelanggan</th>
+                    <th>No. Transaksi</th>
+                    <th>Jumlah</th>
+                    <th>Keterangan</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                ${payments.map(p => `
+                    <tr>
+                        <td>${new Date(p.date).toLocaleDateString('id-ID')}</td>
+                        <td>${escapeHTML(p.customer)}</td>
+                        <td>${escapeHTML(p.transactionId)}</td>
+                        <td>${formatRupiah(p.amount)}</td>
+                        <td>${escapeHTML(p.note)}</td>
+                    </tr>
+                `).join('') || '<tr><td colspan="5">Belum ada pembayaran</td></tr>'}
+            </tbody>
+        </table>
+
+        <div class="footer">
+            ${escapeHTML(footer)}
+            <br><br>
+            Dicetak: ${new Date().toLocaleString('id-ID')}
+        </div>
+
+    </body>
+    </html>
+    `;
+
+    // CETAK MELALUI APLIKASI ANDROID
+    if(
+        typeof AndroidReport !== 'undefined' &&
+        AndroidReport.printReport
+    ){
+        AndroidReport.printReport(reportHtml);
         return;
     }
 
-    win.document.write(`
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>Laporan Bon ${month}</title>
-            <style>
-                *{box-sizing:border-box}
-                body{
-                    font-family:Arial,sans-serif;
-                    font-size:12px;
-                    color:#000;
-                    margin:0;
-                    padding:8px;
-                }
-                h2,h3{
-                    text-align:center;
-                    margin:5px 0;
-                }
-                h2{font-size:16px}
-                h3{
-                    font-size:13px;
-                    margin-top:18px;
-                    border-bottom:1px solid #000;
-                    padding-bottom:5px;
-                }
-                .summary{
-                    border:1px solid #000;
-                    padding:8px;
-                    margin-top:12px;
-                }
-                .summary div{
-                    margin:5px 0;
-                }
-                .item{
-                    border-bottom:1px dashed #555;
-                    padding:8px 0;
-                    line-height:1.5;
-                    page-break-inside:avoid;
-                }
-                .footer{
-                    text-align:center;
-                    margin-top:20px;
-                    font-size:10px;
-                }
-                @page{
-                    size:auto;
-                    margin:5mm;
-                }
-                @media print{
-                    body{padding:0}
-                }
-            </style>
-        </head>
-        <body>
-            <h2>LAPORAN BON / PIUTANG</h2>
-            <div style="text-align:center">
-                Toko Bangunan POS<br>
-                Periode: ${month}
-            </div>
+    // CETAK MELALUI BROWSER
+    const win = window.open('', '_blank');
 
-            <div class="summary">
-                <div>Total Bon Baru: <strong>${formatRupiah(totalBon)}</strong></div>
-                <div>Pembayaran Diterima: <strong>${formatRupiah(totalPembayaran)}</strong></div>
-                <div>Sisa Piutang Saat Ini: <strong>${formatRupiah(totalSisa)}</strong></div>
-            </div>
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak laporan.');
+    }
 
-            <h3>DAFTAR BON BULAN INI</h3>
-            ${detailBon}
-
-            <h3>RINCIAN PEMBAYARAN BULAN INI</h3>
-            ${detailPembayaran}
-
-            <div class="footer">
-                Dicetak pada ${new Date().toLocaleString('id-ID')}
-            </div>
-        </body>
-        </html>
-    `);
-
+    win.document.open();
+    win.document.write(reportHtml);
+    win.document.write(
+        '<script>window.onload=function(){window.print()}<\/script>'
+    );
     win.document.close();
-    win.onload = function(){
-        win.focus();
-        win.print();
-    };
 }
+
 
 
 /* PEMBARUAN NAVIGASI */
