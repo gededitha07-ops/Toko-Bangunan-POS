@@ -3120,7 +3120,9 @@ function viewTransaction(id){
   '\nPelanggan: '+t.customer+
   '\nPembayaran: '+t.payment+
   '\n\n'+items+
-  '\n\nTotal: '+formatRupiah(t.total)+
+  '\n\nSubtotal: '+formatRupiah(t.subtotal ?? t.total)+
+  '\nDiskon: '+formatRupiah(t.discount || 0)+
+  '\nTotal: '+formatRupiah(t.total)+
   '\nDibayar: '+formatRupiah(t.paid)+
   '\nKembalian: '+formatRupiah(t.change)
  );
