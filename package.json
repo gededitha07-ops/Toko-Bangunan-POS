@@ -5,9 +5,9 @@
   "private": true,
   "main": "electron/main.js",
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win"
-  },
+  "start": "electron .",
+  "dist": "electron-builder --win --publish never"
+},
   "devDependencies": {
     "electron": "45.8.2",
     "electron-builder": "26.0.12"
