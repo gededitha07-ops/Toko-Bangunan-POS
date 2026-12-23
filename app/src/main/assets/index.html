@@ -2733,32 +2733,48 @@ function removeCartItem(id){
  saleCart=saleCart.filter(i=>i.productId!==id);
  renderCart();
 }
+function getCartSubtotal(){
+    return saleCart.reduce(
+        (sum,item)=>sum+item.price*item.qty,0
+    );
+}
+
+function getCartDiscount(){
+    const input = document.getElementById('saleDiscount');
+    const discount = Math.max(0, Number(input?.value) || 0);
+
+    return Math.min(discount, getCartSubtotal());
+}
 
 function getCartTotal(){
- return saleCart.reduce((sum,item)=>sum+item.price*item.qty,0);
+    return getCartSubtotal() - getCartDiscount();
 }
 
 function renderCart(){
- const table=document.getElementById('cartTable');
- if(!table)return;
+    const table=document.getElementById('cartTable');
+    if(!table)return;
 
- table.innerHTML=saleCart.map(item=>`
- <tr>
- <td>${escapeHTML(item.name)}</td>
- <td>${formatRupiah(item.price)}</td>
- <td>
- <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
- ${item.qty}
- <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
- </td>
- <td>${formatRupiah(item.price*item.qty)}</td>
- <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
- </tr>
- `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
+    table.innerHTML=saleCart.map(item=>`
+        <tr>
+            <td>${escapeHTML(item.name)}</td>
+            <td>${formatRupiah(item.price)}</td>
+            <td>
+                <button class="secondary" onclick="changeCartQty('${item.productId}',-1)">−</button>
+                ${item.qty}
+                <button class="secondary" onclick="changeCartQty('${item.productId}',1)">+</button>
+            </td>
+            <td>${formatRupiah(item.price*item.qty)}</td>
+            <td><button class="danger" onclick="removeCartItem('${item.productId}')">Hapus</button></td>
+        </tr>
+    `).join('') || '<tr><td colspan="5">Keranjang masih kosong</td></tr>';
 
- document.getElementById('cartTotal').textContent=
-  'Total: '+formatRupiah(getCartTotal());
- updateSaleChange();
+    document.getElementById('cartSubtotal').textContent =
+        'Subtotal: '+formatRupiah(getCartSubtotal());
+
+    document.getElementById('cartTotal').textContent =
+        'Total setelah diskon: '+formatRupiah(getCartTotal());
+
+    updateSaleChange();
 }
 
 function clearCart(){
