@@ -1878,6 +1878,119 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
  
 </section>
  
+<section id="karyawan" class="page" data-owner>
+    <h2>Karyawan & Absensi</h2>
+
+    <div class="card">
+        <h3>Tambah / Edit Karyawan</h3>
+
+        <input type="hidden" id="employeeId">
+
+        <div class="field">
+            <label>Nama Karyawan</label>
+            <input id="employeeName" placeholder="Nama lengkap">
+        </div>
+
+        <div class="field">
+            <label>Jabatan</label>
+            <input id="employeePosition" placeholder="Contoh: Kasir">
+        </div>
+
+        <div class="field">
+            <label>Nomor Telepon</label>
+            <input id="employeePhone" placeholder="Nomor telepon">
+        </div>
+
+        <div class="field">
+            <label>Metode Gaji</label>
+            <select id="employeeSalaryType">
+                <option value="monthly">Bulanan Tetap</option>
+                <option value="daily">Harian</option>
+            </select>
+        </div>
+
+        <div class="field">
+            <label>Nominal Gaji (Rp)</label>
+            <input type="number" id="employeeSalary"
+                min="0" placeholder="Masukkan nominal gaji">
+        </div>
+
+        <button class="primary" onclick="saveEmployee()">
+            Simpan Karyawan
+        </button>
+        <button onclick="resetEmployeeForm()">Batal</button>
+    </div>
+
+    <div class="card">
+        <h3>Daftar Karyawan</h3>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Jabatan</th>
+                        <th>Metode Gaji</th>
+                        <th>Nominal</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="employeeTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Catat Absensi</h3>
+
+        <div class="field">
+            <label>Karyawan</label>
+            <select id="attendanceEmployee"></select>
+        </div>
+
+        <div class="field">
+            <label>Tanggal</label>
+            <input type="date" id="attendanceDate">
+        </div>
+
+        <div class="field">
+            <label>Status Kehadiran</label>
+            <select id="attendanceStatus">
+                <option value="Hadir">Hadir</option>
+                <option value="Izin">Izin</option>
+                <option value="Sakit">Sakit</option>
+                <option value="Alpa">Alpa</option>
+            </select>
+        </div>
+
+        <button class="primary" onclick="saveAttendance()">
+            Simpan Absensi
+        </button>
+    </div>
+
+    <div class="card">
+        <h3>Riwayat Absensi</h3>
+        <div class="field">
+            <label>Filter Bulan</label>
+            <input type="month" id="attendanceMonth"
+                onchange="renderAttendance()">
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Nama</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="attendanceTable"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+ 
 <section id="printer" class="page">
     <div class="page-header">
         <h2>Pengaturan Printer</h2>
