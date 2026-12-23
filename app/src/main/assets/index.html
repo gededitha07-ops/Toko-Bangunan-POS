@@ -5090,15 +5090,13 @@ function renderSalaryPage(){
     renderSalaryHistory();
 }
 
+
 function calculateSalary(){
-    const employeeId =
-        document.getElementById('salaryEmployee').value;
+    const employeeId = document.getElementById('salaryEmployee').value;
+    const month = document.getElementById('salaryMonth').value;
 
-    const month =
-        document.getElementById('salaryMonth').value;
-
-    const employee =
-        (tbData.employees || []).find(e => e.id === employeeId);
+    const employee = (tbData.employees || [])
+        .find(e => e.id === employeeId);
 
     const records = (tbData.attendance || []).filter(a =>
         a.employeeId === employeeId &&
@@ -5121,24 +5119,38 @@ function calculateSalary(){
     const salary = employee ? Number(employee.salary) || 0 : 0;
 
     const base = employee
-        ? (employee.salaryType === 'daily'
-            ? salary * hadir
-            : salary)
+        ? (employee.salaryType === 'daily' ? salary * hadir : salary)
         : 0;
 
-    const bonus = Math.max(0,
-        Number(document.getElementById('salaryBonus').value) || 0
-    );
+    const bonus = Math.max(0, Number(
+        document.getElementById('salaryBonus').value
+    ) || 0);
 
-    const overtime = Math.max(0,
-        Number(document.getElementById('salaryOvertime').value) || 0
-    );
+    const overtime = Math.max(0, Number(
+        document.getElementById('salaryOvertime').value
+    ) || 0);
 
-    const deduction = Math.max(0,
-        Number(document.getElementById('salaryDeduction').value) || 0
-    );
+    const deduction = Math.max(0, Number(
+        document.getElementById('salaryDeduction').value
+    ) || 0);
 
     const net = Math.max(0, base + bonus + overtime - deduction);
+
+    const payments = (tbData.salaryPayments || []).filter(p =>
+        p.employeeId === employeeId && p.month === month
+    );
+
+    const paid = payments.reduce((sum, p) =>
+        sum + Number(p.paymentAmount || 0), 0
+    );
+
+    const remaining = Math.max(0, net - paid);
+
+    const status = paid <= 0
+        ? 'Belum Dibayar'
+        : paid >= net
+            ? 'Lunas'
+            : 'Cicilan';
 
     document.getElementById('salaryBase').textContent =
         formatRupiah(base);
@@ -5146,20 +5158,24 @@ function calculateSalary(){
     document.getElementById('salaryNet').textContent =
         formatRupiah(net);
 
+    document.getElementById('salaryPaid').textContent =
+        formatRupiah(paid);
+
+    document.getElementById('salaryRemaining').textContent =
+        formatRupiah(remaining);
+
+    document.getElementById('salaryStatus').textContent = status;
+
     window.currentSalaryCalculation = {
-        employeeId,
-        month,
-        hadir,
-        izin,
-        sakit,
-        alpa,
-        base,
-        bonus,
-        overtime,
-        deduction,
-        net
+        employeeId, month, employeeName: employee?.name || '',
+        position: employee?.position || '',
+        salaryType: employee?.salaryType || '',
+        hadir, izin, sakit, alpa,
+        base, bonus, overtime, deduction,
+        net, paid, remaining, status
     };
 }
+
 
 /* Hubungkan halaman Gaji ke menu */
 const showPageBeforeSalary = showPage;
@@ -5171,6 +5187,85 @@ showPage = function(id, btn){
         renderSalaryPage();
     }
 };
+
+function saveSalaryPayment(){
+    if(currentRole !== 'Owner') return;
+
+    calculateSalary();
+
+    const calc = window.currentSalaryCalculation;
+    if(!calc || !calc.employeeId){
+        return alert('Pilih karyawan terlebih dahulu.');
+    }
+
+    const amount = Number(
+        document.getElementById('salaryPaymentAmount').value
+    );
+
+    if(!Number.isFinite(amount) || amount <= 0){
+        return alert('Masukkan jumlah pembayaran yang valid.');
+    }
+
+    if(amount > calc.remaining){
+        return alert('Pembayaran melebihi sisa gaji.');
+    }
+
+    const payment = {
+        id: 'SAL-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+        employeeId: calc.employeeId,
+        employeeName: calc.employeeName,
+        month: calc.month,
+        paymentDate: new Date().toISOString(),
+        salaryType: calc.salaryType,
+        hadir: calc.hadir,
+        izin: calc.izin,
+        sakit: calc.sakit,
+        alpa: calc.alpa,
+        base: calc.base,
+        bonus: calc.bonus,
+        overtime: calc.overtime,
+        deduction: calc.deduction,
+        totalSalary: calc.net,
+        paymentAmount: amount,
+        totalPaid: calc.paid + amount,
+        status: calc.paid + amount >= calc.net
+            ? 'Lunas' : 'Cicilan'
+    };
+
+    tbData.salaryPayments = tbData.salaryPayments || [];
+    tbData.salaryPayments.push(payment);
+
+    saveTBData();
+
+    document.getElementById('salaryPaymentAmount').value = 0;
+
+    calculateSalary();
+    renderSalaryHistory();
+
+    alert('Pembayaran gaji berhasil disimpan. Status: ' + payment.status);
+}
+
+function renderSalaryHistory(){
+    const month = document.getElementById('salaryHistoryMonth').value;
+
+    const records = (tbData.salaryPayments || [])
+        .filter(p => !month || p.month === month)
+        .sort((a,b) =>
+            b.paymentDate.localeCompare(a.paymentDate)
+        );
+
+    document.getElementById('salaryHistoryTable').innerHTML =
+        records.map(p => `
+            <tr>
+                <td>${escapeHTML(p.paymentDate.slice(0,10))}</td>
+                <td>${escapeHTML(p.employeeName)}</td>
+                <td>${escapeHTML(p.month)}</td>
+                <td>${formatRupiah(p.paymentAmount)}</td>
+                <td>${escapeHTML(p.status)}</td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="5">Belum ada pembayaran gaji</td></tr>';
+}
 
  
 </script>
