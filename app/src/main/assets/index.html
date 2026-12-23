@@ -4058,6 +4058,7 @@ function loadPrinterSettings(){
         preview.textContent = storeName;
     }
 }
+
 function reconnectBluetoothPrinter(){
 
     if(!window.AndroidPrinter) return;
@@ -4074,14 +4075,24 @@ function reconnectBluetoothPrinter(){
 
     const result = AndroidPrinter.connectPrinter(address);
 
+    const status = document.getElementById('printerStatus');
+
     if(result === 'CONNECTED'){
-        const status = document.getElementById('printerStatus');
 
         if(status){
             status.textContent = 'Printer terhubung kembali';
         }
+
+    } else {
+
+        if(status){
+            status.textContent = 'Printer belum terhubung';
+        }
+
+        console.log('Auto-connect printer:', result);
     }
 }
+
 
 function connectBluetoothPrinter(){
 
