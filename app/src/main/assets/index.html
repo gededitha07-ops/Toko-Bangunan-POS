@@ -2598,9 +2598,10 @@ function showPage(id,btn){
     if(id === 'dashboard') refreshDashboard();
 
     if(id === 'kasir'){
-        renderSaleProducts();
-        renderCart();
-    }
+    renderSaleProducts();
+    renderCart();
+    refreshSaleCustomerOptions();
+}
 
     if(id === 'produk'){
         renderProducts();
