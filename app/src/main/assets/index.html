@@ -2152,17 +2152,38 @@ function saveTBData(){
  localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
 }
 
- function generateTransactionNumber(){
-    const numbers = (tbData.transactions || [])
-        .map(t => {
-            const match = String(t.id || '').match(/^TRX-(\d+)$/);
-            return match ? Number(match[1]) : 0;
-        });
+ 
+function generateTransactionNumber(){
 
-    const nextNumber = Math.max(0, ...numbers) + 1;
+    const counterKey = 'tb_last_transaction_number';
+
+    let lastNumber = Number(
+        localStorage.getItem(counterKey) || 0
+    );
+
+    // Bandingkan dengan nomor tertinggi dalam riwayat
+    (tbData.transactions || []).forEach(t => {
+        const match = String(t.id || '').match(/^TRX-(\d+)$/);
+
+        if(match){
+            lastNumber = Math.max(
+                lastNumber,
+                Number(match[1])
+            );
+        }
+    });
+
+    const nextNumber = lastNumber + 1;
+
+    // Simpan sebelum nomor digunakan
+    localStorage.setItem(
+        counterKey,
+        String(nextNumber)
+    );
 
     return 'TRX-' + String(nextNumber).padStart(4, '0');
- }
+}
+
  
 function formatRupiah(value){
  return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
@@ -4183,11 +4204,17 @@ function backupData(){
     }
 
     const backup = {
-        app: 'Toko Bangunan POS',
-        version: 1,
-        backupDate: new Date().toISOString(),
-        data: tbData
-    };
+    app: 'Toko Bangunan POS',
+    version: 1,
+    backupDate: new Date().toISOString(),
+
+    lastTransactionNumber: (tbData.transactions || []).reduce((max, t) => {
+        const match = String(t.id || '').match(/^TRX-(\d+)$/);
+        return match ? Math.max(max, Number(match[1])) : max;
+    }, Number(localStorage.getItem('tb_last_transaction_number') || 0)),
+
+    data: tbData
+};
 
     const json = JSON.stringify(backup, null, 2);
     const fileName = 'Backup-Toko-Bangunan-' +
@@ -4280,8 +4307,31 @@ function applyBackupData(json){
         throw new Error('Format backup tidak valid.');
     }
 
-    tbData = data;
-    saveTBData();
+    // Pulihkan nomor transaksi terakhir tanpa menurunkan nomor yang sudah ada
+const restoredLastNumber = Number(
+    backup.lastTransactionNumber || 0
+);
+
+const historyLastNumber = (data.transactions || []).reduce((max, t) => {
+    const match = String(t.id || '').match(/^TRX-(\d+)$/);
+    return match ? Math.max(max, Number(match[1])) : max;
+}, 0);
+
+const existingLastNumber = Number(
+    localStorage.getItem('tb_last_transaction_number') || 0
+);
+
+localStorage.setItem(
+    'tb_last_transaction_number',
+    String(Math.max(
+        restoredLastNumber,
+        historyLastNumber,
+        existingLastNumber
+    ))
+);
+
+tbData = data;
+saveTBData();
 
     alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
     location.reload();
