@@ -1878,8 +1878,26 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 <button class="primary" onclick="printReport()">Cetak Laporan</button>
 </div>
 </div>
-</section>
 
+ <div class="card">
+    <h3>Pelanggan Masih Memiliki Bon</h3>
+
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Pelanggan</th>
+                    <th>Jumlah Bon</th>
+                    <th>Total Sisa Bon</th>
+                </tr>
+            </thead>
+            <tbody id="outstandingDebtReport"></tbody>
+        </table>
+    </div>
+</div>
+ 
+</section>
+ 
 <section id="printer" class="page">
     <div class="page-header">
         <h2>Pengaturan Printer</h2>
@@ -3703,8 +3721,49 @@ function renderReport(){
                 <td>${formatRupiah(laba)}</td>
             </tr>`;
 
-        }).join('') ||
+                }).join('') ||
         '<tr><td colspan="6">Tidak ada transaksi pada periode ini</td></tr>';
+
+    // DAFTAR PELANGGAN YANG MASIH MEMILIKI BON
+    const debtTable = document.getElementById('outstandingDebtReport');
+
+    if(debtTable){
+
+        const grouped = {};
+
+        (tbData.debts || []).forEach(d => {
+
+            const remaining = Number(d.remaining || 0);
+
+            if(remaining <= 0) return;
+
+            const customer = String(d.customer || 'Umum').trim();
+            const key = customer.toLowerCase();
+
+            if(!grouped[key]){
+                grouped[key] = {
+                    customer: customer,
+                    count: 0,
+                    remaining: 0
+                };
+            }
+
+            grouped[key].count++;
+            grouped[key].remaining += remaining;
+        });
+
+        const customers = Object.values(grouped)
+            .sort((a,b) => b.remaining - a.remaining);
+
+        debtTable.innerHTML = customers.map(c => `
+            <tr>
+                <td>${escapeHTML(c.customer)}</td>
+                <td>${c.count}</td>
+                <td>${formatRupiah(c.remaining)}</td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="3">Tidak ada pelanggan yang memiliki bon.</td></tr>';
+    }
 }
 
 function printReport(){
