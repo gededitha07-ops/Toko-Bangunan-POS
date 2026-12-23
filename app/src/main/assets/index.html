@@ -4776,7 +4776,173 @@ checkoutSale = function(){
 
         showReceipt(transaction);
     }
-};    
+}; 
+ 
+/* ===== KARYAWAN DAN ABSENSI ===== */
+
+function renderEmployeePage(){
+    if(currentRole !== 'Owner') return;
+
+    const employees = tbData.employees || [];
+
+    document.getElementById('employeeTable').innerHTML =
+        employees.map(e => `
+            <tr>
+                <td>${escapeHTML(e.name)}</td>
+                <td>${escapeHTML(e.position || '-')}</td>
+                <td>${e.salaryType === 'daily' ? 'Harian' : 'Bulanan'}</td>
+                <td>${formatRupiah(e.salary)}</td>
+                <td>
+                    <button onclick="editEmployee('${e.id}')">Edit</button>
+                    <button onclick="deleteEmployee('${e.id}')">Hapus</button>
+                </td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="5">Belum ada karyawan</td></tr>';
+
+    document.getElementById('attendanceEmployee').innerHTML =
+        employees.map(e => `
+            <option value="${e.id}">${escapeHTML(e.name)}</option>
+        `).join('');
+
+    renderAttendance();
+}
+
+function saveEmployee(){
+    if(currentRole !== 'Owner') return;
+
+    const id = document.getElementById('employeeId').value;
+    const name = document.getElementById('employeeName').value.trim();
+    const position = document.getElementById('employeePosition').value.trim();
+    const phone = document.getElementById('employeePhone').value.trim();
+    const salaryType = document.getElementById('employeeSalaryType').value;
+    const salary = Number(document.getElementById('employeeSalary').value);
+
+    if(!name) return alert('Nama karyawan wajib diisi.');
+    if(!Number.isFinite(salary) || salary <= 0){
+        return alert('Nominal gaji harus lebih dari 0.');
+    }
+
+    const employees = tbData.employees || [];
+    const existing = employees.find(e => e.id === id);
+
+    if(existing){
+        Object.assign(existing, {name, position, phone, salaryType, salary});
+    } else {
+        employees.push({
+            id: 'EMP-' + Date.now() + '-' + Math.floor(Math.random()*1000),
+            name, position, phone, salaryType, salary
+        });
+    }
+
+    tbData.employees = employees;
+    saveTBData();
+    resetEmployeeForm();
+    renderEmployeePage();
+    alert('Data karyawan berhasil disimpan.');
+}
+
+function editEmployee(id){
+    const e = tbData.employees.find(x => x.id === id);
+    if(!e) return;
+
+    document.getElementById('employeeId').value = e.id;
+    document.getElementById('employeeName').value = e.name;
+    document.getElementById('employeePosition').value = e.position || '';
+    document.getElementById('employeePhone').value = e.phone || '';
+    document.getElementById('employeeSalaryType').value = e.salaryType;
+    document.getElementById('employeeSalary').value = e.salary;
+
+    document.getElementById('employeeName').focus();
+}
+
+function deleteEmployee(id){
+    if(currentRole !== 'Owner') return;
+
+    if(!confirm('Hapus karyawan ini? Riwayat absensi tetap disimpan.')) return;
+
+    tbData.employees = tbData.employees.filter(e => e.id !== id);
+    saveTBData();
+    renderEmployeePage();
+}
+
+function resetEmployeeForm(){
+    ['employeeId','employeeName','employeePosition',
+     'employeePhone','employeeSalary'].forEach(id => {
+        document.getElementById(id).value = '';
+    });
+
+    document.getElementById('employeeSalaryType').value = 'monthly';
+}
+
+function saveAttendance(){
+    if(currentRole !== 'Owner') return;
+
+    const employeeId = document.getElementById('attendanceEmployee').value;
+    const date = document.getElementById('attendanceDate').value;
+    const status = document.getElementById('attendanceStatus').value;
+
+    if(!employeeId) return alert('Pilih karyawan terlebih dahulu.');
+    if(!date) return alert('Pilih tanggal absensi.');
+
+    const employee = tbData.employees.find(e => e.id === employeeId);
+    if(!employee) return alert('Data karyawan tidak ditemukan.');
+
+    const records = tbData.attendance || [];
+    const existing = records.find(a =>
+        a.employeeId === employeeId && a.date === date
+    );
+
+    if(existing){
+        existing.status = status;
+    } else {
+        records.push({
+            id: 'ATT-' + Date.now(),
+            employeeId,
+            employeeName: employee.name,
+            date,
+            status
+        });
+    }
+
+    tbData.attendance = records;
+    saveTBData();
+    renderAttendance();
+    alert('Absensi berhasil disimpan.');
+}
+
+function renderAttendance(){
+    const month = document.getElementById('attendanceMonth').value;
+
+    const records = (tbData.attendance || [])
+        .filter(a => !month || a.date.slice(0,7) === month)
+        .sort((a,b) => b.date.localeCompare(a.date));
+
+    document.getElementById('attendanceTable').innerHTML =
+        records.map(a => `
+            <tr>
+                <td>${escapeHTML(a.date)}</td>
+                <td>${escapeHTML(a.employeeName)}</td>
+                <td>${escapeHTML(a.status)}</td>
+            </tr>
+        `).join('') ||
+        '<tr><td colspan="3">Belum ada data absensi</td></tr>';
+}
+
+/* Hubungkan halaman Karyawan ke menu */
+const showPageBeforeEmployee = showPage;
+
+showPage = function(id, btn){
+    showPageBeforeEmployee(id, btn);
+
+    if(id === 'karyawan' && currentRole === 'Owner'){
+        renderEmployeePage();
+    }
+};
+
+document.getElementById('attendanceDate').value =
+    new Date().toISOString().slice(0,10);
+
 </script>
 <!-- PREVIEW STRUK -->
 <div id="receiptModal" style="
