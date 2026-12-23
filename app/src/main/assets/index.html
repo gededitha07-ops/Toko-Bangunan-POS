@@ -2090,6 +2090,10 @@ function login(){
  applyRoleAccess();
  showPage('dashboard');
  refreshDashboard();
+ // COBA HUBUNGKAN KEMBALI PRINTER BLUETOOTH
+setTimeout(() => {
+    reconnectBluetoothPrinter();
+}, 1000);
 }
 
 function logout(){
@@ -4054,7 +4058,30 @@ function loadPrinterSettings(){
         preview.textContent = storeName;
     }
 }
+function reconnectBluetoothPrinter(){
 
+    if(!window.AndroidPrinter) return;
+
+    const address = localStorage.getItem('tb_printer_address');
+
+    if(!address) return;
+
+    const permission = AndroidPrinter.requestPermission();
+
+    if(permission !== 'GRANTED'){
+        return;
+    }
+
+    const result = AndroidPrinter.connectPrinter(address);
+
+    if(result === 'CONNECTED'){
+        const status = document.getElementById('printerStatus');
+
+        if(status){
+            status.textContent = 'Printer terhubung kembali';
+        }
+    }
+}
 
 function connectBluetoothPrinter(){
 
