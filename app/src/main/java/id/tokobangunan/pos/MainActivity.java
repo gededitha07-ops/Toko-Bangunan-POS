@@ -340,79 +340,104 @@ private class BackupBridge {
             }
         }
 
-        @SuppressLint("MissingPermission")
-        @JavascriptInterface
-        public String connectPrinter(String address) {
+        
+@SuppressLint("MissingPermission")
+@JavascriptInterface
+public String connectPrinter(String address) {
 
-            if (!hasBluetoothPermission()) {
-                return "PERMISSION_REQUIRED";
-            }
+    if (!hasBluetoothPermission()) {
+        return "PERMISSION_REQUIRED";
+    }
 
-            if (bluetoothAdapter == null) {
-                return "BLUETOOTH_NOT_SUPPORTED";
-            }
+    if (bluetoothAdapter == null) {
+        return "BLUETOOTH_NOT_SUPPORTED";
+    }
 
-            if (!bluetoothAdapter.isEnabled()) {
-                return "BLUETOOTH_OFF";
-            }
+    if (!bluetoothAdapter.isEnabled()) {
+        return "BLUETOOTH_OFF";
+    }
 
-            final BluetoothSocket[] candidate =
-                new BluetoothSocket[1];
+    final BluetoothSocket[] candidate =
+        new BluetoothSocket[1];
 
+    try {
+        BluetoothDevice device =
+            bluetoothAdapter.getRemoteDevice(address);
+
+        bluetoothAdapter.cancelDiscovery();
+
+        Future<Boolean> task = printerExecutor.submit(() -> {
+
+            closePrinter();
+
+            BluetoothSocket socket = null;
+
+            // COBA SECURE RFCOMM
             try {
-                BluetoothDevice device =
-                    bluetoothAdapter.getRemoteDevice(address);
+                socket =
+                    device.createRfcommSocketToServiceRecord(
+                        SPP_UUID
+                    );
 
-                bluetoothAdapter.cancelDiscovery();
+                candidate[0] = socket;
+                socket.connect();
 
-                Future<Boolean> task = printerExecutor.submit(() -> {
-
-                    closePrinter();
-
-                    BluetoothSocket socket =
-                        device.createRfcommSocketToServiceRecord(
-                            SPP_UUID
-                        );
-
-                    candidate[0] = socket;
-
-                    socket.connect();
-
-                    synchronized (MainActivity.this) {
-                        bluetoothSocket = socket;
-                        outputStream = socket.getOutputStream();
-                    }
-
-                    return true;
-                });
-
-                task.get(20, TimeUnit.SECONDS);
-
-                return "CONNECTED";
-
-            } catch (TimeoutException e) {
+            } catch (Exception firstError) {
 
                 try {
-                    if (candidate[0] != null) {
-                        candidate[0].close();
-                    }
+                    if (socket != null) socket.close();
                 } catch (Exception ignored) {}
 
-                return "CONNECTION_TIMEOUT";
-
-            } catch (Exception e) {
-
-                try {
-                    if (candidate[0] != null) {
-                        candidate[0].close();
-                    }
-                } catch (Exception ignored) {}
-
-                closePrinter();
-
-                return "CONNECTION_FAILED";
+                socket = null;
             }
-        }
+
+            // JIKA GAGAL, COBA INSECURE RFCOMM
+            if (socket == null || !socket.isConnected()) {
+
+                socket =
+                    device.createInsecureRfcommSocketToServiceRecord(
+                        SPP_UUID
+                    );
+
+                candidate[0] = socket;
+                socket.connect();
+            }
+
+            synchronized (MainActivity.this) {
+                bluetoothSocket = socket;
+                outputStream = socket.getOutputStream();
+            }
+
+            return true;
+        });
+
+        task.get(30, TimeUnit.SECONDS);
+
+        return "CONNECTED";
+
+    } catch (TimeoutException e) {
+
+        try {
+            if (candidate[0] != null) {
+                candidate[0].close();
+            }
+        } catch (Exception ignored) {}
+
+        return "CONNECTION_TIMEOUT";
+
+    } catch (Exception e) {
+
+        try {
+            if (candidate[0] != null) {
+                candidate[0].close();
+            }
+        } catch (Exception ignored) {}
+
+        closePrinter();
+
+        return "CONNECTION_FAILED";
+    }
+}
 
         @JavascriptInterface
         public String printRaw(String data) {
