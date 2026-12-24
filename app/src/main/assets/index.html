@@ -2199,7 +2199,8 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
     </p>
 
     <label>Pilih Printer</label>
-    <select id="desktopPrinterSelect">
+    <select id="desktopPrinterSelect"
+    onchange="localStorage.setItem('tb_desktop_printer', this.value)">
         <option value="">Klik Muat Daftar Printer</option>
     </select>
 
