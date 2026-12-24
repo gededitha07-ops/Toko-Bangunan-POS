@@ -4414,7 +4414,58 @@ function loadPrinterSettings(){
         preview.textContent = storeName;
     }
 }
+ 
+async function loadDesktopPrinters(){
+    const select = document.getElementById('desktopPrinterSelect');
+    if(!select) return;
 
+    if(!window.DesktopPrinter){
+        select.innerHTML =
+            '<option value="">Hanya tersedia di aplikasi Windows</option>';
+        return;
+    }
+
+    select.innerHTML =
+        '<option value="">Memuat printer...</option>';
+
+    try{
+        const printers = await window.DesktopPrinter.getPrinters();
+
+        if(!printers.length){
+            select.innerHTML =
+                '<option value="">Printer Windows tidak ditemukan</option>';
+            return;
+        }
+
+        select.innerHTML =
+            '<option value="">Pilih printer</option>';
+
+        printers.forEach(printer => {
+            const option = document.createElement('option');
+            option.value = printer.name;
+            option.textContent =
+                (printer.displayName || printer.name) +
+                (printer.isDefault ? ' (Default)' : '');
+
+            select.appendChild(option);
+        });
+
+        const saved = localStorage.getItem('tb_desktop_printer');
+
+        if(saved && printers.some(p => p.name === saved)){
+            select.value = saved;
+        }else{
+            const def = printers.find(p => p.isDefault);
+            if(def) select.value = def.name;
+        }
+
+    }catch(error){
+        select.innerHTML =
+            '<option value="">Gagal membaca daftar printer</option>';
+
+        alert('Gagal membaca printer Windows: ' + error.message);
+    }
+}
 function reconnectBluetoothPrinter(){
 
     if(!window.AndroidPrinter) return;
