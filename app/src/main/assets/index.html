@@ -4821,54 +4821,143 @@ function closeReceipt(){
 }
  
 
-function testPrint(){
 
-    if(!window.AndroidPrinter){
-        alert('Fitur tes Bluetooth hanya tersedia di aplikasi Android.');
-        return;
-    }
+async function testPrint(){
 
     const paper = localStorage.getItem('tb_printer_paper') || '58';
     const width = paper === '80' ? 48 : 32;
 
-    const ESC = String.fromCharCode(27);
-    const GS = String.fromCharCode(29);
+    // ANDROID
+    if(window.AndroidPrinter){
 
-    const line = '-'.repeat(width);
+        const ESC = String.fromCharCode(27);
+        const GS = String.fromCharCode(29);
+        const line = '-'.repeat(width);
 
-    let output = '';
+        let output = '';
 
-    output += ESC + '@';
-    output += ESC + 'a' + String.fromCharCode(1);
-    output += ESC + 'E' + String.fromCharCode(1);
-    output += 'TES PRINTER\n';
-    output += ESC + 'E' + String.fromCharCode(0);
+        output += ESC + '@';
+        output += ESC + 'a' + String.fromCharCode(1);
+        output += ESC + 'E' + String.fromCharCode(1);
+        output += 'TES PRINTER\n';
+        output += ESC + 'E' + String.fromCharCode(0);
 
-    output += '\n';
-    output += ESC + 'a' + String.fromCharCode(0);
-    output += line + '\n';
-    output += 'TOKO BANGUNAN POS\n';
-    output += 'Printer ESC/POS\n';
-    output += 'Ukuran: ' + paper + ' mm\n';
-    output += line + '\n';
+        output += '\n';
+        output += ESC + 'a' + String.fromCharCode(0);
+        output += line + '\n';
+        output += 'TOKO BANGUNAN POS\n';
+        output += 'Printer ESC/POS\n';
+        output += 'Ukuran: ' + paper + ' mm\n';
+        output += line + '\n';
 
-    output += 'Tes cetak Bluetooth\n';
-    output += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n';
-    output += '0123456789\n';
-    output += line + '\n\n\n';
+        output += 'Tes cetak Bluetooth\n';
+        output += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\n';
+        output += '0123456789\n';
+        output += line + '\n\n\n';
 
-    output += GS + 'V' + String.fromCharCode(0);
+        output += GS + 'V' + String.fromCharCode(0);
 
-    const result = AndroidPrinter.printRaw(output);
+        const result = AndroidPrinter.printRaw(output);
 
-    if(result === 'PRINT_SUCCESS'){
-        alert('Perintah tes cetak berhasil dikirim. Periksa hasil cetakan printer.');
-    } else if(result === 'PRINTER_NOT_CONNECTED'){
-        alert('Printer belum terhubung. Hubungkan printer terlebih dahulu.');
-    } else {
-        alert('Tes cetak gagal: ' + result);
+        if(result === 'PRINT_SUCCESS'){
+            alert('Perintah tes cetak berhasil dikirim.');
+        } else if(result === 'PRINTER_NOT_CONNECTED'){
+            alert('Printer belum terhubung.');
+        } else {
+            alert('Tes cetak gagal: ' + result);
+        }
+
+        return;
     }
+
+    // WINDOWS EXE
+    if(window.DesktopPrinter){
+
+        const select = document.getElementById('desktopPrinterSelect');
+
+        const deviceName =
+            select?.value || localStorage.getItem('tb_desktop_printer');
+
+        if(!deviceName){
+            alert('Pilih printer Windows terlebih dahulu di menu Printer.');
+            return;
+        }
+
+        const testHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                @page {
+                    size: ${paper}mm auto;
+                    margin: 0;
+                }
+
+                * {
+                    box-sizing: border-box;
+                }
+
+                body {
+                    width: ${paper}mm;
+                    margin: 0;
+                    padding: 3mm;
+                    font-family: monospace;
+                    font-size: 10pt;
+                    text-align: center;
+                }
+
+                .line {
+                    border-top: 1px dashed black;
+                    margin: 8px 0;
+                }
+
+                .left {
+                    text-align: left;
+                }
+            </style>
+        </head>
+        <body>
+            <b>TES PRINTER</b>
+            <div class="line"></div>
+            <b>TOKO BANGUNAN POS</b>
+            <p>Printer Thermal Windows</p>
+            <p>Ukuran: ${paper} mm</p>
+            <div class="line"></div>
+            <div class="left">
+                Tes cetak Bluetooth<br>
+                ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>
+                0123456789
+            </div>
+            <div class="line"></div>
+            <p>TES SELESAI</p>
+            <br><br>
+        </body>
+        </html>
+        `;
+
+        try {
+            const result = await window.DesktopPrinter.print(
+                testHtml,
+                deviceName
+            );
+
+            if(result && result.success){
+                alert('Perintah tes cetak berhasil dikirim ke printer.');
+            } else {
+                alert('Tes cetak gagal: ' +
+                    (result?.error || 'Periksa koneksi printer.'));
+            }
+        } catch(error) {
+            alert('Tes cetak gagal: ' + error.message);
+        }
+
+        return;
+    }
+
+    alert('Fitur printer tidak tersedia pada perangkat ini.');
 }
+
 
  
 function printReceipt(){
