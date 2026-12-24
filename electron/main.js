@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
 
 function createWindow() {
@@ -11,6 +11,7 @@ function createWindow() {
         autoHideMenuBar: true,
         backgroundColor: '#14243b',
         webPreferences: {
+            preload: path.join(__dirname, 'preload.js'),
             contextIsolation: true,
             nodeIntegration: false,
             sandbox: true
@@ -27,6 +28,7 @@ function createWindow() {
             overrideBrowserWindowOptions: {
                 autoHideMenuBar: true,
                 webPreferences: {
+                    preload: path.join(__dirname, 'preload.js'),
                     contextIsolation: true,
                     nodeIntegration: false,
                     sandbox: true
@@ -35,6 +37,56 @@ function createWindow() {
         };
     });
 }
+
+// Mengambil daftar printer Windows
+ipcMain.handle('printer:get-list', async (event) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+
+    if (!win) return [];
+
+    const printers = await win.webContents.getPrintersAsync();
+
+    return printers.map(printer => ({
+        name: printer.name,
+        displayName: printer.displayName,
+        isDefault: printer.isDefault
+    }));
+});
+
+// Mengirim cetakan ke printer Windows
+ipcMain.handle('printer:print', async (event, deviceName) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+
+    if (!win) {
+        return {
+            success: false,
+            error: 'Jendela aplikasi tidak ditemukan.'
+        };
+    }
+
+    if (typeof deviceName !== 'string' || !deviceName.trim()) {
+        return {
+            success: false,
+            error: 'Printer belum dipilih.'
+        };
+    }
+
+    return await new Promise(resolve => {
+        win.webContents.print(
+            {
+                silent: true,
+                printBackground: true,
+                deviceName: deviceName
+            },
+            (success, failureReason) => {
+                resolve({
+                    success,
+                    error: failureReason || ''
+                });
+            }
+        );
+    });
+});
 
 app.whenReady().then(() => {
     createWindow();
@@ -51,3 +103,4 @@ app.on('window-all-closed', () => {
         app.quit();
     }
 });
+
