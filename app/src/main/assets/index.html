@@ -5101,7 +5101,33 @@ output += line() + '\n';
         }
     `;
 
-    window.print();
+    if(window.DesktopPrinter){
+    const select = document.getElementById('desktopPrinterSelect');
+    const deviceName =
+        select?.value || localStorage.getItem('tb_desktop_printer');
+
+    if(!deviceName){
+        alert('Pilih printer Windows terlebih dahulu di menu Printer.');
+        return;
+    }
+
+    window.DesktopPrinter.print(deviceName)
+        .then(result => {
+            if(result && result.success){
+                alert('Perintah cetak berhasil dikirim ke printer.');
+            }else{
+                alert('Gagal mencetak: ' +
+                    (result?.error || 'Periksa printer Windows.'));
+            }
+        })
+        .catch(error => {
+            alert('Gagal mencetak: ' + error.message);
+        });
+
+    return;
+}
+
+window.print();
 }
 
 
