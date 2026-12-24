@@ -53,17 +53,9 @@ ipcMain.handle('printer:get-list', async (event) => {
     }));
 });
 
-// Mengirim cetakan ke printer Windows
-ipcMain.handle('printer:print', async (event, deviceName) => {
-    const win = BrowserWindow.fromWebContents(event.sender);
 
-    if (!win) {
-        return {
-            success: false,
-            error: 'Jendela aplikasi tidak ditemukan.'
-        };
-    }
-
+// Mengirim cetakan struk ke printer Windows
+ipcMain.handle('printer:print', async (event, html, deviceName) => {
     if (typeof deviceName !== 'string' || !deviceName.trim()) {
         return {
             success: false,
@@ -71,21 +63,65 @@ ipcMain.handle('printer:print', async (event, deviceName) => {
         };
     }
 
-    return await new Promise(resolve => {
-        win.webContents.print(
-            {
-                silent: true,
-                printBackground: true,
-                deviceName: deviceName
-            },
-            (success, failureReason) => {
-                resolve({
-                    success,
-                    error: failureReason || ''
-                });
+    if (typeof html !== 'string' || !html.trim()) {
+        return {
+            success: false,
+            error: 'Isi struk kosong.'
+        };
+    }
+
+    let printWindow;
+
+    try {
+        printWindow = new BrowserWindow({
+            show: false,
+            width: 420,
+            height: 800,
+            autoHideMenuBar: true,
+            webPreferences: {
+                contextIsolation: true,
+                nodeIntegration: false,
+                sandbox: true
             }
+        });
+
+        await printWindow.loadURL(
+            'data:text/html;charset=utf-8,' + encodeURIComponent(html)
         );
-    });
+
+        return await new Promise(resolve => {
+            printWindow.webContents.print(
+                {
+                    silent: true,
+                    printBackground: true,
+                    deviceName: deviceName,
+                    margins: {
+                        marginType: 'none'
+                    }
+                },
+                (success, failureReason) => {
+                    if (printWindow && !printWindow.isDestroyed()) {
+                        printWindow.close();
+                    }
+
+                    resolve({
+                        success,
+                        error: failureReason || ''
+                    });
+                }
+            );
+        });
+
+    } catch (error) {
+        if (printWindow && !printWindow.isDestroyed()) {
+            printWindow.close();
+        }
+
+        return {
+            success: false,
+            error: error.message
+        };
+    }
 });
 
 app.whenReady().then(() => {
