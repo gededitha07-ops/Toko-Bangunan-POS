@@ -2865,11 +2865,25 @@ function escapeHTML(value){
 
 /* PERBARUI DASHBOARD */
 function refreshDashboard(){
- document.getElementById('statProducts').textContent=tbData.products.length;
- document.getElementById('statTransactions').textContent=tbData.transactions.length;
+ const today = new Date();
 
- const total=tbData.transactions.reduce((sum,t)=>sum+Number(t.total||0),0);
- document.getElementById('statSales').textContent=formatRupiah(total);
+ const todayTransactions = tbData.transactions.filter(t => {
+   const transactionDate = new Date(t.date);
+
+   return !isNaN(transactionDate.getTime()) &&
+     transactionDate.getDate() === today.getDate() &&
+     transactionDate.getMonth() === today.getMonth() &&
+     transactionDate.getFullYear() === today.getFullYear();
+ });
+
+ document.getElementById('statProducts').textContent = tbData.products.length;
+ document.getElementById('statTransactions').textContent = todayTransactions.length;
+
+ const total = todayTransactions.reduce(
+   (sum, t) => sum + Number(t.total || 0), 0
+ );
+
+ document.getElementById('statSales').textContent = formatRupiah(total);
 }
 
 /* TAMPILKAN DATA SAAT LOGIN */
