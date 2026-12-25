@@ -1470,6 +1470,52 @@ label {
   box-shadow: none;
 }
 
+ 
+/* PERBAIKAN KASIR TABLET LANDSCAPE */
+@media (min-width: 700px) and (max-width: 1100px) and (orientation: landscape) {
+
+  #kasir.active {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 14px;
+    align-items: start;
+  }
+
+  #kasir > h2 {
+    grid-column: 1 / -1;
+  }
+
+  #kasir > .card {
+    min-width: 0;
+    padding: 12px;
+  }
+
+  #kasir .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  #kasir th,
+  #kasir td {
+    padding: 7px 5px;
+    font-size: 12px;
+  }
+
+  #kasir #saleProductTable input {
+    width: 55px !important;
+    min-width: 55px;
+    padding: 8px 5px;
+    font-size: 14px;
+  }
+
+  #kasir #saleProductTable button {
+    padding: 8px 9px;
+    min-height: 40px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
 </style>
 </head>
 
