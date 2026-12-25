@@ -1638,7 +1638,7 @@ label {
 <div class="table-wrap">
 <table>
 <thead>
-<tr><th>Barang</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr>
+<tr><th>Barang</th><th>Harga</th><th>Stok</th><th>Jumlah / Aksi</th></tr>
 </thead>
 <tbody id="saleProductTable"></tbody>
 </table>
@@ -2954,6 +2954,7 @@ login = function(){
 
 let saleCart = [];
 
+
 function renderSaleProducts(){
  const table=document.getElementById('saleProductTable');
  if(!table)return;
@@ -2967,13 +2968,27 @@ function renderSaleProducts(){
 
  table.innerHTML=products.map(p=>`
  <tr>
- <td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.code)}</small></td>
- <td>${formatRupiah(p.price)}</td>
- <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
- <td>
- <button class="primary" onclick="addToCart('${p.id}')"
- ${Number(p.stock)<=0?'disabled':''}>Tambah</button>
- </td>
+  <td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.code)}</small></td>
+  <td>${formatRupiah(p.price)}</td>
+  <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
+  <td>
+   <div style="display:flex;gap:6px;align-items:center;min-width:140px">
+    <input
+     type="number"
+     id="saleQty_${p.id}"
+     min="0.01"
+     step="any"
+     value="1"
+     style="width:75px;margin:0"
+     ${Number(p.stock)<=0?'disabled':''}
+    >
+    <button class="primary"
+     onclick="addToCart('${p.id}')"
+     ${Number(p.stock)<=0?'disabled':''}>
+     Tambah
+    </button>
+   </div>
+  </td>
  </tr>
  `).join('') || '<tr><td colspan="4">Produk tidak ditemukan</td></tr>';
 }
@@ -2982,24 +2997,37 @@ function addToCart(id){
  const product=tbData.products.find(p=>p.id===id);
  if(!product)return;
 
- const item=saleCart.find(i=>i.productId===id);
- const currentQty=item?item.qty:0;
+ const input=document.getElementById('saleQty_'+id);
+ if(!input)return;
 
- if(currentQty+1>Number(product.stock)){
-  return alert('Stok barang tidak mencukupi');
+ const qty=Number(input.value);
+
+ if(!Number.isFinite(qty)||qty<=0){
+  return alert('Masukkan jumlah barang yang benar');
  }
 
- if(item)item.qty++;
- else saleCart.push({
-  productId:product.id,
-  name:product.name,
-  code:product.code,
-  unit:product.unit,
-  price:Number(product.price),
-  cost:Number(product.cost),
-  qty:1
- });
+ const item=saleCart.find(i=>i.productId===id);
+ const currentQty=item?Number(item.qty):0;
 
+ if(currentQty+qty>Number(product.stock)){
+  return alert('Stok barang tidak mencukupi. Stok tersedia: '+product.stock);
+ }
+
+ if(item){
+  item.qty+=qty;
+ }else{
+  saleCart.push({
+   productId:product.id,
+   name:product.name,
+   code:product.code,
+   unit:product.unit,
+   price:Number(product.price),
+   cost:Number(product.cost),
+   qty:qty
+  });
+ }
+
+ input.value=1;
  renderCart();
 }
 
