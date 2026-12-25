@@ -1602,6 +1602,24 @@ label {
 <div class="card stat">Transaksi Hari Ini<strong id="statTransactions">0</strong></div>
 <div class="card stat">Total Penjualan Hari Ini<strong id="statSales">Rp 0</strong></div>
 </div>
+
+ <div class="card">
+    <h3>⚠️ Peringatan Stok Menipis</h3>
+    <p id="lowStockMessage">Memeriksa stok barang...</p>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Barang</th>
+                    <th>Stok Tersedia</th>
+                    <th>Minimum Stok</th>
+                </tr>
+            </thead>
+            <tbody id="lowStockTable"></tbody>
+        </table>
+    </div>
+ </div>
+ 
 <div class="card">
 <h3>Selamat Datang</h3>
 <p>Sistem kasir Toko Bangunan siap digunakan.</p>
@@ -2863,6 +2881,37 @@ function escapeHTML(value){
  })[char]);
 }
 
+ /* PERINGATAN STOK MENIPIS */
+function renderLowStockWarning(){
+ const table = document.getElementById('lowStockTable');
+ const message = document.getElementById('lowStockMessage');
+
+ if(!table || !message) return;
+
+ const lowStock = tbData.products.filter(p => {
+   const stock = Number(p.stock || 0);
+   const minimum = Number(p.minimum ?? 0);
+
+   return stock <= minimum;
+ });
+
+ if(lowStock.length === 0){
+   table.innerHTML = '';
+   message.textContent = 'Semua stok barang masih aman.';
+   return;
+ }
+
+ message.textContent = lowStock.length + ' barang perlu diperhatikan.';
+
+ table.innerHTML = lowStock.map(p => `
+   <tr>
+     <td>${escapeHTML(p.name)}</td>
+     <td>${Number(p.stock || 0)} ${escapeHTML(p.unit || '')}</td>
+     <td>${Number(p.minimum ?? 0)} ${escapeHTML(p.unit || '')}</td>
+   </tr>
+ `).join('');
+}
+ 
 /* PERBARUI DASHBOARD */
 function refreshDashboard(){
  const today = new Date();
@@ -2884,6 +2933,7 @@ function refreshDashboard(){
  );
 
  document.getElementById('statSales').textContent = formatRupiah(total);
+ renderLowStockWarning();
 }
 
 /* TAMPILKAN DATA SAAT LOGIN */
