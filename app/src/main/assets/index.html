@@ -1289,6 +1289,102 @@ td, th {
 .page {
     margin-top: 0 !important;
 }
+ 
+/* =====================================
+   MOUSE INTERACTION IMPROVEMENT
+   TOKO BANGUNAN POS
+===================================== */
+
+/* Respons tombol */
+button,
+.menu button,
+.actions button {
+    cursor: pointer;
+    transition:
+        background-color 0.15s ease,
+        color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.12s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Efek saat mouse diarahkan */
+@media (hover: hover) and (pointer: fine) {
+
+    button:hover {
+        filter: brightness(0.96);
+        box-shadow: 0 3px 9px rgba(20,36,59,0.12);
+    }
+
+    .menu button:hover {
+        background: #fff1e5;
+        color: #d97720;
+    }
+
+    .card:hover {
+        border-color: #dce3ec;
+    }
+
+    tr:hover td {
+        background-color: #f5f8fc;
+    }
+}
+
+/* Efek ketika tombol ditekan */
+button:active {
+    transform: scale(0.98);
+}
+
+/* Fokus keyboard */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 2px solid #ef8b32;
+    outline-offset: 2px;
+}
+
+/* Input lebih nyaman digunakan */
+input,
+select,
+textarea {
+    transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+}
+
+/* Kursor pada elemen interaktif */
+a,
+select,
+input[type="checkbox"],
+input[type="radio"],
+label {
+    cursor: pointer;
+}
+
+/* Area klik menu */
+.menu button {
+    min-height: 44px;
+    text-align: left;
+}
+
+/* Scroll tabel */
+.table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Jangan tampilkan animasi berlebihan */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
 </style>
 </head>
 
