@@ -2465,9 +2465,19 @@ function checkoutSale(){
  const payment=document.getElementById('salePayment').value;
  const customer=document.getElementById('saleCustomer').value.trim();
 
- if(!Number.isFinite(paid)||paid<total){
+ 
+if(!Number.isFinite(paid)||paid<0){
+  return alert('Jumlah pembayaran tidak valid');
+}
+
+if(payment!=='Bon' && paid<total){
   return alert('Jumlah pembayaran belum mencukupi');
- }
+}
+
+if(payment==='Bon' && !customer){
+  return alert('Pilih pelanggan terlebih dahulu untuk transaksi Bon');
+}
+
 
  // Periksa kembali stok sebelum transaksi disimpan.
  for(const item of saleCart){
