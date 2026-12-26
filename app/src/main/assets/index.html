@@ -2960,6 +2960,40 @@ function saveCustomer(){
  alert('Pelanggan berhasil disimpan');
 }
 
+ 
+function openNewSaleCustomer(){
+ const name=prompt('Masukkan nama pelanggan baru:');
+ if(name===null)return;
+
+ const customerName=name.trim();
+
+ if(!customerName){
+  alert('Nama pelanggan wajib diisi');
+  return;
+ }
+
+ const phone=prompt('Masukkan nomor HP (opsional):')||'';
+ const address=prompt('Masukkan alamat (opsional):')||'';
+
+ const customer={
+  id:'CUS-'+Date.now(),
+  name:customerName,
+  phone:phone.trim(),
+  address:address.trim(),
+  createdAt:new Date().toISOString()
+ };
+
+ tbData.customers.push(customer);
+ saveTBData();
+
+ renderCustomers();
+
+ const select=document.getElementById('saleCustomer');
+ select.value=customerName;
+
+ alert('Pelanggan berhasil ditambahkan dan dipilih');
+}  
+
 function renderCustomers(){
  const table=document.getElementById('customerTable');
  if(!table)return;
