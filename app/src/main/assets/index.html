@@ -995,12 +995,20 @@ textarea:focus-visible {
     Total: Rp 0
 </h3>
 
+
 <div class="field">
     <label>Nama Pelanggan</label>
     <select id="saleCustomer">
         <option value="">Umum (tanpa pelanggan)</option>
     </select>
+
+    <button type="button" class="secondary"
+        onclick="openNewSaleCustomer()"
+        style="margin-top:10px">
+        + Pelanggan Baru
+    </button>
 </div>
+
 
 <div class="field">
 <label>Metode Pembayaran</label>
