@@ -3254,11 +3254,14 @@ function renderDebtReport(){
         return;
     }
 
-    const debts = (tbData.debts || []).filter(d =>
+    const allDebts = tbData.debts || [];
+
+    // Bon yang dibuat pada bulan terpilih
+    const debts = allDebts.filter(d =>
         String(d.date || '').slice(0,7) === month
     );
 
-    // Kelompokkan bon berdasarkan nama pelanggan
+    // Kelompokkan bon berdasarkan pelanggan
     const grouped = {};
 
     debts.forEach(d => {
@@ -3267,7 +3270,7 @@ function renderDebtReport(){
 
         if(!grouped[key]){
             grouped[key] = {
-                customer: customer,
+                customer,
                 transactions: [],
                 total: 0,
                 paid: 0,
@@ -3283,18 +3286,20 @@ function renderDebtReport(){
 
     const customers = Object.values(grouped);
 
+    // Total bon baru pada bulan terpilih
     const totalBon = debts.reduce((sum,d) =>
         sum + Number(d.total || 0), 0
     );
 
-    const totalSisa = debts.reduce((sum,d) =>
+    // Seluruh sisa bon yang belum lunas
+    const totalSisa = allDebts.reduce((sum,d) =>
         sum + Number(d.remaining || 0), 0
     );
 
     // Pembayaran yang diterima pada bulan terpilih
     const payments = [];
 
-    (tbData.debts || []).forEach(d => {
+    allDebts.forEach(d => {
         (d.payments || []).forEach(p => {
             if(String(p.date || '').slice(0,7) === month){
                 payments.push({
@@ -3313,7 +3318,7 @@ function renderDebtReport(){
     );
 
     result.innerHTML = `
-        <h3>Rekap Bon Bulan ${month}</h3>
+        <h3>Rekap Bon Bulan ${escapeHTML(month)}</h3>
 
         <p>Total Bon Baru:
             <strong>${formatRupiah(totalBon)}</strong>
@@ -3323,7 +3328,7 @@ function renderDebtReport(){
             <strong>${formatRupiah(totalPembayaran)}</strong>
         </p>
 
-        <p>Sisa Piutang Saat Ini:
+        <p>Sisa Bon Keseluruhan:
             <strong>${formatRupiah(totalSisa)}</strong>
         </p>
 
@@ -3416,7 +3421,10 @@ function printDebtReport(){
         return alert('Pilih bulan laporan terlebih dahulu.');
     }
 
-    const debts = (tbData.debts || []).filter(d =>
+    const allDebts = tbData.debts || [];
+
+    // Bon yang dibuat pada bulan terpilih
+    const debts = allDebts.filter(d =>
         String(d.date || '').slice(0,7) === month
     );
 
@@ -3429,7 +3437,7 @@ function printDebtReport(){
 
         if(!grouped[key]){
             grouped[key] = {
-                customer: customer,
+                customer,
                 transactions: [],
                 total: 0,
                 paid: 0,
@@ -3445,10 +3453,20 @@ function printDebtReport(){
 
     const customers = Object.values(grouped);
 
-    // Rincian pembayaran pada bulan terpilih
+    // Total bon baru bulan terpilih
+    const totalBon = debts.reduce((sum,d) =>
+        sum + Number(d.total || 0), 0
+    );
+
+    // Seluruh sisa bon yang belum lunas
+    const totalSisa = allDebts.reduce((sum,d) =>
+        sum + Number(d.remaining || 0), 0
+    );
+
+    // Pembayaran yang diterima pada bulan terpilih
     const payments = [];
 
-    (tbData.debts || []).forEach(d => {
+    allDebts.forEach(d => {
         (d.payments || []).forEach(p => {
             if(String(p.date || '').slice(0,7) === month){
                 payments.push({
@@ -3462,16 +3480,8 @@ function printDebtReport(){
         });
     });
 
-    const totalBon = debts.reduce((sum,d) =>
-        sum + Number(d.total || 0), 0
-    );
-
     const totalPembayaran = payments.reduce((sum,p) =>
         sum + p.amount, 0
-    );
-
-    const totalSisa = debts.reduce((sum,d) =>
-        sum + Number(d.remaining || 0), 0
     );
 
     const settings = tbData.settings || {};
@@ -3576,11 +3586,11 @@ function printDebtReport(){
                 <strong>${formatRupiah(totalBon)}</strong>
             </div>
 
-            <div>Pembayaran Diterima:
+            <div>Pembayaran Diterima Bulan Ini:
                 <strong>${formatRupiah(totalPembayaran)}</strong>
             </div>
 
-            <div>Sisa Piutang:
+            <div>Sisa Bon Keseluruhan:
                 <strong>${formatRupiah(totalSisa)}</strong>
             </div>
         </div>
@@ -3659,19 +3669,31 @@ function printDebtReport(){
                         <td>${formatRupiah(p.amount)}</td>
                         <td>${escapeHTML(p.note)}</td>
                     </tr>
-                `).join('') || '<tr><td colspan="5">Belum ada pembayaran</td></tr>'}
+                `).join('') || '<tr><td colspan="5">Belum ada pembayaran bulan ini</td></tr>'}
             </tbody>
         </table>
 
         <div class="footer">
             ${escapeHTML(footer)}
-            <br><br>
-            Dicetak: ${new Date().toLocaleString('id-ID')}
         </div>
 
     </body>
     </html>
     `;
+
+    const win = window.open('', '_blank');
+
+    if(!win){
+        return alert('Izinkan pop-up untuk mencetak laporan.');
+    }
+
+    win.document.open();
+    win.document.write(reportHtml);
+    win.document.write(
+        '<script>window.onload=function(){window.print()}<\/script>'
+    );
+    win.document.close();
+}
 
     // CETAK MELALUI APLIKASI ANDROID
     if(
