@@ -3695,31 +3695,7 @@ function printDebtReport(){
     win.document.close();
 }
 
-    // CETAK MELALUI APLIKASI ANDROID
-    if(
-        typeof AndroidReport !== 'undefined' &&
-        AndroidReport.printReport
-    ){
-        AndroidReport.printReport(reportHtml);
-        return;
-    }
-
-    // CETAK MELALUI BROWSER
-    const win = window.open('', '_blank');
-
-    if(!win){
-        return alert('Izinkan pop-up untuk mencetak laporan.');
-    }
-
-    win.document.open();
-    win.document.write(reportHtml);
-    win.document.write(
-        '<script>window.onload=function(){window.print()}<\/script>'
-    );
-    win.document.close();
-}
-                        
-
+   
 
 /* PEMBARUAN NAVIGASI */
 function showPage(id,btn){
