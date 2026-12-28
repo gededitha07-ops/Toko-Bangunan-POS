@@ -599,6 +599,66 @@ tbody tr:hover td {
     }
 }
 
+   
+/* AREA TETAP TABLET DAN WINDOWS */
+@media (min-width: 768px) {
+
+    .app {
+        height: 100vh;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    .topbar {
+        height: 68px;
+        flex-shrink: 0;
+    }
+
+    .layout {
+        height: calc(100vh - 68px);
+        min-height: 0;
+    }
+
+    .sidebar {
+        height: 100%;
+        overflow-y: auto;
+    }
+
+    .content {
+        height: 100%;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    #kasir.active {
+        height: 100%;
+        min-height: 0;
+        grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    #kasir > .card {
+        min-height: 0;
+        margin-bottom: 0;
+    }
+
+    #kasir > .card:first-of-type {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    #kasir > .card:first-of-type .table-wrap {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+    }
+
+    #kasir > .card:nth-of-type(2) {
+        overflow-y: auto;
+    }
+}
+
+
 /* RESPONSIVE HP AND SMALL TABLET */
 
 @media (max-width: 767px) {
