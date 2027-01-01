@@ -713,7 +713,7 @@ tbody tr:hover td {
     font-size: 11px;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (min-height: 600px) {
     #kasir.active {
         align-items: stretch;
     }
@@ -2445,7 +2445,7 @@ function renderSaleProducts(){
         String(p.code || '').toLowerCase().includes(keyword)
     );
 
-    const isTabletOrWindows = window.matchMedia('(min-width: 768px)').matches;
+    const isTabletOrWindows = window.matchMedia('(min-width: 768px) and (min-height: 600px)').matches;
 
     if(isTabletOrWindows && grid){
         if(table) table.innerHTML = '';
