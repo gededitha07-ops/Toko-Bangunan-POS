@@ -1286,6 +1286,37 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 </table>
 </div>
 </div>
+
+<div class="card">
+    <h3>Kelola Satuan Produk</h3>
+
+    <div class="field">
+        <label>Nama Satuan Baru</label>
+        <input
+            id="newProductUnit"
+            type="text"
+            placeholder="Contoh: Dus, Rol, Lembar, Papan"
+            maxlength="20"
+        >
+    </div>
+
+    <button class="primary" onclick="addProductUnit()">
+        Tambah Satuan
+    </button>
+
+    <div class="table-wrap" style="margin-top:15px">
+        <table>
+            <thead>
+                <tr>
+                    <th>Nama Satuan</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody id="productUnitTable"></tbody>
+        </table>
+    </div>
+</div>
+   
 </section>
 
 
