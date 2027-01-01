@@ -2483,18 +2483,29 @@ function deleteProduct(id){
  refreshDashboard();
 }
 
+
 function resetProductForm(){
- document.getElementById('productId').value='';
- document.getElementById('productCode').value='';
- document.getElementById('productName').value='';
- document.getElementById('productCategory').value='';
- document.getElementById('productUnit').value='PCS';
- document.getElementById('productCost').value='';
- document.getElementById('productPrice').value='';
- document.getElementById('productStock').value='';
- document.getElementById('productMinimum').value=5;
- document.getElementById('productFormTitle').textContent='Tambah Produk';
+    document.getElementById('productId').value = '';
+    document.getElementById('productCode').value = '';
+    document.getElementById('productName').value = '';
+    document.getElementById('productCategory').value = '';
+
+    renderProductUnitOptions();
+
+    document.getElementById('productUnit').value =
+        tbData.units.includes('PCS')
+            ? 'PCS'
+            : (tbData.units[0] || '');
+
+    document.getElementById('productCost').value = '';
+    document.getElementById('productPrice').value = '';
+    document.getElementById('productStock').value = '';
+    document.getElementById('productMinimum').value = 5;
+
+    document.getElementById('productFormTitle').textContent =
+        'Tambah Produk';
 }
+
 
 function escapeHTML(value){
  return String(value ?? '').replace(/[&<>"']/g, char => ({
