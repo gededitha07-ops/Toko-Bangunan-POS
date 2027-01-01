@@ -2909,12 +2909,18 @@ function showPage(id,btn){
     refreshSaleCustomerOptions();
 }
 
-    if(id === 'produk'){
-        renderProducts();
-        renderCategoryOptions();
-    }
+    
+if(id === 'produk'){
+    renderProducts();
+    renderCategoryOptions();
+    renderProductUnitOptions();
+}
 
-    if(id === 'kategori') renderCategories();
+if(id === 'kategori'){
+    renderCategories();
+    renderProductUnits();
+}
+
 
     if(id === 'stok'){
         renderStockProducts();
