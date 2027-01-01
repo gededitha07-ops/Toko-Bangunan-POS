@@ -2349,43 +2349,88 @@ login = function(){
 let saleCart = [];
 
 
+
 function renderSaleProducts(){
- const table=document.getElementById('saleProductTable');
- if(!table)return;
+    const grid = document.getElementById('saleProductGrid');
+    const table = document.getElementById('saleProductTable');
 
- const keyword=(document.getElementById('saleSearch').value||'').toLowerCase();
+    if(!grid && !table) return;
 
- const products=tbData.products.filter(p=>
-  p.name.toLowerCase().includes(keyword) ||
-  p.code.toLowerCase().includes(keyword)
- );
+    const search = document.getElementById('saleSearch');
+    const keyword = (search?.value || '').toLowerCase();
 
- table.innerHTML=products.map(p=>`
- <tr>
-  <td>${escapeHTML(p.name)}<br><small>${escapeHTML(p.code)}</small></td>
-  <td>${formatRupiah(p.price)}</td>
-  <td>${Number(p.stock)} ${escapeHTML(p.unit)}</td>
-  <td>
-   <div style="display:flex;gap:6px;align-items:center;min-width:140px">
-    <input
-     type="number"
-     id="saleQty_${p.id}"
-     min="0.01"
-     step="any"
-     value="1"
-     style="width:75px;margin:0"
-     ${Number(p.stock)<=0?'disabled':''}
-    >
-    <button class="primary"
-     onclick="addToCart('${p.id}')"
-     ${Number(p.stock)<=0?'disabled':''}>
-     Tambah
-    </button>
-   </div>
-  </td>
- </tr>
- `).join('') || '<tr><td colspan="4">Produk tidak ditemukan</td></tr>';
+    const products = (tbData.products || []).filter(p =>
+        String(p.name || '').toLowerCase().includes(keyword) ||
+        String(p.code || '').toLowerCase().includes(keyword)
+    );
+
+    const isTabletOrWindows = window.matchMedia('(min-width: 768px)').matches;
+
+    if(isTabletOrWindows && grid){
+        if(table) table.innerHTML = '';
+
+        grid.innerHTML = products.map(p => `
+            <div class="sale-product-card">
+                <strong>${escapeHTML(p.name || '-')}</strong>
+                <small>${escapeHTML(p.code || '-')}</small>
+                <div class="sale-product-price">${formatRupiah(p.price || 0)}</div>
+                <div class="sale-product-stock">
+                    Stok: ${Number(p.stock || 0)} ${escapeHTML(p.unit || '')}
+                </div>
+                <div class="sale-product-action">
+                    <input
+                        type="number"
+                        id="saleQty_${p.id}"
+                        min="0.01"
+                        step="any"
+                        value="1"
+                        ${Number(p.stock) <= 0 ? 'disabled' : ''}
+                    >
+                    <button class="primary"
+                        onclick="addToCart('${p.id}')"
+                        ${Number(p.stock) <= 0 ? 'disabled' : ''}>
+                        Tambah
+                    </button>
+                </div>
+            </div>
+        `).join('') || '<p>Produk tidak ditemukan.</p>';
+
+        return;
+    }
+
+    if(grid) grid.innerHTML = '';
+
+    if(table){
+        table.innerHTML = products.map(p => `
+            <tr>
+                <td>${escapeHTML(p.name || '-')}<br>
+                    <small>${escapeHTML(p.code || '-')}</small>
+                </td>
+                <td>${formatRupiah(p.price || 0)}</td>
+                <td>${Number(p.stock || 0)} ${escapeHTML(p.unit || '')}</td>
+                <td>
+                    <div style="display:flex;gap:6px;align-items:center;min-width:140px">
+                        <input
+                            type="number"
+                            id="saleQty_${p.id}"
+                            min="0.01"
+                            step="any"
+                            value="1"
+                            style="width:75px;margin:0"
+                            ${Number(p.stock) <= 0 ? 'disabled' : ''}
+                        >
+                        <button class="primary"
+                            onclick="addToCart('${p.id}')"
+                            ${Number(p.stock) <= 0 ? 'disabled' : ''}>
+                            Tambah
+                        </button>
+                    </div>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="4">Produk tidak ditemukan</td></tr>';
+    }
 }
+
 
 function addToCart(id){
  const product=tbData.products.find(p=>p.id===id);
