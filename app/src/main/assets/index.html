@@ -1014,13 +1014,20 @@ textarea:focus-visible {
 <label>Cari Barang</label>
 <input id="saleSearch" placeholder="Cari nama atau kode barang..." oninput="renderSaleProducts()">
 </div>
-<div class="table-wrap">
-<table>
-<thead>
-<tr><th>Barang</th><th>Harga</th><th>Stok</th><th>Jumlah / Aksi</th></tr>
-</thead>
-<tbody id="saleProductTable"></tbody>
-</table>
+<div class="sale-product-grid" id="saleProductGrid"></div>
+
+<div class="table-wrap sale-product-mobile">
+    <table>
+        <thead>
+            <tr>
+                <th>Barang</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Jumlah / Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="saleProductTable"></tbody>
+    </table>
 </div>
 </div>
 
