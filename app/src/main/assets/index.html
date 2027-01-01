@@ -2140,6 +2140,40 @@ let tbData = JSON.parse(localStorage.getItem(TB_STORAGE_KEY) || 'null') || {
  stockHistory: [],
  settings: {}
 };
+  
+const DEFAULT_PRODUCT_UNITS = [
+    'PCS',
+    'Sak',
+    'Batang',
+    'Meter',
+    'Kg',
+    'Gram',
+    'Liter',
+    'Kaleng',
+    'Kubik'
+];
+
+// Pastikan satuan lama tetap tersedia.
+tbData.units = Array.isArray(tbData.units)
+    ? tbData.units
+    : [...DEFAULT_PRODUCT_UNITS];
+
+// Pertahankan satuan yang sudah digunakan produk lama.
+(tbData.products || []).forEach(product => {
+    const unit = String(product.unit || '').trim();
+
+    if (
+        unit &&
+        !tbData.units.some(
+            item => item.toLowerCase() === unit.toLowerCase()
+        )
+    ) {
+        tbData.units.push(unit);
+    }
+});
+
+saveTBData();
+ 
  // DATA KARYAWAN DAN PENGGAJIAN
 tbData.employees = Array.isArray(tbData.employees)
     ? tbData.employees : [];
@@ -2244,6 +2278,91 @@ function renderCategories(){
  </tr>
  `).join('');
 }
+
+function addProductUnit(){
+    if(currentRole !== 'Owner'){
+        return alert('Akses hanya untuk Owner');
+    }
+
+    const input = document.getElementById('newProductUnit');
+    const name = input.value.trim();
+
+    if(!name) return alert('Masukkan nama satuan');
+
+    if(tbData.units.some(
+        unit => unit.toLowerCase() === name.toLowerCase()
+    )){
+        return alert('Satuan sudah tersedia');
+    }
+
+    tbData.units.push(name);
+
+    saveTBData();
+    input.value = '';
+
+    renderProductUnits();
+    renderProductUnitOptions();
+
+    alert('Satuan berhasil ditambahkan');
+}
+
+function deleteProductUnit(index){
+    if(currentRole !== 'Owner') return;
+
+    const unit = tbData.units[index];
+    if(!unit) return;
+
+    if(tbData.products.some(
+        product =>
+            String(product.unit || '').toLowerCase() ===
+            unit.toLowerCase()
+    )){
+        return alert('Satuan masih digunakan oleh produk');
+    }
+
+    if(!confirm('Hapus satuan ' + unit + '?')) return;
+
+    tbData.units.splice(index, 1);
+
+    saveTBData();
+    renderProductUnits();
+    renderProductUnitOptions();
+}
+
+function renderProductUnits(){
+    const table = document.getElementById('productUnitTable');
+    if(!table) return;
+
+    table.innerHTML = tbData.units.map((unit, index) => `
+        <tr>
+            <td>${escapeHTML(unit)}</td>
+            <td>
+                <button class="danger"
+                    onclick="deleteProductUnit(${index})">
+                    Hapus
+                </button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function renderProductUnitOptions(){
+    const select = document.getElementById('productUnit');
+    if(!select) return;
+
+    const oldValue = select.value;
+
+    select.innerHTML = tbData.units.map(unit => `
+        <option value="${escapeHTML(unit)}">
+            ${escapeHTML(unit)}
+        </option>
+    `).join('');
+
+    if(tbData.units.includes(oldValue)){
+        select.value = oldValue;
+    }
+}
+   
 
 function renderCategoryOptions(){
  const select = document.getElementById('productCategory');
