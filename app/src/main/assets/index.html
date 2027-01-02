@@ -1021,6 +1021,18 @@ textarea:focus-visible {
 <span class="menu-icon">◈</span> Bon
 </button>
 
+<button data-page="supplier" data-owner onclick="showPage('supplier',this)">
+<span class="menu-icon">▣</span> Supplier
+</button>
+
+<button data-page="pembelian" data-owner onclick="showPage('pembelian',this)">
+<span class="menu-icon">▤</span> Pembelian / Barang Masuk
+</button>
+
+<button data-page="utangSupplier" data-owner onclick="showPage('utangSupplier',this)">
+<span class="menu-icon">◈</span> Utang Supplier
+</button>
+
 <button data-page="transaksi" onclick="showPage('transaksi',this)">
 <span class="menu-icon">▧</span> Transaksi
 </button>
@@ -1323,7 +1335,10 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 <section class="page" id="stok">
 <h2>Manajemen Stok</h2>
 
-<button class="primary" onclick="printAllStock()">Cetak Semua Stok</button>
+<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:15px">
+    <button class="primary" onclick="printAllStock()">Cetak Semua Stok</button>
+    <button class="secondary" onclick="printAllStockPDF()">Simpan Semua Stok sebagai PDF</button>
+</div>
 
 <!-- PENCARIAN DATA STOK -->
 <div class="card">
@@ -1509,6 +1524,64 @@ style="display:none;background:#eaf8ef;padding:14px;border-radius:10px">
 </div>
 </section>
 
+
+<section class="page" id="supplier">
+<h2>Data Supplier</h2>
+<div class="card">
+<h3>Tambah / Edit Supplier</h3>
+<input type="hidden" id="supplierId">
+<div class="field"><label>Nama Supplier</label><input id="supplierName" placeholder="Nama toko / supplier"></div>
+<div class="field"><label>Nomor Telepon</label><input id="supplierPhone" type="tel" placeholder="Nomor telepon"></div>
+<div class="field"><label>Alamat</label><textarea id="supplierAddress" rows="2" placeholder="Alamat supplier"></textarea></div>
+<div class="field"><label>Catatan</label><input id="supplierNote" placeholder="Catatan (opsional)"></div>
+<button class="primary" onclick="saveSupplier()">Simpan Supplier</button>
+<button class="secondary" onclick="resetSupplierForm()">Batal</button>
+</div>
+<div class="card"><h3>Daftar Supplier</h3><div class="table-wrap"><table><thead><tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Aksi</th></tr></thead><tbody id="supplierTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="pembelian">
+<h2>Pembelian / Barang Masuk</h2>
+<div class="card">
+<h3>Catat Pembelian dari Supplier</h3>
+<div class="field"><label>Supplier</label><select id="purchaseSupplier"></select></div>
+<div class="field"><label>Tanggal Pembelian</label><input id="purchaseDate" type="date"></div>
+<div class="field"><label>Nomor Nota Supplier (opsional)</label><input id="purchaseInvoice" placeholder="Nomor nota"></div>
+<div class="field"><label>Keterangan (opsional)</label><input id="purchaseNote" placeholder="Keterangan pembelian"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3>Daftar Barang</h3><button class="secondary" onclick="addPurchaseRow()">+ Tambah Barang</button></div>
+<div class="table-wrap"><table><thead><tr><th>Produk</th><th>Jumlah</th><th>Harga Beli / Satuan</th><th>Total</th><th>Aksi</th></tr></thead><tbody id="purchaseItems"></tbody></table></div>
+<div class="card" style="margin-top:14px;background:#f8fafc">
+<h3>Tambah Produk Baru dari Pembelian</h3>
+<p class="muted">Jika barang belum ada di katalog, buat di sini. Harga jual boleh dikosongkan dan bisa diatur nanti di menu Produk.</p>
+<div class="field"><label>Kode Barang</label><input id="purchaseNewCode" placeholder="Kode unik"></div>
+<div class="field"><label>Nama Barang</label><input id="purchaseNewName" placeholder="Nama produk"></div>
+<div class="field"><label>Kategori</label><select id="purchaseNewCategory"></select></div>
+<div class="field"><label>Satuan</label><select id="purchaseNewUnit"></select></div>
+<div class="field"><label>Harga Beli / Modal (Rp)</label><input id="purchaseNewCost" type="number" min="0" step="any" placeholder="Harga beli per satuan"></div>
+<div class="field"><label>Harga Jual (Rp) - boleh kosong</label><input id="purchaseNewPrice" type="number" min="0" step="any" placeholder="Boleh diisi nanti"></div>
+<div class="field"><label>Minimum Stok</label><input id="purchaseNewMinimum" type="number" min="0" step="any" value="0"></div>
+<button class="secondary" onclick="addNewProductToPurchase()">Buat Produk & Tambahkan ke Nota</button>
+</div>
+<div class="stats"><div class="card stat">Total Pembelian<strong id="purchaseTotal">Rp 0</strong></div></div>
+<div class="field"><label>Jumlah Dibayar Sekarang (Rp)</label><input id="purchasePaid" type="number" min="0" step="any" value="0" oninput="updatePurchaseTotal()"></div>
+<div class="field"><label>Catatan Pembayaran (opsional)</label><input id="purchasePaymentNote" placeholder="Tunai / transfer / termin"></div>
+<button class="primary" onclick="savePurchase()">Simpan Pembelian & Tambah Stok</button>
+<p class="muted">Stok akan bertambah satu kali setelah pembelian berhasil disimpan. Pembelian tempo atau dibayar sebagian tetap langsung menambah stok.</p>
+</div>
+<div class="card"><h3>Riwayat Pembelian</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>No. Pembelian</th><th>Supplier</th><th>Total</th><th>Dibayar</th><th>Sisa Utang</th><th>Detail</th></tr></thead><tbody id="purchaseHistoryTable"></tbody></table></div></div>
+</section>
+
+<section class="page" id="utangSupplier">
+<h2>Utang Supplier</h2>
+<div class="card"><h3>Pembayaran Utang Supplier</h3>
+<div class="field"><label>Pilih Utang</label><select id="supplierDebtSelect"></select></div>
+<div class="field"><label>Jumlah Pembayaran (Rp)</label><input id="supplierDebtPaymentAmount" type="number" min="1" step="any" placeholder="Jumlah pembayaran"></div>
+<div class="field"><label>Keterangan</label><input id="supplierDebtPaymentNote" placeholder="Tunai / transfer / keterangan"></div>
+<button class="primary" onclick="paySupplierDebt()">Simpan Pembayaran</button></div>
+<div class="stats"><div class="card stat">Total Sisa Utang Supplier<strong id="supplierDebtTotal">Rp 0</strong></div></div>
+<div class="card"><h3>Daftar Utang Supplier</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>No. Pembelian</th><th>Supplier</th><th>Total</th><th>Terbayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody id="supplierDebtTable"></tbody></table></div></div>
+<div class="card"><h3>Riwayat Pembayaran Utang Supplier</h3><div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>Supplier</th><th>No. Pembelian</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="supplierDebtPaymentTable"></tbody></table></div></div>
+</section>
 
 <section class="page" id="transaksi">
 <h2>Riwayat Transaksi</h2>
@@ -2183,6 +2256,11 @@ tbData.attendance = Array.isArray(tbData.attendance)
 
 tbData.salaryPayments = Array.isArray(tbData.salaryPayments)
     ? tbData.salaryPayments : [];
+
+// Data supplier dan pembelian; aman untuk data aplikasi versi lama.
+tbData.suppliers = Array.isArray(tbData.suppliers) ? tbData.suppliers : [];
+tbData.purchases = Array.isArray(tbData.purchases) ? tbData.purchases : [];
+tbData.supplierDebts = Array.isArray(tbData.supplierDebts) ? tbData.supplierDebts : [];
 
 function saveTBData(){
  localStorage.setItem(TB_STORAGE_KEY, JSON.stringify(tbData));
@@ -3174,6 +3252,202 @@ async function printAllStock(){
     setTimeout(() => win.print(), 300);
 }
 
+async function printAllStockPDF(){
+    if(currentRole !== 'Owner'){
+        alert('Akses hanya untuk Owner.');
+        return;
+    }
+
+    const products = [...(tbData.products || [])]
+        .sort((a,b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+
+    if(!products.length){
+        alert('Belum ada data stok barang untuk disimpan.');
+        return;
+    }
+
+    const dateText = new Date().toLocaleString('id-ID');
+    const storeName = escapeHTML(tbData.settings?.name || 'TOKO BANGUNAN');
+    const storeAddress = escapeHTML(tbData.settings?.address || '');
+    const storePhone = escapeHTML(tbData.settings?.phone || '');
+
+    const rows = products.map((p,i) => `
+        <tr>
+            <td class="center">${i + 1}</td>
+            <td>${escapeHTML(p.code || '-')}</td>
+            <td>
+                <strong>${escapeHTML(p.name || '-')}</strong>
+                ${p.category ? `<div class="category">${escapeHTML(p.category)}</div>` : ''}
+            </td>
+            <td class="right">${Number(p.stock || 0).toLocaleString('id-ID')} ${escapeHTML(p.unit || '')}</td>
+            <td class="right">${formatRupiah(p.price || 0)}</td>
+        </tr>
+    `).join('');
+
+    const pdfHtml = `<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laporan Semua Stok - ${storeName}</title>
+<style>
+    @page {
+        size: A4 portrait;
+        margin: 10mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+        margin: 0;
+        padding: 0;
+        color: #111;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 12pt;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+    body { padding: 0; }
+    .report-header {
+        text-align: center;
+        margin-bottom: 7mm;
+        padding-bottom: 4mm;
+        border-bottom: 1px solid #333;
+    }
+    .report-header h1 {
+        margin: 0 0 2mm;
+        font-size: 16pt;
+        font-weight: 700;
+    }
+    .report-header h2 {
+        margin: 0 0 2mm;
+        font-size: 14pt;
+        font-weight: 700;
+    }
+    .store-detail {
+        margin: 1mm 0;
+        font-size: 10pt;
+    }
+    .meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 8mm;
+        margin: 0 0 4mm;
+        font-size: 10pt;
+    }
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+    }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    tr { page-break-inside: avoid; break-inside: avoid; }
+    th, td {
+        border: 1px solid #777;
+        padding: 2.2mm 1.8mm;
+        vertical-align: top;
+        overflow-wrap: anywhere;
+    }
+    th {
+        background: #e9edf2 !important;
+        font-size: 12pt;
+        font-weight: 700;
+        text-align: left;
+    }
+    td { font-size: 11pt; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .category {
+        margin-top: 1mm;
+        color: #555;
+        font-size: 9pt;
+    }
+    .summary {
+        margin-top: 4mm;
+        text-align: right;
+        font-size: 11pt;
+        font-weight: 700;
+    }
+    .footer {
+        margin-top: 8mm;
+        padding-top: 2mm;
+        border-top: 1px solid #aaa;
+        text-align: center;
+        font-size: 9pt;
+        color: #555;
+    }
+    @media screen {
+        body {
+            max-width: 190mm;
+            margin: 10mm auto;
+            padding: 10mm;
+            background: #fff;
+            box-shadow: 0 1px 8px rgba(0,0,0,.18);
+        }
+    }
+    @media print {
+        body { width: auto; }
+    }
+</style>
+</head>
+<body>
+    <header class="report-header">
+        <h1>${storeName}</h1>
+        ${storeAddress ? `<div class="store-detail">${storeAddress}</div>` : ''}
+        ${storePhone ? `<div class="store-detail">Telp: ${storePhone}</div>` : ''}
+        <h2>LAPORAN SEMUA STOK BARANG</h2>
+    </header>
+    <div class="meta">
+        <span>Tanggal cetak: ${escapeHTML(dateText)}</span>
+        <span>Jumlah jenis barang: ${products.length}</span>
+    </div>
+    <table>
+        <colgroup>
+            <col style="width:8%">
+            <col style="width:17%">
+            <col style="width:35%">
+            <col style="width:18%">
+            <col style="width:22%">
+        </colgroup>
+        <thead>
+            <tr>
+                <th class="center">No</th>
+                <th>Kode</th>
+                <th>Nama Barang / Kategori</th>
+                <th class="right">Stok</th>
+                <th class="right">Harga Jual</th>
+            </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+    </table>
+    <div class="summary">Total jenis barang: ${products.length}</div>
+    <div class="footer">--- Akhir Laporan Stok ---</div>
+    <script>
+        window.addEventListener('load', function(){
+            setTimeout(function(){
+                window.focus();
+                window.print();
+            }, 500);
+        });
+    <\/script>
+</body>
+</html>`;
+
+    const printWindow = window.open('', '_blank');
+    if(!printWindow){
+        alert('Jendela cetak PDF diblokir. Izinkan pop-up untuk aplikasi ini, lalu coba kembali.');
+        return;
+    }
+
+    try{
+        printWindow.document.open();
+        printWindow.document.write(pdfHtml);
+        printWindow.document.close();
+    }catch(error){
+        try{ printWindow.close(); }catch(e){}
+        alert('Tidak dapat membuka halaman PDF: ' + error.message);
+    }
+}
+
 function reprintStockReceipt(id){
     const transaction = (tbData.transactions || [])
         .find(t => t.id === id);
@@ -4065,8 +4339,14 @@ function showPage(id,btn){
     const ownerOnly = [
         'produk',
         'kategori',
+        'stok',
         'laporan',
-        'pengaturan'
+        'pengaturan',
+        'supplier',
+        'pembelian',
+        'utangSupplier',
+        'karyawan',
+        'gaji'
     ];
 
     if(ownerOnly.includes(id) && currentRole !== 'Owner'){
@@ -4127,6 +4407,9 @@ if(id === 'kategori'){
     if(id === 'printer') loadPrinterSettings();
 
     if(id === 'pengaturan') loadStoreSettings();
+    if(id === 'supplier') renderSuppliers();
+    if(id === 'pembelian') initPurchasePage();
+    if(id === 'utangSupplier') renderSupplierDebts();
 }
 
 
@@ -4881,6 +5164,10 @@ localStorage.setItem(
 );
 
 tbData = data;
+// Backup versi lama tidak memiliki modul supplier; buat array kosong.
+tbData.suppliers = Array.isArray(tbData.suppliers) ? tbData.suppliers : [];
+tbData.purchases = Array.isArray(tbData.purchases) ? tbData.purchases : [];
+tbData.supplierDebts = Array.isArray(tbData.supplierDebts) ? tbData.supplierDebts : [];
 saveTBData();
 
     alert('Data berhasil dipulihkan. Aplikasi akan dimuat ulang.');
@@ -6055,6 +6342,220 @@ p.endDate === document.getElementById('salaryEndDate').value
 }
 
  
+
+/* =====================================================
+   MODUL SUPPLIER, PEMBELIAN, BARANG MASUK & UTANG
+   ===================================================== */
+function supplierMoney(value){
+    return formatRupiah(Number(value || 0));
+}
+function getSupplierById(id){
+    return (tbData.suppliers || []).find(s => s.id === id);
+}
+function getPurchaseById(id){
+    return (tbData.purchases || []).find(p => p.id === id);
+}
+function resetSupplierForm(){
+    ['supplierId','supplierName','supplierPhone','supplierAddress','supplierNote'].forEach(id=>{
+        const el=document.getElementById(id); if(el) el.value='';
+    });
+}
+function saveSupplier(){
+    if(currentRole !== 'Owner') return alert('Akses hanya untuk Owner');
+    const id=document.getElementById('supplierId').value;
+    const name=document.getElementById('supplierName').value.trim();
+    const phone=document.getElementById('supplierPhone').value.trim();
+    const address=document.getElementById('supplierAddress').value.trim();
+    const note=document.getElementById('supplierNote').value.trim();
+    if(!name) return alert('Nama supplier wajib diisi.');
+    const duplicate=tbData.suppliers.find(s=>s.name.toLowerCase()===name.toLowerCase() && s.id!==id);
+    if(duplicate) return alert('Nama supplier sudah terdaftar.');
+    if(id){
+        const supplier=getSupplierById(id); if(!supplier) return alert('Supplier tidak ditemukan.');
+        Object.assign(supplier,{name,phone,address,note});
+    }else{
+        tbData.suppliers.push({id:'SUP-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),name,phone,address,note,createdAt:new Date().toISOString()});
+    }
+    saveTBData(); resetSupplierForm(); renderSuppliers(); refreshPurchaseSupplierOptions();
+    alert('Data supplier berhasil disimpan.');
+}
+function editSupplier(id){
+    const s=getSupplierById(id); if(!s) return;
+    document.getElementById('supplierId').value=s.id;
+    document.getElementById('supplierName').value=s.name||'';
+    document.getElementById('supplierPhone').value=s.phone||'';
+    document.getElementById('supplierAddress').value=s.address||'';
+    document.getElementById('supplierNote').value=s.note||'';
+    document.getElementById('supplierName').focus();
+}
+function deleteSupplier(id){
+    const used=(tbData.purchases||[]).some(p=>p.supplierId===id);
+    if(used) return alert('Supplier tidak dapat dihapus karena sudah memiliki riwayat pembelian.');
+    if(!confirm('Hapus supplier ini?')) return;
+    tbData.suppliers=tbData.suppliers.filter(s=>s.id!==id); saveTBData(); renderSuppliers(); refreshPurchaseSupplierOptions();
+}
+function renderSuppliers(){
+    const table=document.getElementById('supplierTable'); if(!table) return;
+    table.innerHTML=(tbData.suppliers||[]).map(s=>`<tr><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.phone||'-')}</td><td>${escapeHTML(s.address||'-')}</td><td><button class="secondary" onclick="editSupplier('${s.id}')">Edit</button> <button class="danger" onclick="deleteSupplier('${s.id}')">Hapus</button></td></tr>`).join('') || '<tr><td colspan="4">Belum ada supplier.</td></tr>';
+}
+function refreshPurchaseSupplierOptions(){
+    const el=document.getElementById('purchaseSupplier'); if(!el) return;
+    const old=el.value;
+    el.innerHTML='<option value="">Pilih supplier</option>'+(tbData.suppliers||[]).map(s=>`<option value="${s.id}">${escapeHTML(s.name)}</option>`).join('');
+    if((tbData.suppliers||[]).some(s=>s.id===old)) el.value=old;
+}
+function refreshPurchaseProductOptions(selectEl, selected){
+    if(!selectEl) return;
+    selectEl.innerHTML='<option value="">Pilih produk</option>'+(tbData.products||[]).map(p=>`<option value="${p.id}">${escapeHTML(p.code||'')} - ${escapeHTML(p.name)} (${escapeHTML(p.unit||'')})</option>`).join('');
+    if(selected && (tbData.products||[]).some(p=>p.id===selected)) selectEl.value=selected;
+}
+function initPurchasePage(){
+    const date=document.getElementById('purchaseDate');
+    if(date && !date.value) date.value=new Date().toISOString().slice(0,10);
+    refreshPurchaseSupplierOptions();
+    const cat=document.getElementById('purchaseNewCategory');
+    if(cat){ const old=cat.value; cat.innerHTML='<option value="">Pilih kategori</option>'+(tbData.categories||[]).map(c=>`<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join(''); if(old) cat.value=old; }
+    const unit=document.getElementById('purchaseNewUnit');
+    if(unit){ const old=unit.value; unit.innerHTML=(tbData.units||DEFAULT_PRODUCT_UNITS).map(u=>`<option value="${escapeHTML(u)}">${escapeHTML(u)}</option>`).join(''); if(old) unit.value=old; }
+    if(!document.querySelector('#purchaseItems tr')) addPurchaseRow();
+    renderPurchaseHistory(); updatePurchaseTotal();
+}
+function addPurchaseRow(productId='', qty='', cost=''){
+    const tbody=document.getElementById('purchaseItems'); if(!tbody) return;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><select class="purchase-product" style="min-width:170px"></select></td><td><input class="purchase-qty" type="number" min="0.001" step="any" value="${qty}" placeholder="Jumlah" style="width:90px" oninput="updatePurchaseTotal()"></td><td><input class="purchase-cost" type="number" min="0" step="any" value="${cost}" placeholder="Harga beli" style="width:125px" oninput="updatePurchaseTotal()"></td><td class="purchase-line-total">Rp 0</td><td><button class="danger" onclick="this.closest('tr').remove();updatePurchaseTotal()">Hapus</button></td>`;
+    tbody.appendChild(tr);
+    refreshPurchaseProductOptions(tr.querySelector('.purchase-product'),productId);
+    tr.querySelector('.purchase-product').addEventListener('change',()=>{
+        const product=(tbData.products||[]).find(p=>p.id===tr.querySelector('.purchase-product').value);
+        if(product && !tr.querySelector('.purchase-cost').value) tr.querySelector('.purchase-cost').value=Number(product.cost||0);
+        updatePurchaseTotal();
+    });
+    updatePurchaseTotal();
+}
+function updatePurchaseTotal(){
+    let total=0;
+    document.querySelectorAll('#purchaseItems tr').forEach(tr=>{
+        const qty=Number(tr.querySelector('.purchase-qty')?.value||0);
+        const cost=Number(tr.querySelector('.purchase-cost')?.value||0);
+        const line=qty*cost; total+=line;
+        const out=tr.querySelector('.purchase-line-total'); if(out) out.textContent=supplierMoney(line);
+    });
+    const totalEl=document.getElementById('purchaseTotal'); if(totalEl) totalEl.textContent=supplierMoney(total);
+    const paid=document.getElementById('purchasePaid'); if(paid && Number(paid.value)>total) paid.value=total;
+    return total;
+}
+function addNewProductToPurchase(){
+    if(currentRole!=='Owner') return alert('Akses hanya untuk Owner');
+    const code=document.getElementById('purchaseNewCode').value.trim();
+    const name=document.getElementById('purchaseNewName').value.trim();
+    const category=document.getElementById('purchaseNewCategory').value;
+    const unit=document.getElementById('purchaseNewUnit').value;
+    const cost=Number(document.getElementById('purchaseNewCost').value);
+    const priceRaw=document.getElementById('purchaseNewPrice').value.trim();
+    const price=priceRaw===''?0:Number(priceRaw);
+    const minimum=Number(document.getElementById('purchaseNewMinimum').value||0);
+    if(!code||!name||!category||!unit) return alert('Lengkapi kode, nama, kategori, dan satuan produk.');
+    if(!Number.isFinite(cost)||cost<0||!Number.isFinite(price)||price<0||!Number.isFinite(minimum)||minimum<0) return alert('Harga atau minimum stok tidak valid.');
+    if(tbData.products.some(p=>String(p.code).toLowerCase()===code.toLowerCase())) return alert('Kode barang sudah digunakan. Pilih produk yang sudah ada di daftar, jangan buat duplikat.');
+    const product={id:'PRD-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),code,name,category,unit,cost,price,stock:0,minimum};
+    tbData.products.push(product); saveTBData();
+    const rows=[...document.querySelectorAll('#purchaseItems tr')];
+    let target=rows.find(tr=>!tr.querySelector('.purchase-product').value);
+    if(!target){addPurchaseRow();target=document.querySelector('#purchaseItems tr:last-child');}
+    refreshPurchaseProductOptions(target.querySelector('.purchase-product'),product.id);
+    target.querySelector('.purchase-cost').value=cost;
+    ['purchaseNewCode','purchaseNewName','purchaseNewCost','purchaseNewPrice'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('purchaseNewMinimum').value='0';
+    updatePurchaseTotal();
+    alert('Produk berhasil dibuat dan ditambahkan ke nota. Stok akan bertambah setelah pembelian disimpan.');
+}
+function savePurchase(){
+    if(currentRole!=='Owner') return alert('Akses hanya untuk Owner');
+    const supplierId=document.getElementById('purchaseSupplier').value;
+    const supplier=getSupplierById(supplierId);
+    if(!supplier) return alert('Pilih supplier terlebih dahulu.');
+    const rows=[...document.querySelectorAll('#purchaseItems tr')];
+    const items=[];
+    for(const tr of rows){
+        const productId=tr.querySelector('.purchase-product').value;
+        const qty=Number(tr.querySelector('.purchase-qty').value);
+        const cost=Number(tr.querySelector('.purchase-cost').value);
+        if(!productId && !tr.querySelector('.purchase-qty').value && !tr.querySelector('.purchase-cost').value) continue;
+        const product=tbData.products.find(p=>p.id===productId);
+        if(!product) return alert('Pilih produk yang benar pada setiap baris.');
+        if(!Number.isFinite(qty)||qty<=0||!Number.isFinite(cost)||cost<0) return alert('Jumlah harus lebih dari 0 dan harga beli tidak boleh negatif.');
+        items.push({productId,code:product.code,name:product.name,unit:product.unit,qty,cost,lineTotal:qty*cost});
+    }
+    if(!items.length) return alert('Tambahkan minimal satu barang.');
+    const total=items.reduce((sum,i)=>sum+i.lineTotal,0);
+    const paid=Number(document.getElementById('purchasePaid').value||0);
+    if(!Number.isFinite(paid)||paid<0||paid>total) return alert('Jumlah pembayaran tidak valid atau melebihi total pembelian.');
+    const dateValue=document.getElementById('purchaseDate').value;
+    const date=dateValue?new Date(dateValue+'T12:00:00').toISOString():new Date().toISOString();
+    const id='BUY-'+Date.now()+'-'+Math.random().toString(36).slice(2,6);
+    const purchase={id,date,supplierId,supplierName:supplier.name,invoice:document.getElementById('purchaseInvoice').value.trim(),note:document.getElementById('purchaseNote').value.trim(),items,total,paid,remaining:Math.max(0,total-paid),paymentNote:document.getElementById('purchasePaymentNote').value.trim(),stockApplied:true};
+    // Semua validasi selesai sebelum stok disentuh: stok dan modal diubah sekali saja.
+    items.forEach(item=>{
+        const product=tbData.products.find(p=>p.id===item.productId);
+        product.stock=Number(product.stock||0)+item.qty;
+        product.cost=item.cost; // modal produk mengikuti harga beli terakhir
+        tbData.stockHistory.push({id:'STK-'+Date.now()+'-'+Math.random().toString(36).slice(2,5),date,productId:product.id,productName:product.name,type:'Masuk (Pembelian '+id+')',qty:item.qty,note:'Pembelian dari '+supplier.name+(purchase.invoice?' - Nota '+purchase.invoice:'')});
+    });
+    tbData.purchases.push(purchase);
+    if(purchase.remaining>0){
+        tbData.supplierDebts.push({id:'SDB-'+id,purchaseId:id,date,supplierId,supplierName:supplier.name,total,paid,remaining:purchase.remaining,status:paid<=0?'Belum Lunas':'Cicilan',payments:paid>0?[{date,amount:paid,note:purchase.paymentNote||'Pembayaran awal'}]:[]});
+    }
+    saveTBData();
+    document.getElementById('purchaseItems').innerHTML=''; addPurchaseRow();
+    ['purchaseInvoice','purchaseNote','purchasePaymentNote'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('purchasePaid').value='0';
+    renderPurchaseHistory(); renderSupplierDebts(); renderStockList(); renderStockHistory(); renderProducts(); refreshDashboard(); updatePurchaseTotal();
+    alert('Pembelian berhasil disimpan. Stok produk sudah otomatis ditambahkan.');
+}
+function renderPurchaseHistory(){
+    const table=document.getElementById('purchaseHistoryTable'); if(!table) return;
+    table.innerHTML=[...(tbData.purchases||[])].reverse().map(p=>`<tr><td>${new Date(p.date).toLocaleDateString('id-ID')}</td><td>${escapeHTML(p.id)}${p.invoice?'<br><small>Nota: '+escapeHTML(p.invoice)+'</small>':''}</td><td>${escapeHTML(p.supplierName)}</td><td>${supplierMoney(p.total)}</td><td>${supplierMoney(p.paid)}</td><td>${supplierMoney(p.remaining)}</td><td><button class="secondary" onclick="viewPurchase('${p.id}')">Detail</button></td></tr>`).join('')||'<tr><td colspan="7">Belum ada pembelian.</td></tr>';
+}
+function viewPurchase(id){
+    const p=getPurchaseById(id); if(!p) return;
+    const lines=(p.items||[]).map(i=>`${i.name} — ${i.qty} ${i.unit} × ${supplierMoney(i.cost)} = ${supplierMoney(i.lineTotal)}`).join('\n');
+    alert(`PEMBELIAN ${p.id}\nSupplier: ${p.supplierName}\nTanggal: ${new Date(p.date).toLocaleString('id-ID')}\nNota: ${p.invoice||'-'}\n\n${lines}\n\nTotal: ${supplierMoney(p.total)}\nDibayar: ${supplierMoney(p.paid)}\nSisa: ${supplierMoney(p.remaining)}\n\n${p.note||''}`);
+}
+function renderSupplierDebts(){
+    const table=document.getElementById('supplierDebtTable'); if(!table) return;
+    const debts=tbData.supplierDebts||[];
+    table.innerHTML=[...debts].reverse().map(d=>`<tr><td>${new Date(d.date).toLocaleDateString('id-ID')}</td><td>${escapeHTML(d.purchaseId)}</td><td>${escapeHTML(d.supplierName)}</td><td>${supplierMoney(d.total)}</td><td>${supplierMoney(d.paid)}</td><td>${supplierMoney(d.remaining)}</td><td>${d.remaining<=0?'Lunas':(d.paid>0?'Cicilan':'Belum Lunas')}</td></tr>`).join('')||'<tr><td colspan="7">Tidak ada utang supplier.</td></tr>';
+    const select=document.getElementById('supplierDebtSelect');
+    if(select){const old=select.value;select.innerHTML='<option value="">Pilih utang supplier</option>'+debts.filter(d=>Number(d.remaining)>0).map(d=>`<option value="${d.id}">${escapeHTML(d.supplierName)} — ${escapeHTML(d.purchaseId)} — Sisa ${supplierMoney(d.remaining)}</option>`).join('');if(debts.some(d=>d.id===old&&d.remaining>0))select.value=old;}
+    const total=debts.reduce((sum,d)=>sum+Math.max(0,Number(d.remaining)||0),0);
+    const totalEl=document.getElementById('supplierDebtTotal');if(totalEl)totalEl.textContent=supplierMoney(total);
+    const payTable=document.getElementById('supplierDebtPaymentTable');
+    if(payTable){const payments=[];debts.forEach(d=>(d.payments||[]).forEach(pay=>payments.push({date:pay.date,supplierName:d.supplierName,purchaseId:d.purchaseId,amount:pay.amount,note:pay.note})));payTable.innerHTML=payments.reverse().map(p=>`<tr><td>${new Date(p.date).toLocaleString('id-ID')}</td><td>${escapeHTML(p.supplierName)}</td><td>${escapeHTML(p.purchaseId)}</td><td>${supplierMoney(p.amount)}</td><td>${escapeHTML(p.note||'-')}</td></tr>`).join('')||'<tr><td colspan="5">Belum ada pembayaran.</td></tr>';}
+}
+function paySupplierDebt(){
+    if(currentRole!=='Owner') return alert('Akses hanya untuk Owner');
+    const id=document.getElementById('supplierDebtSelect').value;
+    const debt=(tbData.supplierDebts||[]).find(d=>d.id===id);
+    const amount=Number(document.getElementById('supplierDebtPaymentAmount').value);
+    const note=document.getElementById('supplierDebtPaymentNote').value.trim();
+    if(!debt) return alert('Pilih utang supplier.');
+    if(!Number.isFinite(amount)||amount<=0) return alert('Masukkan jumlah pembayaran yang valid.');
+    if(amount>Number(debt.remaining)) return alert('Pembayaran tidak boleh melebihi sisa utang.');
+    const date=new Date().toISOString();
+    debt.paid=Number(debt.paid||0)+amount;
+    debt.remaining=Math.max(0,Number(debt.total)-debt.paid);
+    debt.status=debt.remaining<=0?'Lunas':'Cicilan';
+    debt.payments=Array.isArray(debt.payments)?debt.payments:[];
+    debt.payments.push({date,amount,note});
+    const purchase=getPurchaseById(debt.purchaseId); if(purchase){purchase.paid=debt.paid;purchase.remaining=debt.remaining;}
+    saveTBData();
+    document.getElementById('supplierDebtPaymentAmount').value='';
+    document.getElementById('supplierDebtPaymentNote').value='';
+    renderSupplierDebts();renderPurchaseHistory();
+    alert('Pembayaran utang supplier berhasil disimpan.');
+}
+
 </script>
 <!-- PREVIEW STRUK -->
 <div id="receiptModal" style="
